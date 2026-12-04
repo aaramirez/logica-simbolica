@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tablas y formas normales · Lógica simbólica · Lógica simbólica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La lógica como sistema formal y como herramienta de cómputo: sintaxis y semántica, deducción natural, lógica de predicados, corrección y completitud, resolución y Prolog, SAT y SMT, lógica modal y temporal, verificación de modelos y asistentes de demostración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="tablas-y-formas-normales">
+<header class="topbar"><a class="brand" href="index.html">Lógica <b>simbólica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 02 DE 13</span><h1>Tablas de verdad, consecuencia lógica y formas normales</h1><p class="lede">Con la semántica del capítulo anterior, una fórmula se puede calcular en todas sus valuaciones a la vez: es la tabla de verdad. De ahí salen las ideas que usa todo el curso: tautología, consecuencia, equivalencia y las formas normales que reciben los solucionadores. Y también el gran límite: con n variables, la tabla tiene 2ⁿ filas.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Tablas de verdad: satisfacible, tautología y contradicción</h2><div class="prose"><p>En el capítulo 1 resolvimos el acertijo de Mirador probando las ocho valuaciones de <span class="math">a</span>, <span class="math">b</span> y <span class="math">c</span>. Esa lista ordenada de todas las valuaciones, con el valor de la fórmula en cada una, es la <b>tabla de verdad</b> (<i>truth table</i>) de la fórmula. Por el lema de coincidencia, el valor solo depende de las variables que aparecen, así que una fórmula con <span class="math">n</span> variables tiene una tabla de <span class="math">2^n</span> filas, y la tabla dice todo lo que la semántica sabe de ella.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un interruptor de escalera: dos interruptores, uno abajo y otro arriba, y una lámpara. Para saber cuándo se enciende basta probar las cuatro posiciones posibles de los dos interruptores y anotar el resultado. Esa hoja con cuatro renglones es una tabla de verdad. Un electricista que la tiene ya no necesita mirar los cables: sabe todo lo que el circuito hace.</p></div><div class="prose"><p>La lámpara de la escalera es, según cómo se cableó, <span class="math">p \leftrightarrow q</span> o su negación: se enciende cuando los dos interruptores están en la misma posición, o cuando están en posiciones distintas. Las tablas de verdad en la forma actual aparecen en 1921, en el <i>Tractatus</i> de Ludwig Wittgenstein y, por separado, en un artículo de Emil Post basado en su tesis doctoral.</p></div><div class="enunciado enunciado-definicion" id="c2-clases"><p class="enunciado-t"><b>Definición 2.1</b> <span class="nombre">(satisfacible, tautología, contradicción)</span></p><p>Una fórmula <span class="math">\varphi</span> es:</p><ol class="steps"><li><span><b>satisfacible</b> (<i>satisfiable</i>) si alguna valuación la satisface: <span class="math">v \models \varphi</span> para alguna <span class="math">v</span>;</span></li><li><span>una <b>tautología</b> o fórmula <b>válida</b> (<i>tautology</i>, <i>valid</i>) si toda valuación la satisface, y se escribe <span class="math">\models \varphi</span>;</span></li><li><span>una <b>contradicción</b> o fórmula <b>insatisfacible</b> (<i>contradiction</i>, <i>unsatisfiable</i>) si ninguna valuación la satisface.</span></li></ol><p>Un conjunto de fórmulas <span class="math">\Gamma</span> es satisfacible si alguna valuación satisface a todas sus fórmulas a la vez.</p></div><div class="prose"><p>En la tabla, una tautología tiene solo <span class="math">\mathsf{V}</span> en la última columna; una contradicción, solo <span class="math">\mathsf{F}</span>, y una fórmula satisfacible, al menos un <span class="math">\mathsf{V}</span>. El acertijo de Mirador, <span class="math">A \wedge B \wedge C</span>, es satisfacible (tiene un <span class="math">\mathsf{V}</span>, en la fila <span class="math">a = \mathsf{V}</span>, <span class="math">b = \mathsf{F}</span>, <span class="math">c = \mathsf{V}</span>), pero no es una tautología. La <b>ley del tercero excluido</b> (<i>law of excluded middle</i>) <span class="math">p \vee \neg p</span> es una tautología, y <span class="math">p \wedge \neg p</span> es una contradicción.</p><p>Las tres clases se relacionan a través de la negación, y esa relación es la que usan todos los solucionadores: <b><span class="math">\varphi</span> es una tautología si y solo si <span class="math">\neg\varphi</span> es una contradicción</b>. Basta mirar la tabla: <span class="math">\neg\varphi</span> invierte cada fila. Así, un programa que sabe decidir si algo es satisfacible también sabe decidir si algo es válido: niega la fórmula y pregunta si la negación tiene algún modelo.</p></div><figure class="fig fig-esquema" id="02-diagrama-1"><div class="lienzo"><svg viewBox="0 0 780 330" style="min-width:640px" role="img" aria-label="Las tres clases de fórmulas: dentro de las satisfacibles están las tautologías, como p ∨ ¬p, y las contingentes, como el acertijo de Mirador y p → q; fuera están las contradicciones, como p ∧ ¬p; la negación lleva las tautologías a las contradicciones y al revés, y deja a las contingentes entre las contingentes">
+<defs><marker id="l2d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="10" y="10" width="760" height="310" rx="14" class="caja"/>
+<text x="26" y="34" class="t t-xs t-b t-m">TODAS LAS FÓRMULAS</text>
+<rect x="26" y="48" width="520" height="196" rx="90" class="c-red" style="fill-opacity:.5"/>
+<text x="286" y="70" class="t t-xs t-b k-red" text-anchor="middle">SATISFACIBLES: AL MENOS UNA FILA V</text>
+<ellipse cx="150" cy="150" rx="104" ry="72" class="c-enl"/>
+<text x="150" y="112" class="t t-s t-b k-enl" text-anchor="middle">TAUTOLOGÍAS</text>
+<text x="150" y="128" class="t t-s t-m" text-anchor="middle">todas las filas V</text>
+<text style="font-family:var(--f-body)" x="150" y="154" class="t" text-anchor="middle">p ∨ ¬p</text>
+<text style="font-family:var(--f-body)" x="150" y="174" class="t" text-anchor="middle">p → p</text>
+<text style="font-family:var(--f-body)" x="150" y="194" class="t t-s" text-anchor="middle">((p → q) → p) → p</text>
+<text x="400" y="104" class="t t-s t-b k-red" text-anchor="middle">CONTINGENTES</text>
+<text x="400" y="120" class="t t-s t-m" text-anchor="middle">unas filas V y otras F</text>
+<text style="font-family:var(--f-body)" x="400" y="150" class="t" text-anchor="middle">A ∧ B ∧ C (el acertijo)</text>
+<text style="font-family:var(--f-body)" x="400" y="172" class="t" text-anchor="middle">p → q</text>
+<text style="font-family:var(--f-body)" x="400" y="194" class="t" text-anchor="middle">p ∧ q ∨ r</text>
+<ellipse cx="672" cy="146" rx="86" ry="70" class="caja" style="stroke-width:2"/>
+<text x="672" y="112" class="t t-s t-b t-m" text-anchor="middle">CONTRADICCIONES</text>
+<text x="672" y="128" class="t t-s t-m" text-anchor="middle">todas las filas F</text>
+<text style="font-family:var(--f-body)" x="672" y="156" class="t" text-anchor="middle">p ∧ ¬p</text>
+<text style="font-family:var(--f-body)" x="672" y="178" class="t" text-anchor="middle">⊥</text>
+<path d="M150 224C180 300 640 300 668 218" class="ln s-warm" style="stroke-width:2" marker-start="url(#l2d1-w)" marker-end="url(#l2d1-w)"/>
+<text style="font-family:var(--f-body)" x="410" y="300" class="t t-s t-b k-warm" text-anchor="middle">¬ : tautología ⟷ contradicción</text>
+<path d="M440 206C470 236 500 226 488 204" class="ln s-warm" style="stroke-width:1.6" marker-end="url(#l2d1-w)"/>
+<text x="506" y="236" class="t t-s k-warm">¬ deja aquí</text>
+</svg></div><figcaption><b>Las tres clases de fórmulas.</b> El rectángulo es el conjunto de todas las fórmulas. A la izquierda, el gran óvalo de las satisfacibles, que contiene al óvalo verde de las tautologías (<span class="math">p \vee \neg p</span>, <span class="math">p \to p</span>, la ley de Peirce). Fuera del óvalo, en gris, las contradicciones (<span class="math">p \wedge \neg p</span>, <span class="math">\bot</span>). Entre las dos regiones, las fórmulas «contingentes», que son verdaderas en algunas filas y falsas en otras: el acertijo de Mirador y <span class="math">p \to q</span> están ahí. La flecha ámbar es la negación: lleva cada tautología a una contradicción y cada contradicción a una tautología, y deja a las contingentes en su misma franja.</figcaption></figure><div class="lab" id="02-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La tabla de verdad en vivo: escribe una fórmula y mira la tabla, si es tautología y sus formas normales</h3></div><p class="hint">Escribe una fórmula (hasta seis variables) o elige un ejemplo. El laboratorio arma la tabla con una columna por cada subfórmula, pone primero la columna de la fórmula entera, marca en verde las filas donde es verdadera y la clasifica: tautología, contradicción o satisfacible. Abajo da sus formas normales canónicas, la disyuntiva y la conjuntiva, sacadas de la tabla. Prueba la ley de Peirce, <span class="math">((p \to q) \to p) \to p</span>, y luego cámbiale una flecha.</p><style>
+[id="02-lab-1"] .ls21-in{width:100%;font:500 1.05rem var(--f-body);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="02-lab-1"] .ls21-sim button{font-family:var(--f-body);font-size:1rem;min-width:2.4em}
+[id="02-lab-1"] .ls21-tabla{overflow-x:auto;max-height:440px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+[id="02-lab-1"] table{border-collapse:collapse;font:500 .9rem var(--f-body);width:max-content;min-width:100%}
+[id="02-lab-1"] th,[id="02-lab-1"] td{padding:4px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+[id="02-lab-1"] th{position:sticky;top:0;background:var(--paper);font-weight:700}
+[id="02-lab-1"] th.ls21-var,[id="02-lab-1"] td.ls21-var{border-right:1px solid var(--line)}
+[id="02-lab-1"] td.ls21-f{color:var(--muted)}
+[id="02-lab-1"] td.ls21-ult,[id="02-lab-1"] th.ls21-ult{font-weight:700;border-left:2px solid var(--accent);border-right:2px solid var(--accent)}
+[id="02-lab-1"] tr.ls21-si td{background:var(--good-soft)}
+[id="02-lab-1"] .ls21-fn{font-family:var(--f-body);overflow-wrap:anywhere}
+</style>
+<div class="opciones">
+  <label>Ejemplos
+    <select id="ls21-ej">
+      <option value="((p -> q) -> p) -> p" selected>La ley de Peirce</option>
+      <option value="~(p & q) <-> (~p | ~q)">De Morgan, como bicondicional</option>
+      <option value="~(p & q) <-> (~p & ~q)">De Morgan, mal aplicada</option>
+      <option value="(a <-> (~a | ~b | ~c)) & (b <-> ~a) & (c <-> ~b)">El acertijo de Mirador</option>
+      <option value="p -> q">p → q</option>
+      <option value="(p -> q) | (q -> p)">(p → q) ∨ (q → p)</option>
+      <option value="p & ~p">p ∧ ¬p</option>
+      <option value="(p -> q) & (q -> r) -> (p -> r)">La transitividad</option>
+    </select></label>
+</div>
+<input id="ls21-in" class="ls21-in" type="text" spellcheck="false" autocomplete="off" aria-label="Fórmula" value="((p -> q) -> p) -> p">
+<div class="btns ls21-sim" id="ls21-sim"><button type="button" data-s="¬">¬</button><button type="button" data-s="∧">∧</button><button type="button" data-s="∨">∨</button><button type="button" data-s="→">→</button><button type="button" data-s="↔">↔</button><button type="button" data-s="(">(</button><button type="button" data-s=")">)</button><button type="button" data-s="⊥">⊥</button></div>
+<div class="ls21-tabla" id="ls21-tabla" aria-label="Tabla de verdad"></div>
+<div class="legend"><span><i style="background:var(--good)"></i>fila donde la fórmula es verdadera (un modelo)</span><span><i style="background:var(--accent)"></i>la columna de la fórmula entera</span></div>
+<div class="readout texto" id="ls21-out" aria-live="polite"></div></div></section>
+<section><h2>Consecuencia lógica y equivalencia</h2><div class="prose"><p>Razonar es sacar conclusiones de premisas. La semántica da una definición precisa de cuándo una conclusión <b>se sigue</b> de las premisas: cuando no hay ninguna manera de hacer verdaderas las premisas y falsa la conclusión.</p></div><div class="enunciado enunciado-definicion" id="c2-consecuencia"><p class="enunciado-t"><b>Definición 2.2</b> <span class="nombre">(consecuencia lógica)</span></p><p>Sea <span class="math">\Gamma</span> un conjunto de fórmulas y <span class="math">\varphi</span> una fórmula. <span class="math">\varphi</span> es <b>consecuencia lógica</b> (<i>logical consequence</i>) de <span class="math">\Gamma</span>, y se escribe <span class="math">\Gamma \models \varphi</span>, si toda valuación que satisface todas las fórmulas de <span class="math">\Gamma</span> satisface también <span class="math">\varphi</span>.</p></div><div class="prose"><p>El símbolo <span class="math">\models</span> se usa en dos sentidos que no se confunden: <span class="math">v \models \varphi</span> (una valuación satisface una fórmula) y <span class="math">\Gamma \models \varphi</span> (una fórmula se sigue de un conjunto). Con <span class="math">\Gamma</span> vacío, <span class="math">\models \varphi</span> dice que <span class="math">\varphi</span> es una tautología. Por ejemplo, <span class="math">\{p, p \to q\} \models q</span>: en la única fila donde <span class="math">p</span> y <span class="math">p \to q</span> son verdaderas, <span class="math">q</span> también lo es. Es el <b><i>modus ponens</b></i>. En cambio, <span class="math">\{q, p \to q\} \not\models p</span>: con <span class="math">p = \mathsf{F}</span> y <span class="math">q = \mathsf{V}</span> las premisas son verdaderas y la conclusión falsa. Esa fila es un <b>contraejemplo</b> (<i>counterexample</i>), y su existencia es el error lógico llamado <b>afirmación del consecuente</b>.</p><p>Dos teoremas conectan la consecuencia con las ideas de la sección anterior. El primero es la base de la refutación: para mostrar que algo se sigue, se muestra que su negación junto con las premisas es imposible.</p></div><div class="enunciado enunciado-teorema" id="c2-refutacion"><p class="enunciado-t"><b>Teorema 2.3</b> <span class="nombre">(consecuencia y satisfacibilidad)</span></p><p><span class="math">\Gamma \models \varphi</span> si y solo si el conjunto <span class="math">\Gamma \cup \{\neg\varphi\}</span> es insatisfacible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c2-refutacion">Teorema 2.3</a></summary><p>(<span class="math">\Rightarrow</span>) Si alguna valuación <span class="math">v</span> satisficiera <span class="math">\Gamma \cup \{\neg\varphi\}</span>, satisfaría <span class="math">\Gamma</span> y, como <span class="math">\Gamma \models \varphi</span>, también <span class="math">\varphi</span>; pero satisface <span class="math">\neg\varphi</span>, así que <span class="math">\bar v(\varphi) = 0</span>. Contradicción. (<span class="math">\Leftarrow</span>) Sea <span class="math">v</span> una valuación que satisface <span class="math">\Gamma</span>. Si <span class="math">\bar v(\varphi) = 0</span>, entonces <span class="math">\bar v(\neg\varphi) = 1</span> y <span class="math">v</span> satisfaría <span class="math">\Gamma \cup \{\neg\varphi\}</span>, que es insatisfacible. Luego <span class="math">\bar v(\varphi) = 1</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-teorema" id="c2-deduccion-semantica"><p class="enunciado-t"><b>Teorema 2.4</b> <span class="nombre">(deducción semántica)</span></p><p><span class="math">\Gamma \cup \{\varphi\} \models \psi</span> si y solo si <span class="math">\Gamma \models \varphi \to \psi</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c2-deduccion-semantica">Teorema 2.4</a></summary><p>(<span class="math">\Rightarrow</span>) Sea <span class="math">v</span> una valuación que satisface <span class="math">\Gamma</span>. Si <span class="math">\bar v(\varphi) = 0</span>, entonces <span class="math">\bar v(\varphi \to \psi) = 1</span>. Si <span class="math">\bar v(\varphi) = 1</span>, <span class="math">v</span> satisface <span class="math">\Gamma \cup \{\varphi\}</span>, así que <span class="math">\bar v(\psi) = 1</span> y otra vez <span class="math">\bar v(\varphi \to \psi) = 1</span>. (<span class="math">\Leftarrow</span>) Sea <span class="math">v</span> una valuación que satisface <span class="math">\Gamma \cup \{\varphi\}</span>. Por hipótesis, <span class="math">\bar v(\varphi \to \psi) = 1</span>, y como <span class="math">\bar v(\varphi) = 1</span>, la tabla de la implicación obliga a <span class="math">\bar v(\psi) = 1</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con premisas finitas <span class="math">\Gamma = \{\gamma_1, \dots, \gamma_k\}</span>, aplicar el teorema <span class="math">k</span> veces da: <span class="math">\Gamma \models \varphi</span> si y solo si <span class="math">\gamma_1 \to (\gamma_2 \to \cdots \to (\gamma_k \to \varphi))</span> es una tautología, o, de forma equivalente, si <span class="math">\gamma_1 \wedge \dots \wedge \gamma_k \to \varphi</span> lo es. Toda pregunta de consecuencia con premisas finitas se reduce a una pregunta de validez, y por el teorema anterior, a una de satisfacibilidad.</p><p>En el acertijo, <span class="math">\{A, B, C\} \models a \wedge \neg b \wedge c</span>: la única valuación que satisface los tres dichos satisface la conclusión. Equivalentemente, <span class="math">\{A, B, C, \neg(a \wedge \neg b \wedge c)\}</span> es insatisfacible. Esa es exactamente la pregunta que el capítulo 9 le hace a un solucionador SAT para saber si la solución es <b>única</b>: agrega la negación de la solución encontrada y pide otro modelo.</p></div><div class="enunciado enunciado-definicion" id="c2-equivalencia"><p class="enunciado-t"><b>Definición 2.5</b> <span class="nombre">(equivalencia lógica)</span></p><p>Dos fórmulas <span class="math">\varphi</span> y <span class="math">\psi</span> son <b>lógicamente equivalentes</b> (<i>logically equivalent</i>), y se escribe <span class="math">\varphi \equiv \psi</span>, si <span class="math">\bar v(\varphi) = \bar v(\psi)</span> para toda valuación <span class="math">v</span>; es decir, si <span class="math">\varphi \leftrightarrow \psi</span> es una tautología, o si <span class="math">\varphi \models \psi</span> y <span class="math">\psi \models \varphi</span>.</p></div><div class="prose"><p>Fíjate en la diferencia de niveles: <span class="math">\leftrightarrow</span> es un símbolo <b>del</b> lenguaje, que forma fórmulas; <span class="math">\equiv</span> es una relación <b>entre</b> fórmulas, que usamos al hablar del lenguaje. La equivalencia permite reemplazar una parte de una fórmula por otra equivalente sin cambiar nada, como se reemplaza <span class="math">2 + 2</span> por <span class="math">4</span> dentro de una expresión.</p></div><div class="enunciado enunciado-teorema" id="c2-reemplazo"><p class="enunciado-t"><b>Teorema 2.6</b> <span class="nombre">(reemplazo de equivalentes)</span></p><p>Si <span class="math">\varphi \equiv \varphi'</span> y <span class="math">\chi'</span> se obtiene de <span class="math">\chi</span> reemplazando una aparición de la subfórmula <span class="math">\varphi</span> por <span class="math">\varphi'</span>, entonces <span class="math">\chi \equiv \chi'</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c2-reemplazo">Teorema 2.6</a></summary><p>Por inducción estructural sobre <span class="math">\chi</span>. Si la aparición reemplazada es <span class="math">\chi</span> entera, <span class="math">\chi = \varphi</span> y <span class="math">\chi' = \varphi'</span>, y no hay nada que demostrar. Si no, <span class="math">\chi</span> no es atómica (una fórmula atómica no tiene subfórmulas propias) y la aparición está dentro de un hijo. Si <span class="math">\chi = \neg\alpha</span>, entonces <span class="math">\chi' = \neg\alpha'</span> con <span class="math">\alpha'</span> obtenida de <span class="math">\alpha</span> por el reemplazo; por la hipótesis inductiva <span class="math">\alpha \equiv \alpha'</span>, así que para toda <span class="math">v</span>, <span class="math">\bar v(\chi) = 1 - \bar v(\alpha) = 1 - \bar v(\alpha') = \bar v(\chi')</span>. Si <span class="math">\chi = (\alpha \circ \beta)</span> y el reemplazo ocurre en <span class="math">\alpha</span> (el caso de <span class="math">\beta</span> es igual), entonces <span class="math">\chi' = (\alpha' \circ \beta)</span> con <span class="math">\alpha \equiv \alpha'</span>, y <span class="math">\bar v(\chi)</span> y <span class="math">\bar v(\chi')</span> se calculan con la misma tabla de <span class="math">\circ</span> a partir de los mismos valores. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details></section>
+<section><h2>Las leyes de De Morgan, la distributiva y la doble negación</h2><div class="prose"><p>Las equivalencias que más se usan tienen nombre propio. Todas se demuestran con una tabla de verdad de a lo sumo ocho filas, y con el teorema de reemplazo se aplican dentro de cualquier fórmula, como las identidades del álgebra.</p><div class="tbl"><table><thead><tr><th>Ley</th><th>Equivalencia</th></tr></thead><tbody><tr><td>Doble negación</td><td><span class="math">\neg\neg\varphi \equiv \varphi</span></td></tr><tr><td>De Morgan</td><td><span class="math">\neg(\varphi \wedge \psi) \equiv \neg\varphi \vee \neg\psi</span>, <span class="math">\quad\neg(\varphi \vee \psi) \equiv \neg\varphi \wedge \neg\psi</span></td></tr><tr><td>Distributivas</td><td><span class="math">\varphi \wedge (\psi \vee \chi) \equiv (\varphi \wedge \psi) \vee (\varphi \wedge \chi)</span>, <span class="math">\quad\varphi \vee (\psi \wedge \chi) \equiv (\varphi \vee \psi) \wedge (\varphi \vee \chi)</span></td></tr><tr><td>Conmutativas y asociativas</td><td>de <span class="math">\wedge</span>, de <span class="math">\vee</span> y de <span class="math">\leftrightarrow</span></td></tr><tr><td>Idempotencia y absorción</td><td><span class="math">\varphi \wedge \varphi \equiv \varphi</span>, <span class="math">\quad\varphi \vee (\varphi \wedge \psi) \equiv \varphi</span></td></tr><tr><td>Implicación</td><td><span class="math">\varphi \to \psi \equiv \neg\varphi \vee \psi</span></td></tr><tr><td>Contrarrecíproca</td><td><span class="math">\varphi \to \psi \equiv \neg\psi \to \neg\varphi</span></td></tr><tr><td>Bicondicional</td><td><span class="math">\varphi \leftrightarrow \psi \equiv (\varphi \to \psi) \wedge (\psi \to \varphi) \equiv (\neg\varphi \vee \psi) \wedge (\varphi \vee \neg\psi)</span></td></tr><tr><td>Exportación</td><td><span class="math">\varphi \wedge \psi \to \chi \equiv \varphi \to (\psi \to \chi)</span></td></tr></tbody></table></div><p>Las <b>leyes de De Morgan</b> (<i>De Morgan's laws</i>), que Augustus De Morgan formuló en el siglo XIX, son las que mueven una negación hacia adentro: la negación de una conjunción es la disyunción de las negaciones, y al revés. «No es cierto que Alma y Benito sean caballeros» equivale a «Alma es bribona o Benito es bribón». La versión con más términos, <span class="math">\neg(\varphi_1 \wedge \dots \wedge \varphi_n) \equiv \neg\varphi_1 \vee \dots \vee \neg\varphi_n</span>, se demuestra por inducción sobre <span class="math">n</span>, y dice algo del acertijo: la frase de Alma, «al menos uno es bribón», <span class="math">\neg a \vee \neg b \vee \neg c</span>, es la negación de «los tres son caballeros», <span class="math">a \wedge b \wedge c</span>.</p></div><figure class="fig fig-comparacion" id="02-diagrama-2"><div class="lienzo"><svg viewBox="0 0 760 420" style="min-width:620px" role="img" aria-label="Las leyes de De Morgan: en dos diagramas de Venn, la región fuera de la intersección de p y q, que es ¬(p ∧ q), coincide con la unión de lo que queda fuera de p y lo que queda fuera de q, ¬p ∨ ¬q; abajo, una compuerta AND seguida de un inversor equivale a dos inversores que entran a una compuerta OR">
+<defs>
+<clipPath id="l2d2-p1"><circle cx="160" cy="120" r="62"/></clipPath>
+<clipPath id="l2d2-p2"><circle cx="540" cy="120" r="62"/></clipPath>
+<marker id="l2d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker>
+</defs>
+<text style="font-family:var(--f-body)" x="190" y="26" class="t t-b" text-anchor="middle">¬(p ∧ q)</text>
+<rect x="40" y="40" width="300" height="160" rx="8" class="c-enl"/>
+<g clip-path="url(#l2d2-p1)"><circle cx="220" cy="120" r="62" style="fill:var(--card)"/></g>
+<circle cx="160" cy="120" r="62" class="ln" style="fill:none;stroke:var(--ink)"/>
+<circle cx="220" cy="120" r="62" class="ln" style="fill:none;stroke:var(--ink)"/>
+<text x="120" y="124" class="t t-b">p</text><text x="252" y="124" class="t t-b">q</text>
+<text x="190" y="216" class="t t-s t-m" text-anchor="middle">sombreado: todo salvo «p y q a la vez»</text>
+<text x="380" y="125" class="t t-b" style="font-size:22px" text-anchor="middle">≡</text>
+<text style="font-family:var(--f-body)" x="570" y="26" class="t t-b" text-anchor="middle">¬p ∨ ¬q</text>
+<rect x="420" y="40" width="300" height="160" rx="8" class="c-enl"/>
+<g clip-path="url(#l2d2-p2)"><circle cx="600" cy="120" r="62" style="fill:var(--card)"/></g>
+<circle cx="540" cy="120" r="62" class="ln" style="fill:none;stroke:var(--ink)"/>
+<circle cx="600" cy="120" r="62" class="ln" style="fill:none;stroke:var(--ink)"/>
+<text x="500" y="124" class="t t-b">p</text><text x="632" y="124" class="t t-b">q</text>
+<text x="570" y="216" class="t t-s t-m" text-anchor="middle">fuera de p, o fuera de q: la misma región</text>
+<text x="20" y="256" class="t t-xs t-b k-tra">LOS MISMOS CIRCUITOS</text>
+<g class="ln" style="stroke:var(--ink)">
+<path d="M40 300H90M40 330H90"/>
+<path d="M90 290h28a25 25 0 0 1 0 50h-28z" style="fill:var(--c-tra-s);stroke:var(--c-tra)"/>
+<path d="M143 315H170"/>
+<path d="M170 298L202 315L170 332z" style="fill:var(--c-tra-s);stroke:var(--c-tra)"/>
+<circle cx="207" cy="315" r="5" style="fill:var(--card);stroke:var(--c-tra)"/>
+<path d="M212 315H260" marker-end="url(#l2d2-m)"/>
+</g>
+<text x="30" y="304" class="t t-s" text-anchor="end">p</text><text x="30" y="334" class="t t-s" text-anchor="end">q</text>
+<text x="116" y="365" class="t t-s t-m" text-anchor="middle">AND</text><text x="188" y="365" class="t t-s t-m" text-anchor="middle">NO</text>
+<text style="font-family:var(--f-body)" x="268" y="319" class="t t-s">¬(p ∧ q)</text>
+<text x="380" y="320" class="t t-b" style="font-size:22px" text-anchor="middle">≡</text>
+<g class="ln" style="stroke:var(--ink)">
+<path d="M440 300H462M440 340H462"/>
+<path d="M462 286L490 300L462 314z M462 326L490 340L462 354z" style="fill:var(--c-tra-s);stroke:var(--c-tra)"/>
+<circle cx="495" cy="300" r="5" style="fill:var(--card);stroke:var(--c-tra)"/>
+<circle cx="495" cy="340" r="5" style="fill:var(--card);stroke:var(--c-tra)"/>
+<path d="M500 300H536M500 340H536"/>
+<path d="M528 292q30 0 52 28q-22 28 -52 28q14 -28 0 -56z" style="fill:var(--c-tra-s);stroke:var(--c-tra)"/>
+<path d="M580 320H630" marker-end="url(#l2d2-m)"/>
+</g>
+<text x="432" y="304" class="t t-s" text-anchor="end">p</text><text x="432" y="344" class="t t-s" text-anchor="end">q</text>
+<text x="478" y="378" class="t t-s t-m" text-anchor="middle">NO</text><text x="556" y="378" class="t t-s t-m" text-anchor="middle">OR</text>
+<text style="font-family:var(--f-body)" x="638" y="324" class="t t-s">¬p ∨ ¬q</text>
+<text x="380" y="406" class="t t-s t-m" text-anchor="middle">misma tabla de verdad, distinta cantidad de compuertas</text>
+</svg></div><figcaption><b>Las leyes de De Morgan, en conjuntos y en circuitos.</b> Arriba, dos diagramas de Venn: los círculos son las valuaciones donde <span class="math">p</span> y <span class="math">q</span> son verdaderas. A la izquierda, sombreado todo lo que queda fuera de la intersección, <span class="math">\neg(p \wedge q)</span>; a la derecha, la unión de lo que queda fuera de cada círculo, <span class="math">\neg p \vee \neg q</span>: la misma región. Abajo, los dos circuitos equivalentes: una compuerta AND seguida de un inversor, y dos inversores que entran a una compuerta OR. Son el mismo circuito para la lámpara, y un diseñador elige el que use menos transistores.</figcaption></figure><div class="prose"><p>Hay una simetría detrás de esta tabla. Si en una equivalencia que solo usa <span class="math">\neg</span>, <span class="math">\wedge</span> y <span class="math">\vee</span> se cambian todos los <span class="math">\wedge</span> por <span class="math">\vee</span> y viceversa (y <span class="math">\bot</span> por <span class="math">\neg\bot</span>), se obtiene otra equivalencia verdadera: es el <b>principio de dualidad</b> (<i>duality</i>). Por eso las leyes vienen en pares: las dos de De Morgan, las dos distributivas, las dos de absorción.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Comprueba equivalencias con un generador de tablas de verdad</h3></div><p>Abre el <a href="https://web.stanford.edu/class/cs103/tools/truth-table-tool/" target="_blank" rel="noopener">generador de tablas de verdad del curso CS103 de Stanford</a>, una herramienta pública y gratuita que corre en el navegador y no pide registro. Acepta <code>~</code> para la negación, <code>/\</code> para la conjunción, <code>\/</code> para la disyunción, <code>-&gt;</code> para la implicación y <code>&lt;-&gt;</code> para el bicondicional (también los símbolos ¬, ∧, ∨, → y ↔).</p><ol class="steps"><li><span>Escribe <code>~(p /\ q) &lt;-&gt; (~p \/ ~q)</code> y genera la tabla.</span></li><li><span>Escribe <code>~(p /\ q) &lt;-&gt; (~p /\ ~q)</code>, el error más común al aplicar De Morgan, y genera la tabla.</span></li><li><span>Escribe <code>(p -&gt; q) &lt;-&gt; (~q -&gt; ~p)</code> y luego <code>(p -&gt; q) &lt;-&gt; (q -&gt; p)</code>.</span></li></ol><p><b>Qué observar:</b> la columna principal de la primera y de la tercera fórmula tiene solo T (verdadero): son tautologías, así que los dos lados de cada bicondicional son equivalentes. En la segunda y en la cuarta aparecen F: las filas con F son contraejemplos, valuaciones donde los dos lados difieren. La implicación es equivalente a su contrarrecíproca, pero no a su recíproca.</p></div></section>
+<section><h2>Completitud funcional: NAND basta para todo</h2><div class="prose"><p>Una fórmula con <span class="math">n</span> variables define una <b>función booleana</b> (<i>Boolean function</i>) <span class="math">f : \{0,1\}^n \to \{0,1\}</span>: la que lleva cada fila de la tabla a su valor. ¿Toda función booleana se puede escribir con los conectivos que tenemos? La pregunta tiene sentido porque hay muchas: una función con <span class="math">n</span> entradas se elige dando un valor a cada una de las <span class="math">2^n</span> filas, así que hay <span class="math">2^{2^n}</span> funciones de <span class="math">n</span> variables. Con <span class="math">n = 2</span> son 16, y nuestros conectivos binarios son solo cuatro.</p></div><div class="enunciado enunciado-definicion" id="c2-completo"><p class="enunciado-t"><b>Definición 2.7</b> <span class="nombre">(conjunto funcionalmente completo)</span></p><p>Un conjunto de conectivos <span class="math">K</span> es <b>funcionalmente completo</b> (<i>functionally complete</i>) si para toda función booleana <span class="math">f</span> de <span class="math">n \ge 1</span> variables existe una fórmula con variables <span class="math">p_1, \dots, p_n</span>, que solo usa conectivos de <span class="math">K</span>, cuya tabla de verdad es <span class="math">f</span>.</p></div><div class="enunciado enunciado-teorema" id="c2-completitud-funcional"><p class="enunciado-t"><b>Teorema 2.8</b> <span class="nombre">(¬, ∧ y ∨ bastan)</span></p><p>El conjunto <span class="math">\{\neg, \wedge, \vee\}</span> es funcionalmente completo.</p></div><div class="prose"><p>La idea de la demostración: se escribe una conjunción que describe cada fila donde la función vale 1, y se juntan esas filas con una disyunción.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c2-completitud-funcional">Teorema 2.8</a></summary><p>Sea <span class="math">f : \{0,1\}^n \to \{0,1\}</span>. Para cada fila <span class="math">\mathbf{e} = (e_1, \dots, e_n) \in \{0,1\}^n</span>, sea <span class="math">\ell_i^{\mathbf e} = p_i</span> si <span class="math">e_i = 1</span> y <span class="math">\ell_i^{\mathbf e} = \neg p_i</span> si <span class="math">e_i = 0</span>, y sea</p><div class="math-display">\mu_{\mathbf e} = \ell_1^{\mathbf e} \wedge \ell_2^{\mathbf e} \wedge \dots \wedge \ell_n^{\mathbf e}.</div><p>Una valuación <span class="math">v</span> satisface <span class="math">\mu_{\mathbf e}</span> si y solo si <span class="math">v(p_i) = e_i</span> para todo <span class="math">i</span>: la conjunción describe exactamente la fila <span class="math">\mathbf e</span>. Si <span class="math">f</span> vale 0 en todas las filas, tomamos <span class="math">\varphi = p_1 \wedge \neg p_1</span>. Si no, sea <span class="math">\varphi</span> la disyunción de los <span class="math">\mu_{\mathbf e}</span> con <span class="math">f(\mathbf e) = 1</span>. Para una valuación <span class="math">v</span> con fila <span class="math">\mathbf e_v = (v(p_1), \dots, v(p_n))</span>: <span class="math">\bar v(\varphi) = 1</span> si y solo si <span class="math">v</span> satisface algún disyunto <span class="math">\mu_{\mathbf e}</span>, si y solo si <span class="math">\mathbf e = \mathbf e_v</span> para algún <span class="math">\mathbf e</span> con <span class="math">f(\mathbf e) = 1</span>, si y solo si <span class="math">f(\mathbf e_v) = 1</span>. Así que la tabla de <span class="math">\varphi</span> es <span class="math">f</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>De <span class="math">\{\neg, \wedge, \vee\}</span> se puede quitar uno: por De Morgan, <span class="math">\varphi \vee \psi \equiv \neg(\neg\varphi \wedge \neg\psi)</span>, así que <span class="math">\{\neg, \wedge\}</span> también es completo, y por la misma razón <span class="math">\{\neg, \vee\}</span>. Y se puede bajar a <b>un solo conectivo</b>. La <b>barra de Sheffer</b> o <b>NAND</b>, <span class="math">\varphi \uparrow \psi</span>, es «no ambos»: su valor es <span class="math">\bar v(\neg(\varphi \wedge \psi))</span>.</p></div><div class="enunciado enunciado-corolario" id="c2-nand"><p class="enunciado-t"><b>Corolario 2.9</b> <span class="nombre">(NAND basta)</span></p><p>El conjunto <span class="math">\{\uparrow\}</span> es funcionalmente completo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c2-nand">Corolario 2.9</a></summary><p>Basta expresar <span class="math">\neg</span> y <span class="math">\wedge</span>, porque <span class="math">\{\neg, \wedge\}</span> es completo y el reemplazo de equivalentes <a class="ref" href="#c2-reemplazo">Teorema 2.6</a> permite sustituirlos en cualquier fórmula. Comprobando las tablas: <span class="math">\varphi \uparrow \varphi \equiv \neg(\varphi \wedge \varphi) \equiv \neg\varphi</span>; y <span class="math">(\varphi \uparrow \psi) \uparrow (\varphi \uparrow \psi) \equiv \neg(\varphi \uparrow \psi) \equiv \neg\neg(\varphi \wedge \psi) \equiv \varphi \wedge \psi</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Henry M. Sheffer publicó este resultado en 1913; Charles S. Peirce lo había anotado hacia 1880 en un manuscrito que se publicó recién en 1933. El dual, <b>NOR</b> (<span class="math">\varphi \downarrow \psi</span>, «ni uno ni otro»), también basta solo. No todo conjunto es completo, y demostrar que uno <b>no</b> lo es requiere encontrar una propiedad que todos sus fórmulas conservan.</p></div><div class="enunciado enunciado-proposicion" id="c2-no-completo"><p class="enunciado-t"><b>Proposición 2.10</b> <span class="nombre">(sin negación no alcanza)</span></p><p>El conjunto <span class="math">\{\wedge, \vee, \to, \leftrightarrow\}</span> no es funcionalmente completo: ninguna fórmula que solo use esos conectivos (y variables) tiene la tabla de <span class="math">\neg p</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c2-no-completo">Proposición 2.10</a></summary><p>Sea <span class="math">\mathbf 1</span> la valuación que da 1 a todas las variables. Por inducción estructural, toda fórmula <span class="math">\varphi</span> construida con variables y <span class="math">\wedge, \vee, \to, \leftrightarrow</span> cumple <span class="math">\bar{\mathbf 1}(\varphi) = 1</span>: es cierto para las variables, y las tablas de los cuatro conectivos dan 1 cuando sus dos argumentos valen 1. Como <span class="math">\neg p</span> vale 0 en <span class="math">\mathbf 1</span>, ninguna de esas fórmulas tiene su tabla. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="02-diagrama-3"><div class="lienzo"><svg viewBox="0 0 780 440" style="min-width:640px" role="img" aria-label="Todo con NAND: la negación es una NAND con las dos entradas unidas; la conjunción, una NAND seguida de otra que invierte; la disyunción, dos NAND que niegan p y q y una tercera que las junta; al lado de cada circuito, su tabla de verdad igual a la del conectivo">
+<text x="20" y="26" class="t t-xs t-b k-tra">NEGACIÓN · 1 COMPUERTA</text>
+<path d="M60 70H100M100 70V60H120M100 70V80H120M176 70H230" style="stroke:var(--ink);stroke-width:1.4;fill:none"/>
+<path d="M120 50h26a20 20 0 0 1 0 40h-26z" style="fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4"/><circle cx="171" cy="70" r="5" style="fill:var(--card);stroke:var(--c-tra);stroke-width:1.4"/>
+<circle cx="100" cy="70" r="3" style="fill:var(--ink)"/>
+<text x="50" y="74" class="t t-s" text-anchor="end">p</text><text style="font-family:var(--f-body)" x="238" y="74" class="t t-s">p ↑ p = ¬p</text>
+<text x="20" y="146" class="t t-xs t-b k-tra">CONJUNCIÓN · 2 COMPUERTAS</text>
+<path d="M60 190H120M60 210H120M176 200H200M200 200V190H220M200 200V210H220M276 200H320" style="stroke:var(--ink);stroke-width:1.4;fill:none"/>
+<path d="M120 180h26a20 20 0 0 1 0 40h-26z" style="fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4"/><circle cx="171" cy="200" r="5" style="fill:var(--card);stroke:var(--c-tra);stroke-width:1.4"/>
+<path d="M220 180h26a20 20 0 0 1 0 40h-26z" style="fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4"/><circle cx="271" cy="200" r="5" style="fill:var(--card);stroke:var(--c-tra);stroke-width:1.4"/>
+<circle cx="200" cy="200" r="3" style="fill:var(--ink)"/>
+<text x="50" y="194" class="t t-s" text-anchor="end">p</text><text x="50" y="214" class="t t-s" text-anchor="end">q</text><text style="font-family:var(--f-body)" x="328" y="204" class="t t-s">(p ↑ q) ↑ (p ↑ q) = p ∧ q</text>
+<text x="20" y="276" class="t t-xs t-b k-tra">DISYUNCIÓN · 3 COMPUERTAS</text>
+<path d="M60 310H100M100 310V300H120M100 310V320H120M60 380H100M100 380V370H120M100 380V390H120" style="stroke:var(--ink);stroke-width:1.4;fill:none"/>
+<path d="M120 290h26a20 20 0 0 1 0 40h-26z" style="fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4"/><circle cx="171" cy="310" r="5" style="fill:var(--card);stroke:var(--c-tra);stroke-width:1.4"/>
+<path d="M120 360h26a20 20 0 0 1 0 40h-26z" style="fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4"/><circle cx="171" cy="380" r="5" style="fill:var(--card);stroke:var(--c-tra);stroke-width:1.4"/>
+<circle cx="100" cy="310" r="3" style="fill:var(--ink)"/><circle cx="100" cy="380" r="3" style="fill:var(--ink)"/>
+<path d="M176 310H200V335H220M176 380H200V355H220M276 345H320" style="stroke:var(--ink);stroke-width:1.4;fill:none"/>
+<path d="M220 325h26a20 20 0 0 1 0 40h-26z" style="fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4"/><circle cx="271" cy="345" r="5" style="fill:var(--card);stroke:var(--c-tra);stroke-width:1.4"/>
+<text x="50" y="314" class="t t-s" text-anchor="end">p</text><text x="50" y="384" class="t t-s" text-anchor="end">q</text><text style="font-family:var(--f-body)" x="328" y="349" class="t t-s">(p ↑ p) ↑ (q ↑ q) = p ∨ q</text>
+<rect x="600" y="30" width="96" height="76" rx="8" class="caja"/><text style="font-family:var(--f-body)" x="628" y="50" class="t t-s t-b" text-anchor="middle">p</text><text style="font-family:var(--f-body)" x="668" y="50" class="t t-s t-b k-tra" text-anchor="middle">¬p</text><text x="628" y="72" class="t t-s" text-anchor="middle">V</text><text x="668" y="72" class="t t-s t-m" text-anchor="middle">F</text><text x="628" y="94" class="t t-s t-m" text-anchor="middle">F</text><text x="668" y="94" class="t t-s t-b k-enl" text-anchor="middle">V</text>
+<rect x="560" y="140" width="136" height="120" rx="8" class="caja"/><text style="font-family:var(--f-body)" x="588" y="160" class="t t-s t-b" text-anchor="middle">p</text><text style="font-family:var(--f-body)" x="628" y="160" class="t t-s t-b" text-anchor="middle">q</text><text style="font-family:var(--f-body)" x="668" y="160" class="t t-s t-b k-tra" text-anchor="middle">p ∧ q</text><text x="588" y="182" class="t t-s" text-anchor="middle">V</text><text x="628" y="182" class="t t-s" text-anchor="middle">V</text><text x="668" y="182" class="t t-s t-b k-enl" text-anchor="middle">V</text><text x="588" y="204" class="t t-s" text-anchor="middle">V</text><text x="628" y="204" class="t t-s t-m" text-anchor="middle">F</text><text x="668" y="204" class="t t-s t-m" text-anchor="middle">F</text><text x="588" y="226" class="t t-s t-m" text-anchor="middle">F</text><text x="628" y="226" class="t t-s" text-anchor="middle">V</text><text x="668" y="226" class="t t-s t-m" text-anchor="middle">F</text><text x="588" y="248" class="t t-s t-m" text-anchor="middle">F</text><text x="628" y="248" class="t t-s t-m" text-anchor="middle">F</text><text x="668" y="248" class="t t-s t-m" text-anchor="middle">F</text>
+<rect x="560" y="280" width="136" height="120" rx="8" class="caja"/><text style="font-family:var(--f-body)" x="588" y="300" class="t t-s t-b" text-anchor="middle">p</text><text style="font-family:var(--f-body)" x="628" y="300" class="t t-s t-b" text-anchor="middle">q</text><text style="font-family:var(--f-body)" x="668" y="300" class="t t-s t-b k-tra" text-anchor="middle">p ∨ q</text><text x="588" y="322" class="t t-s" text-anchor="middle">V</text><text x="628" y="322" class="t t-s" text-anchor="middle">V</text><text x="668" y="322" class="t t-s t-b k-enl" text-anchor="middle">V</text><text x="588" y="344" class="t t-s" text-anchor="middle">V</text><text x="628" y="344" class="t t-s t-m" text-anchor="middle">F</text><text x="668" y="344" class="t t-s t-b k-enl" text-anchor="middle">V</text><text x="588" y="366" class="t t-s t-m" text-anchor="middle">F</text><text x="628" y="366" class="t t-s" text-anchor="middle">V</text><text x="668" y="366" class="t t-s t-b k-enl" text-anchor="middle">V</text><text x="588" y="388" class="t t-s t-m" text-anchor="middle">F</text><text x="628" y="388" class="t t-s t-m" text-anchor="middle">F</text><text x="668" y="388" class="t t-s t-m" text-anchor="middle">F</text>
+</svg></div><figcaption><b>Todo con NAND.</b> Tres circuitos hechos solo de compuertas NAND (el símbolo en forma de D con un círculo a la salida). Arriba, la negación: una NAND con sus dos entradas unidas a <span class="math">p</span>. En el medio, la conjunción: una NAND seguida de otra que hace de inversor (2 compuertas). Abajo, la disyunción, por De Morgan: se niegan <span class="math">p</span> y <span class="math">q</span> con dos NAND y se juntan con una tercera, <span class="math">(p \uparrow p) \uparrow (q \uparrow q)</span> (3 compuertas). A la derecha de cada circuito, su tabla de verdad, igual a la del conectivo que imita.</figcaption></figure><div class="prose"><p>La completitud funcional de NAND no es una curiosidad: en la tecnología CMOS de los chips actuales, una compuerta NAND de dos entradas se construye con cuatro transistores y una AND necesita seis (una NAND más un inversor). Por eso las bibliotecas de celdas con que se diseñan los circuitos integrados están hechas, en buena parte, de NAND y NOR, y las herramientas de síntesis traducen cada fórmula a esas compuertas. La memoria <i>flash</i> de los discos de estado sólido se llama NAND por la forma en que conecta sus celdas, en serie, como los transistores de una compuerta NAND.</p></div><div class="lab" id="02-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Construye cualquier conectivo solo con NAND y compara las tablas</h3></div><p class="hint">Elige el conectivo que quieres imitar (¬, ∧, ∨, →, ↔ o el o exclusivo) y escribe una expresión con las variables <span class="math">p</span> y <span class="math">q</span>, paréntesis y solo la barra <code>|</code>, que aquí significa NAND (o el botón ↑). El laboratorio dibuja el circuito, cuenta las compuertas y pone lado a lado la tabla de tu expresión y la del conectivo, con las filas que difieren resaltadas. Si te atascas, pulsa «Ver una solución». ¿Puedes hacer el o exclusivo con cuatro compuertas?</p><style>
+[id="02-lab-2"] .ls22-in{width:100%;font:500 1.05rem var(--f-body);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="02-lab-2"] .ls22-sim button{font-family:var(--f-body);font-size:1rem;min-width:2.4em}
+[id="02-lab-2"] .ls22-fila{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+@media (max-width:640px){[id="02-lab-2"] .ls22-fila{grid-template-columns:minmax(0,1fr)}}
+[id="02-lab-2"] .ls22-circ{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:140px}
+[id="02-lab-2"] .ls22-circ svg{display:block;margin:0 auto;max-width:100%;height:auto}
+[id="02-lab-2"] table{border-collapse:collapse;font:500 .95rem var(--f-body);width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="02-lab-2"] th,[id="02-lab-2"] td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--line)}
+[id="02-lab-2"] th{background:var(--paper)}
+[id="02-lab-2"] tr.ls22-mal td{background:var(--warm-soft)}
+[id="02-lab-2"] td.ls22-ok{color:var(--good);font-weight:700}
+[id="02-lab-2"] td.ls22-no{color:var(--warm);font-weight:700}
+</style>
+<div class="opciones">
+  <label>Conectivo que quieres imitar
+    <select id="ls22-obj">
+      <option value="neg">¬p (negación)</option>
+      <option value="and" selected>p ∧ q (conjunción)</option>
+      <option value="or">p ∨ q (disyunción)</option>
+      <option value="imp">p → q (implicación)</option>
+      <option value="iff">p ↔ q (bicondicional)</option>
+      <option value="xor">p ⊕ q (o exclusivo)</option>
+    </select></label>
+</div>
+<input id="ls22-in" class="ls22-in" type="text" spellcheck="false" autocomplete="off" aria-label="Expresión con NAND" value="p | q">
+<div class="btns ls22-sim" id="ls22-sim"><button type="button" data-s="↑">↑</button><button type="button" data-s="p">p</button><button type="button" data-s="q">q</button><button type="button" data-s="(">(</button><button type="button" data-s=")">)</button><button type="button" id="ls22-sol">Ver una solución</button><button type="button" id="ls22-borrar">Borrar</button></div>
+<div class="ls22-fila">
+  <div class="ls22-circ" id="ls22-circ" role="img" aria-label="Circuito de compuertas NAND de la expresión"></div>
+  <div id="ls22-tabla"></div>
+</div>
+<div class="legend"><span><i style="background:var(--c-tra)"></i>compuerta NAND</span><span><i style="background:var(--c-enl)"></i>entrada</span><span><i style="background:var(--warm)"></i>fila que no coincide</span></div>
+<div class="readout texto" id="ls22-out" aria-live="polite"></div></div></section>
+<section><h2>Forma normal conjuntiva y forma normal disyuntiva</h2><div class="prose"><p>La demostración de completitud funcional produjo algo más que un teorema: una <b>forma</b> fija en la que se puede escribir cualquier fórmula. Las formas normales son el formato de entrada de casi todos los algoritmos del curso.</p></div><div class="enunciado enunciado-definicion" id="c2-formas"><p class="enunciado-t"><b>Definición 2.11</b> <span class="nombre">(literales, cláusulas y formas normales)</span></p><p>Un <b>literal</b> (<i>literal</i>) es una variable <span class="math">p</span> o su negación <span class="math">\neg p</span>. Una <b>cláusula</b> (<i>clause</i>) es una disyunción de literales, <span class="math">\ell_1 \vee \dots \vee \ell_k</span>; la cláusula sin literales (<span class="math">k = 0</span>) es la <b>cláusula vacía</b>, que se escribe <span class="math">\square</span> y es falsa en toda valuación. Una fórmula está en:</p><ol class="steps"><li><span><b>forma normal conjuntiva</b> (FNC; <i>conjunctive normal form</i>, CNF) si es una conjunción de cláusulas;</span></li><li><span><b>forma normal disyuntiva</b> (FND; <i>disjunctive normal form</i>, DNF) si es una disyunción de conjunciones de literales.</span></li></ol></div><div class="prose"><p>Como <span class="math">\vee</span> y <span class="math">\wedge</span> son asociativas, conmutativas e idempotentes, una cláusula se puede ver como un <b>conjunto</b> de literales y una FNC como un conjunto de cláusulas: <span class="math">\{\{a\}, \{\neg a, \neg b\}, \{a, b\}\}</span> es <span class="math">a \wedge (\neg a \vee \neg b) \wedge (a \vee b)</span>. Es la representación que usan los solucionadores SAT y el formato DIMACS del capítulo 9, donde cada cláusula es una línea de números enteros.</p></div><div class="enunciado enunciado-teorema" id="c2-fn"><p class="enunciado-t"><b>Teorema 2.12</b> <span class="nombre">(existencia de las formas normales)</span></p><p>Toda fórmula es equivalente a una fórmula en FND y a una fórmula en FNC.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c2-fn">Teorema 2.12</a></summary><p><b>FND.</b> La fórmula construida en la demostración de <a class="ref" href="#c2-completitud-funcional">Teorema 2.8</a> para la función de <span class="math">\varphi</span> es una disyunción de conjunciones de literales con la misma tabla que <span class="math">\varphi</span>. Se llama <b>FND canónica</b>: un disyunto por cada fila verdadera.</p><p><b>FNC.</b> Aplicamos lo anterior a <span class="math">\neg\varphi</span>: <span class="math">\neg\varphi \equiv \mu_1 \vee \dots \vee \mu_m</span>, con cada <span class="math">\mu_j</span> una conjunción de literales. Negando los dos lados y aplicando De Morgan dos veces, <span class="math">\varphi \equiv \neg\mu_1 \wedge \dots \wedge \neg\mu_m</span>, y cada <span class="math">\neg\mu_j = \neg(\ell_1 \wedge \dots \wedge \ell_n) \equiv \bar\ell_1 \vee \dots \vee \bar\ell_n</span>, donde <span class="math">\bar\ell</span> es el literal opuesto (con <span class="math">\neg\neg p</span> reemplazado por <span class="math">p</span>). Es la <b>FNC canónica</b>: una cláusula por cada fila falsa, que «prohíbe» esa fila. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Las formas canónicas salen de la tabla, así que tienen hasta <span class="math">2^n</span> términos. En la práctica se obtiene una forma normal reescribiendo la fórmula con las leyes de la sección anterior, en tres pasos:</p><ol class="steps"><li><span><b>Eliminar <span class="math">\leftrightarrow</span> y <span class="math">\to</span></b>: <span class="math">\varphi \leftrightarrow \psi</span> pasa a <span class="math">(\neg\varphi \vee \psi) \wedge (\varphi \vee \neg\psi)</span>, y <span class="math">\varphi \to \psi</span> pasa a <span class="math">\neg\varphi \vee \psi</span>.</span></li><li><span><b>Llevar las negaciones a las variables</b> con De Morgan y la doble negación. El resultado, donde <span class="math">\neg</span> solo aparece delante de variables, está en <b>forma normal negativa</b> (FNN; <i>negation normal form</i>, NNF).</span></li><li><span><b>Distribuir</b> <span class="math">\vee</span> sobre <span class="math">\wedge</span> hasta que no quede ningún <span class="math">\wedge</span> dentro de un <span class="math">\vee</span>: <span class="math">\varphi \vee (\psi \wedge \chi) \to (\varphi \vee \psi) \wedge (\varphi \vee \chi)</span>. Al final se pueden borrar las cláusulas que contienen un literal y su opuesto, porque son tautologías.</span></li></ol></div><figure class="fig fig-flujo" id="02-diagrama-4"><div class="lienzo"><svg viewBox="0 0 780 430" style="min-width:640px" role="img" aria-label="De una fórmula a su FNC en tres pasos, con el dicho de Alma: eliminar el bicondicional, llevar la negación adentro con De Morgan y distribuir; al final se simplifican las repeticiones y quedan las cláusulas ¬a ∨ ¬b ∨ ¬c, a, a ∨ b y a ∨ c, y las dos últimas las absorbe a">
+<defs><marker id="l2d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="20" y="20" width="740" height="62" rx="10" class="c-red"/>
+<text style="font-family:var(--f-body)" x="36" y="44" class="t t-xs t-b">FÓRMULA</text>
+<text style="font-family:var(--f-body)" x="36" y="68" class="t">a ↔ (¬a ∨ ¬b ∨ ¬c)</text>
+<path d="M390 84L390 102" class="ln" marker-end="url(#l2d4-m)"/>
+<rect x="20" y="104" width="740" height="62" rx="10" class="c-tra"/>
+<text style="font-family:var(--f-body)" x="36" y="128" class="t t-xs t-b">① ELIMINAR ↔ Y →</text>
+<text style="font-family:var(--f-body)" x="744" y="128" class="t t-s t-m" text-anchor="end">φ ↔ ψ  ⟶  (¬φ ∨ ψ) ∧ (φ ∨ ¬ψ)</text>
+<text style="font-family:var(--f-body)" x="36" y="152" class="t">(¬a ∨ (¬a ∨ ¬b ∨ ¬c)) ∧ (a ∨ ¬(¬a ∨ ¬b ∨ ¬c))</text>
+<path d="M390 168L390 186" class="ln" marker-end="url(#l2d4-m)"/>
+<rect x="20" y="188" width="740" height="62" rx="10" class="c-tra"/>
+<text style="font-family:var(--f-body)" x="36" y="212" class="t t-xs t-b">② NEGACIONES ADENTRO (FNN)</text>
+<text style="font-family:var(--f-body)" x="744" y="212" class="t t-s t-m" text-anchor="end">De Morgan y ¬¬a ⟶ a</text>
+<text style="font-family:var(--f-body)" x="36" y="236" class="t">(¬a ∨ ¬a ∨ ¬b ∨ ¬c) ∧ (a ∨ (a ∧ b ∧ c))</text>
+<path d="M390 252L390 270" class="ln" marker-end="url(#l2d4-m)"/>
+<rect x="20" y="272" width="740" height="62" rx="10" class="c-tra"/>
+<text style="font-family:var(--f-body)" x="36" y="296" class="t t-xs t-b">③ DISTRIBUIR ∨ SOBRE ∧</text>
+<text style="font-family:var(--f-body)" x="744" y="296" class="t t-s t-m" text-anchor="end">φ ∨ (ψ ∧ χ)  ⟶  (φ ∨ ψ) ∧ (φ ∨ χ)</text>
+<text style="font-family:var(--f-body)" x="36" y="320" class="t">(¬a ∨ ¬b ∨ ¬c) ∧ (a ∨ a) ∧ (a ∨ b) ∧ (a ∨ c)</text>
+<path d="M390 336L390 354" class="ln" marker-end="url(#l2d4-m)"/>
+<rect x="20" y="356" width="740" height="62" rx="10" class="c-enl"/>
+<text style="font-family:var(--f-body)" x="36" y="380" class="t t-xs t-b">FNC, SIMPLIFICADA</text>
+<text style="font-family:var(--f-body)" x="744" y="380" class="t t-s t-m" text-anchor="end">{a} absorbe a {a, b} y a {a, c}</text>
+<text style="font-family:var(--f-body)" y="404" class="t t-b"><tspan x="36" >{¬a, ¬b, ¬c}</tspan><tspan x="156" >{a}</tspan><tspan x="276" class="t-m" style="text-decoration:line-through">{a, b}</tspan><tspan x="396" class="t-m" style="text-decoration:line-through">{a, c}</tspan></text>
+</svg></div><figcaption><b>De una fórmula a su FNC, en tres pasos.</b> Cada caja es un paso del algoritmo, con el dicho de Alma como ejemplo debajo. ① Eliminar el bicondicional: <span class="math">a \leftrightarrow (\neg a \vee \neg b \vee \neg c)</span> pasa a <span class="math">(\neg a \vee \neg a \vee \neg b \vee \neg c) \wedge (a \vee \neg(\neg a \vee \neg b \vee \neg c))</span>. ② Llevar la negación adentro con De Morgan: el segundo conjunto queda <span class="math">a \vee (a \wedge b \wedge c)</span>. ③ Distribuir: <span class="math">(a \vee a) \wedge (a \vee b) \wedge (a \vee c)</span>. Al final, simplificar las repeticiones: la FNC del dicho de Alma tiene 4 cláusulas, <span class="math">\{\neg a, \neg b, \neg c\}</span>, <span class="math">\{a\}</span>, <span class="math">\{a, b\}</span> y <span class="math">\{a, c\}</span>, y las dos últimas sobran porque las absorbe <span class="math">\{a\}</span>.</figcaption></figure><div class="prose"><p>Hagamos el acertijo completo. El dicho de Alma da, como en la figura, <span class="math">(\neg a \vee \neg b \vee \neg c) \wedge a</span> después de la absorción. El de Benito, <span class="math">b \leftrightarrow \neg a</span>, da <span class="math">(\neg b \vee \neg a) \wedge (b \vee a)</span>, y el de Celia, <span class="math">(\neg c \vee \neg b) \wedge (c \vee b)</span>. El acertijo de Mirador en FNC es el conjunto de seis cláusulas</p><div class="math-display">\{a\},\ \{\neg a, \neg b, \neg c\},\ \{\neg a, \neg b\},\ \{a, b\},\ \{\neg b, \neg c\},\ \{b, c\}.</div><p>Hay una forma rápida de leer la solución. La cláusula <span class="math">\{a\}</span>, de un solo literal, obliga <span class="math">a = \mathsf{V}</span>. Entonces <span class="math">\{\neg a, \neg b\}</span> queda reducida a <span class="math">\{\neg b\}</span> y obliga <span class="math">b = \mathsf{F}</span>; con eso, <span class="math">\{b, c\}</span> obliga <span class="math">c = \mathsf{V}</span>, y las seis cláusulas quedan satisfechas. Ese mecanismo, la <b>propagación unitaria</b> (<i>unit propagation</i>), es el corazón del algoritmo DPLL del capítulo 9.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Tablas, modelos y formas normales del acertijo con SymPy</h3></div><p>Vas a agregar SymPy al entorno de la carpeta <code>logica</code> y a pedirle la tabla, los modelos y las formas normales del acertijo de Mirador. Entra a la carpeta <code>logica</code> y activa el entorno, como en el capítulo 1 (<code>cd</code> y <code>activate</code>).</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>pip install sympy</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>tablas.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Tablas de verdad y formas normales del acertijo de Mirador con SymPy.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python tablas.py</span>
+<span class="ln">"""</span>
+<span class="ln">from sympy import symbols</span>
+<span class="ln">from sympy.logic.boolalg import Equivalent, Implies, Or, And, Not, truth_table, to_cnf, to_dnf</span>
+<span class="ln">from sympy.logic.inference import satisfiable</span>
+<span class="ln"></span>
+<span class="ln">a, b, c = symbols("a b c")</span>
+<span class="ln">A = Equivalent(a, Or(Not(a), Not(b), Not(c)))  # Alma</span>
+<span class="ln">B = Equivalent(b, Not(a))                       # Benito</span>
+<span class="ln">C = Equivalent(c, Not(b))                       # Celia</span>
+<span class="ln">acertijo = And(A, B, C)</span>
+<span class="ln"></span>
+<span class="ln">print("Tabla de A ∧ B ∧ C:")</span>
+<span class="ln">for fila, valor in truth_table(acertijo, [a, b, c]):</span>
+<span class="ln">    print("  ", fila, "-&gt;", valor)</span>
+<span class="ln"></span>
+<span class="ln">print("Modelos:", list(satisfiable(acertijo, all_models=True)))</span>
+<span class="ln">print("FNC de A:", to_cnf(A, simplify=False))</span>
+<span class="ln">print("FNC del acertijo, simplificada:", to_cnf(acertijo, simplify=True))</span>
+<span class="ln">print("FND del acertijo, simplificada:", to_dnf(acertijo, simplify=True))</span>
+<span class="ln"></span>
+<span class="ln"># Tautología: su negación no tiene modelos. Contradicción: ella misma no los tiene.</span>
+<span class="ln">p, q = symbols("p q")</span>
+<span class="ln">for nombre, f in [("p ∨ ¬p", Or(p, Not(p))),</span>
+<span class="ln">                  ("((p → q) → p) → p", Implies(Implies(Implies(p, q), p), p)),</span>
+<span class="ln">                  ("p ∧ ¬p", And(p, Not(p))),</span>
+<span class="ln">                  ("p → q", Implies(p, q))]:</span>
+<span class="ln">    if not satisfiable(Not(f)):</span>
+<span class="ln">        tipo = "tautología"</span>
+<span class="ln">    elif not satisfiable(f):</span>
+<span class="ln">        tipo = "contradicción"</span>
+<span class="ln">    else:</span>
+<span class="ln">        tipo = "satisfacible, pero no tautología"</span>
+<span class="ln">    print(f"{nombre:20} {tipo}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 36 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python tablas.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 tablas.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la tabla tiene una sola fila verdadera, <code>[1, 0, 1]</code>, y <code>satisfiable</code> con <code>all_models=True</code> devuelve un único modelo, <code>{a: True, c: True, b: False}</code> (el orden de las claves puede variar). La FNC del dicho de Alma sale como <code>a &amp; (a | b) &amp; (a | c) &amp; (~a | ~b | ~c)</code>: las cuatro cláusulas de la figura, sin la absorción. Con <code>simplify=True</code>, SymPy reduce el acertijo entero a <code>a &amp; c &amp; ~b</code>, que es a la vez una FNC y una FND. La clasificación de las cuatro fórmulas usa el teorema de la sección 2: una fórmula es tautología si su negación no es satisfacible.</p></div></section>
+<section><h2>La transformación de Tseitin: FNC sin explosión</h2><div class="prose"><p>La distribución tiene un problema serio: puede hacer crecer la fórmula de manera exponencial. Considera</p><div class="math-display">\varphi_n = (x_1 \wedge y_1) \vee (x_2 \wedge y_2) \vee \dots \vee (x_n \wedge y_n),</div><p>una fórmula de tamaño lineal en <span class="math">n</span>. Distribuyendo, cada cláusula de la FNC elige uno de <span class="math">x_i</span>, <span class="math">y_i</span> de cada paréntesis: salen <span class="math">2^n</span> cláusulas de <span class="math">n</span> literales. Con <span class="math">n = 30</span>, más de mil millones. Y no es culpa del método: ninguna FNC equivalente es más chica.</p></div><div class="enunciado enunciado-proposicion" id="c2-explosion"><p class="enunciado-t"><b>Proposición 2.13</b> <span class="nombre">(la FNC de φₙ necesita 2ⁿ cláusulas)</span></p><p>Toda FNC equivalente a <span class="math">\varphi_n</span> tiene al menos <span class="math">2^n</span> cláusulas.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c2-explosion">Proposición 2.13</a></summary><p>Sea <span class="math">\psi</span> una FNC equivalente a <span class="math">\varphi_n</span>. Cada cláusula <span class="math">C</span> de <span class="math">\psi</span> cumple <span class="math">\varphi_n \models C</span>, porque <span class="math">\varphi_n \equiv \psi</span> y <span class="math">\psi</span> es la conjunción de sus cláusulas. Para cada elección <span class="math">s = (s_1, \dots, s_n)</span> con <span class="math">s_i \in \{x_i, y_i\}</span>, sea <span class="math">\tau_s</span> la valuación que hace falsa a <span class="math">s_i</span> y verdadera a la otra variable del par <span class="math">i</span>, para cada <span class="math">i</span>. Cada par <span class="math">x_i \wedge y_i</span> tiene una variable falsa, así que <span class="math">\tau_s</span> hace falsa a <span class="math">\varphi_n</span> y, por lo tanto, a alguna cláusula <span class="math">C_s</span> de <span class="math">\psi</span>.</p><p>Afirmamos que si <span class="math">s \ne s'</span>, entonces <span class="math">C_s \ne C_{s'}</span>. Supongamos que <span class="math">C_s = C_{s'} = C</span> y que <span class="math">s_i \ne s'_i</span>, digamos <span class="math">s_i = x_i</span> y <span class="math">s'_i = y_i</span>. Una cláusula es falsa en una valuación solo si todos sus literales lo son. <span class="math">\tau_s</span> hace <span class="math">x_i</span> falsa e <span class="math">y_i</span> verdadera; <span class="math">\tau_{s'}</span>, al revés. Si <span class="math">C</span> contuviera <span class="math">x_i</span>, <span class="math">\neg x_i</span>, <span class="math">y_i</span> o <span class="math">\neg y_i</span>, ese literal sería verdadero en <span class="math">\tau_s</span> o en <span class="math">\tau_{s'}</span>, y <span class="math">C</span> no sería falsa en las dos. Así que <span class="math">C</span> no menciona <span class="math">x_i</span> ni <span class="math">y_i</span>. Sea <span class="math">\tau</span> la valuación igual a <span class="math">\tau_s</span> salvo que hace verdaderas a <span class="math">x_i</span> y a <span class="math">y_i</span>. Entonces <span class="math">\tau</span> satisface el par <span class="math">i</span>, y con él <span class="math">\varphi_n</span>; pero coincide con <span class="math">\tau_s</span> en las variables de <span class="math">C</span>, así que <span class="math">C</span> es falsa en <span class="math">\tau</span> (lema de coincidencia). Eso contradice <span class="math">\varphi_n \models C</span>. Hay <span class="math">2^n</span> elecciones <span class="math">s</span> y cada una tiene su propia cláusula: <span class="math">\psi</span> tiene al menos <span class="math">2^n</span> cláusulas. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La salida la encontró Grigori Tseitin, en un trabajo presentado en 1966 en Leningrado y publicado en 1968: no exigir una FNC <b>equivalente</b>, sino una <b>equisatisfacible</b> (<i>equisatisfiable</i>), que tenga modelo si y solo si la original lo tiene. Para un solucionador eso basta, porque solo pregunta si hay modelo.</p><p>La <b>transformación de Tseitin</b> (<i>Tseitin transformation</i>) le da un nombre a cada subfórmula. Por cada subfórmula no atómica <span class="math">\psi</span> se introduce una variable nueva <span class="math">t_\psi</span> y se escriben las cláusulas que dicen <span class="math">t_\psi \leftrightarrow (\text{conectivo aplicado a los hijos})</span>, donde un hijo atómico se usa tal cual y uno no atómico, por su variable. Las cláusulas de cada conectivo son fijas:</p><div class="tbl"><table><thead><tr><th>Subfórmula</th><th>Cláusulas de <span class="math">t \leftrightarrow \dots</span></th></tr></thead><tbody><tr><td><span class="math">\neg h</span></td><td><span class="math">\{\neg t, \neg h\}</span>, <span class="math">\{t, h\}</span></td></tr><tr><td><span class="math">h_1 \wedge h_2</span></td><td><span class="math">\{\neg t, h_1\}</span>, <span class="math">\{\neg t, h_2\}</span>, <span class="math">\{t, \neg h_1, \neg h_2\}</span></td></tr><tr><td><span class="math">h_1 \vee h_2</span></td><td><span class="math">\{t, \neg h_1\}</span>, <span class="math">\{t, \neg h_2\}</span>, <span class="math">\{\neg t, h_1, h_2\}</span></td></tr><tr><td><span class="math">h_1 \to h_2</span></td><td><span class="math">\{\neg t, \neg h_1, h_2\}</span>, <span class="math">\{t, h_1\}</span>, <span class="math">\{t, \neg h_2\}</span></td></tr><tr><td><span class="math">h_1 \leftrightarrow h_2</span></td><td><span class="math">\{\neg t, \neg h_1, h_2\}</span>, <span class="math">\{\neg t, h_1, \neg h_2\}</span>, <span class="math">\{t, h_1, h_2\}</span>, <span class="math">\{t, \neg h_1, \neg h_2\}</span></td></tr></tbody></table></div><p>Al final se agrega la cláusula unitaria <span class="math">\{t_\varphi\}</span>, que exige que la fórmula entera sea verdadera. Llamamos <span class="math">T(\varphi)</span> al conjunto de todas esas cláusulas.</p></div><figure class="fig fig-esquema" id="02-diagrama-5"><div class="lienzo"><svg viewBox="0 0 800 400" style="min-width:660px" role="img" aria-label="Tseitin sobre (x1 ∧ y1) ∨ (x2 ∧ y2): las dos compuertas AND se llaman t1 y t2 y la OR se llama t3; cada compuerta aporta tres cláusulas y se agrega la cláusula t3; en total 10 cláusulas y 7 variables, frente a 2 elevado a n cláusulas de la distribución">
+<text x="20" y="26" class="t t-xs t-b k-tra">LA FÓRMULA COMO CIRCUITO</text>
+<path d="M60 70H110M60 100H110M60 200H110M60 230H110M160 85H200V128H236M160 215H200V172H236M296 150H340" style="stroke:var(--ink);stroke-width:1.4;fill:none"/>
+<path d="M110 63h28a22 22 0 0 1 0 44h-28z" style="fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4"/>
+<path d="M110 193h28a22 22 0 0 1 0 44h-28z" style="fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4"/>
+<path d="M232 126q36 0 60 24q-24 24 -60 24q16 -24 0 -48z" style="fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4"/>
+<text x="52" y="74" class="t t-s" text-anchor="end">x₁</text>
+<text x="52" y="104" class="t t-s" text-anchor="end">y₁</text>
+<text x="52" y="204" class="t t-s" text-anchor="end">x₂</text>
+<text x="52" y="234" class="t t-s" text-anchor="end">y₂</text>
+<text x="186" y="78" class="t t-s t-b k-tra">t₁</text><text x="186" y="236" class="t t-s t-b k-tra">t₂</text><text x="312" y="142" class="t t-s t-b k-tra">t₃</text>
+<text x="126" y="90" class="t t-xs t-m">AND</text><text x="126" y="220" class="t t-xs t-m">AND</text><text x="250" y="155" class="t t-xs t-m">OR</text>
+<text x="348" y="154" class="t t-s">= V</text>
+<rect x="420" y="14" width="366" height="270" rx="12" class="caja"/>
+<text x="434" y="36" class="t t-xs t-b k-tra">LAS CLÁUSULAS</text>
+<text style="font-family:var(--f-body)" x="434" y="64" class="t t-s t-b k-tra">t₁ ↔ x₁ ∧ y₁</text>
+<text style="font-family:var(--f-body)" x="434" y="84" class="t t-s">{¬t₁, x₁}   {¬t₁, y₁}   {t₁, ¬x₁, ¬y₁}</text>
+<text style="font-family:var(--f-body)" x="434" y="120" class="t t-s t-b k-tra">t₂ ↔ x₂ ∧ y₂</text>
+<text style="font-family:var(--f-body)" x="434" y="140" class="t t-s">{¬t₂, x₂}   {¬t₂, y₂}   {t₂, ¬x₂, ¬y₂}</text>
+<text style="font-family:var(--f-body)" x="434" y="176" class="t t-s t-b k-tra">t₃ ↔ t₁ ∨ t₂</text>
+<text style="font-family:var(--f-body)" x="434" y="196" class="t t-s">{t₃, ¬t₁}   {t₃, ¬t₂}   {¬t₃, t₁, t₂}</text>
+<text style="font-family:var(--f-body)" x="434" y="232" class="t t-s t-b k-tra">la salida es V</text>
+<text style="font-family:var(--f-body)" x="434" y="252" class="t t-s">{t₃}</text>
+<text x="434" y="292" class="t t-s t-b">10 cláusulas · 7 variables</text>
+<rect x="20" y="304" width="766" height="80" rx="12" class="c-enl"/>
+<text x="36" y="328" class="t t-xs t-b k-enl">LA CUENTA PARA φₙ = (x₁ ∧ y₁) ∨ … ∨ (xₙ ∧ yₙ)</text>
+<text x="36" y="352" class="t t-s">Distribución: 2ⁿ cláusulas de n literales (n = 20: 1.048.576)</text>
+<text x="36" y="372" class="t t-s">Tseitin, con el ∨ de n entradas como una compuerta: 4n + 2 cláusulas y 3n + 1 variables (n = 20: 82 cláusulas)</text>
+</svg></div><figcaption><b>Tseitin sobre <span class="math">\varphi_2 = (x_1 \wedge y_1) \vee (x_2 \wedge y_2)</span>.</b> A la izquierda, la fórmula como circuito: dos compuertas AND y una OR. Cada compuerta recibe un nombre nuevo: <span class="math">t_1</span> y <span class="math">t_2</span> para las AND, <span class="math">t_3</span> para la OR, en morado. A la derecha, las cláusulas de cada compuerta, en tres grupos de tres, más la cláusula unitaria <span class="math">\{t_3\}</span> que exige que la salida sea verdadera: 10 cláusulas y 7 variables. Abajo, la cuenta general: <span class="math">\varphi_n</span> da <span class="math">4n + 2</span> cláusulas con Tseitin (si el <span class="math">\vee</span> de <span class="math">n</span> entradas se trata como una sola compuerta) frente a <span class="math">2^n</span> con la distribución.</figcaption></figure><div class="enunciado enunciado-teorema" id="c2-tseitin"><p class="enunciado-t"><b>Teorema 2.14</b> <span class="nombre">(Tseitin)</span></p><p>Sea <span class="math">\varphi</span> una fórmula sin <span class="math">\bot</span> con <span class="math">m</span> conectivos (si tiene <span class="math">\bot</span>, se reemplaza antes por <span class="math">p \wedge \neg p</span>). Entonces <span class="math">T(\varphi)</span> es una FNC con a lo sumo <span class="math">4m + 1</span> cláusulas de a lo sumo tres literales, y:</p><ol class="steps"><li><span>toda valuación que satisface <span class="math">\varphi</span> se extiende a una valuación que satisface <span class="math">T(\varphi)</span>;</span></li><li><span>toda valuación que satisface <span class="math">T(\varphi)</span> satisface <span class="math">\varphi</span>.</span></li></ol><p>En particular, <span class="math">\varphi</span> es satisfacible si y solo si <span class="math">T(\varphi)</span> lo es.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c2-tseitin">Teorema 2.14</a></summary><p><b>Tamaño.</b> Cada conectivo aporta a lo sumo 4 cláusulas de a lo sumo 3 literales (la tabla), y se agrega una cláusula unitaria.</p><p>Para una subfórmula <span class="math">\psi</span> escribimos <span class="math">\hat\psi</span> para el literal que la representa en las cláusulas: la propia variable si <span class="math">\psi</span> es atómica, <span class="math">t_\psi</span> si no. Las cláusulas de la tabla para <span class="math">\psi = \alpha \circ \beta</span> son, por construcción, la FNC canónica de <span class="math">t_\psi \leftrightarrow (\hat\alpha \circ \hat\beta)</span>; así que una valuación las satisface si y solo si da a <span class="math">t_\psi</span> el valor de <span class="math">\hat\alpha \circ \hat\beta</span>. Lo mismo para <span class="math">\neg</span>.</p><p><b>(1)</b> Sea <span class="math">v \models \varphi</span>. Extendemos <span class="math">v</span> a las variables nuevas con <span class="math">v(t_\psi) = \bar v(\psi)</span>. Para <span class="math">\psi = \alpha \circ \beta</span>, por la inducción obvia <span class="math">\bar v(\hat\alpha) = \bar v(\alpha)</span> y <span class="math">\bar v(\hat\beta) = \bar v(\beta)</span>, así que <span class="math">v(t_\psi) = \bar v(\alpha \circ \beta) = \bar v(\hat\alpha \circ \hat\beta)</span>, y las cláusulas de <span class="math">\psi</span> se cumplen. La cláusula <span class="math">\{t_\varphi\}</span> se cumple porque <span class="math">v(t_\varphi) = \bar v(\varphi) = 1</span>.</p><p><b>(2)</b> Sea <span class="math">w \models T(\varphi)</span>. Demostramos por inducción estructural sobre las subfórmulas <span class="math">\psi</span> de <span class="math">\varphi</span> que <span class="math">\bar w(\hat\psi) = \bar w(\psi)</span>. Para las atómicas es trivial. Para <span class="math">\psi = \alpha \circ \beta</span>, las cláusulas de <span class="math">\psi</span> dan <span class="math">w(t_\psi) = \bar w(\hat\alpha \circ \hat\beta)</span>, y por la hipótesis inductiva esto es <span class="math">\bar w(\alpha \circ \beta) = \bar w(\psi)</span>. Igual para <span class="math">\neg</span>. Con <span class="math">\psi = \varphi</span> y la cláusula <span class="math">\{t_\varphi\}</span>, <span class="math">\bar w(\varphi) = w(t_\varphi) = 1</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El precio es agregar variables: una por conectivo. Para un solucionador moderno eso no es problema, y la propagación unitaria recorre esas variables casi gratis. David Plaisted y Steven Greenbaum observaron en 1986 que basta escribir una de las dos direcciones del bicondicional de cada compuerta, según la <b>polaridad</b> con que aparece la subfórmula, y así sale casi la mitad de las cláusulas. Todos los codificadores que traducen circuitos, programas o restricciones a SAT usan alguna variante de estas dos ideas; Z3, por ejemplo, tiene una táctica llamada <code>tseitin-cnf</code>.</p></div><div class="lab" id="02-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Tseitin frente a la distribución: mira crecer el número de cláusulas con cada método</h3></div><p class="hint">Elige una familia de fórmulas y mueve <span class="math">n</span> de 1 a 12. El laboratorio convierte cada fórmula a FNC con los dos métodos (la distribución, quitando repetidas y tautologías, y Tseitin) y dibuja el número de cláusulas en escala logarítmica. La lectura da las cláusulas, las variables y el tamaño total de cada FNC, y para <span class="math">n \le 2</span> lista las cláusulas. Compara la familia <span class="math">\varphi_n</span> con la cadena de bicondicionales <span class="math">x_1 \leftrightarrow x_2 \leftrightarrow \dots \leftrightarrow x_n</span>, y mira qué pasa con una fórmula que ya está en FNC.</p><style>
+[id="02-lab-3"] .ls23-cl{font-family:var(--f-body);overflow-wrap:anywhere}
+</style>
+<div class="opciones">
+  <label>Familia de fórmulas
+    <select id="ls23-fam">
+      <option value="dnf" selected>φₙ = (x₁ ∧ y₁) ∨ … ∨ (xₙ ∧ yₙ)</option>
+      <option value="iff">x₁ ↔ x₂ ↔ … ↔ xₙ (cadena de bicondicionales)</option>
+      <option value="cnf">(x₁ ∨ y₁) ∧ … ∧ (xₙ ∨ yₙ) (ya está en FNC)</option>
+    </select></label>
+</div>
+<div class="ctls">
+  <label class="ctl">n <output id="ls23-n-o">4</output>
+    <input id="ls23-n" type="range" min="1" max="12" step="1" value="4"></label>
+</div>
+<canvas id="ls23-c" role="img" aria-label="Barras en escala logarítmica con el número de cláusulas de la FNC por distribución y por Tseitin para n de 1 a 12; las barras de la n elegida están resaltadas"></canvas>
+<div class="legend"><span><i style="background:var(--warm)"></i>distribución (FNC equivalente)</span><span><i style="background:var(--c-tra)"></i>Tseitin (FNC equisatisfacible)</span></div>
+<div class="readout texto" id="ls23-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Programa Tseitin y compáralo con la distribución de SymPy</h3></div><p>Vas a programar la transformación de Tseitin sobre los árboles de SymPy y a contar cláusulas frente a <code>to_cnf</code>, que distribuye. Entra a la carpeta <code>logica</code> y activa el entorno.</p><ol class="steps"><li><span>Guarda este programa como <code>tseitin.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Tseitin frente a la distribución: cuántas cláusulas produce cada método.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python tseitin.py</span>
+<span class="ln">"""</span>
+<span class="ln">import time</span>
+<span class="ln">from sympy import symbols, And, Or, Not</span>
+<span class="ln">from sympy.logic.boolalg import to_cnf</span>
+<span class="ln">from sympy.logic.inference import satisfiable</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def familia(n):</span>
+<span class="ln">    """(x1 ∧ y1) ∨ (x2 ∧ y2) ∨ ... ∨ (xn ∧ yn)"""</span>
+<span class="ln">    xs, ys = symbols(f"x1:{n + 1}"), symbols(f"y1:{n + 1}")</span>
+<span class="ln">    return Or(*[And(x, y) for x, y in zip(xs, ys)])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def tseitin(f):</span>
+<span class="ln">    """Devuelve (cláusulas, variable de la raíz). Una variable nueva por cada ∧, ∨ o ¬."""</span>
+<span class="ln">    clausulas, contador = [], [0]</span>
+<span class="ln"></span>
+<span class="ln">    def nueva():</span>
+<span class="ln">        contador[0] += 1</span>
+<span class="ln">        return symbols(f"t{contador[0]}")</span>
+<span class="ln"></span>
+<span class="ln">    def recorrer(g):</span>
+<span class="ln">        if g.is_Symbol:</span>
+<span class="ln">            return g</span>
+<span class="ln">        hijos = [recorrer(h) for h in g.args]</span>
+<span class="ln">        t = nueva()</span>
+<span class="ln">        if isinstance(g, Not):        # t ↔ ¬h</span>
+<span class="ln">            h = hijos[0]</span>
+<span class="ln">            clausulas.extend([Or(Not(t), Not(h)), Or(t, h)])</span>
+<span class="ln">        elif isinstance(g, And):      # t ↔ h1 ∧ ... ∧ hk</span>
+<span class="ln">            clausulas.extend([Or(Not(t), h) for h in hijos])</span>
+<span class="ln">            clausulas.append(Or(t, *[Not(h) for h in hijos]))</span>
+<span class="ln">        elif isinstance(g, Or):       # t ↔ h1 ∨ ... ∨ hk</span>
+<span class="ln">            clausulas.extend([Or(t, Not(h)) for h in hijos])</span>
+<span class="ln">            clausulas.append(Or(Not(t), *hijos))</span>
+<span class="ln">        return t</span>
+<span class="ln"></span>
+<span class="ln">    raiz = recorrer(f)</span>
+<span class="ln">    clausulas.append(raiz)            # la fórmula debe ser verdadera</span>
+<span class="ln">    return clausulas, raiz</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print(" n | distribución | Tseitin | variables Tseitin | ms distribución")</span>
+<span class="ln">for n in range(1, 11):</span>
+<span class="ln">    f = familia(n)</span>
+<span class="ln">    t0 = time.perf_counter()</span>
+<span class="ln">    fnc = to_cnf(f, simplify=False)</span>
+<span class="ln">    ms = (time.perf_counter() - t0) * 1000</span>
+<span class="ln">    dist = len(fnc.args) if isinstance(fnc, And) else 1</span>
+<span class="ln">    cl, _ = tseitin(f)</span>
+<span class="ln">    nvars = 2 * n + len({s for c in cl for s in c.free_symbols if s.name.startswith("t")})</span>
+<span class="ln">    print(f"{n:&gt;2} | {dist:&gt;12} | {len(cl):&gt;7} | {nvars:&gt;17} | {ms:&gt;10.1f}")</span>
+<span class="ln"></span>
+<span class="ln"># Equisatisfacibles: la FNC de Tseitin tiene modelo si y solo si la fórmula lo tiene</span>
+<span class="ln">f = familia(3)</span>
+<span class="ln">cl, _ = tseitin(f)</span>
+<span class="ln">print("¿f satisfacible?", bool(satisfiable(f)), " ¿Tseitin satisfacible?", bool(satisfiable(And(*cl))))</span>
+<span class="ln">g = And(f, Not(f))</span>
+<span class="ln">cl, _ = tseitin(g)</span>
+<span class="ln">print("¿f ∧ ¬f satisfacible?", bool(satisfiable(g)), " ¿Tseitin satisfacible?", bool(satisfiable(And(*cl))))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 63 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo (tarda unos segundos):</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python tseitin.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 tseitin.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la columna de la distribución se duplica en cada fila, <span class="math">2^n</span>, hasta 1024 cláusulas con <span class="math">n = 10</span>, y el tiempo de <code>to_cnf</code> crece al mismo ritmo. La de Tseitin crece de a 4, <span class="math">4n + 2</span>, porque SymPy trata el <span class="math">\vee</span> de <span class="math">n</span> términos como una sola compuerta; el precio son las variables nuevas, <span class="math">3n + 1</span> en total. Las dos últimas líneas comprueban la equisatisfacibilidad: Tseitin dice «satisfacible» para <span class="math">\varphi_3</span> e «insatisfacible» para <span class="math">\varphi_3 \wedge \neg\varphi_3</span>, igual que la fórmula original. Las dos FNC no son equivalentes (una tiene variables que la otra no), pero para un solucionador dan la misma respuesta.</p></div></section>
+<section><h2>El límite: 2ⁿ filas</h2><div class="prose"><p>Las tablas de verdad son un <b>procedimiento de decisión</b> (<i>decision procedure</i>) para la lógica proposicional: un algoritmo que siempre termina y responde correctamente si una fórmula es satisfacible, válida o consecuencia de otras. Pero el número de filas se duplica con cada variable.</p></div><figure class="fig fig-comparacion" id="02-diagrama-6"><div class="lienzo"><svg viewBox="0 0 800 400" style="min-width:660px" role="img" aria-label="Barras en escala logarítmica con el número de filas de la tabla de verdad para 3, 10, 20, 30, 40, 64 y 100 variables, y el tiempo de recorrerlas a mil millones de filas por segundo: de 8 nanosegundos a 40 billones de años">
+<text x="20" y="24" class="t t-xs t-b k-red">FILAS DE LA TABLA (ESCALA LOGARÍTMICA) Y TIEMPO A 10⁹ FILAS POR SEGUNDO</text>
+<text x="108" y="69" class="t t-s t-b" text-anchor="end">n = 3</text>
+<rect x="120" y="54" width="13" height="22" rx="4" class="c-enl"/>
+<text x="141" y="69" class="t t-s">8</text>
+<text x="780" y="69" class="t t-s t-b" text-anchor="end">8 ns</text>
+<text x="108" y="109" class="t t-s t-b" text-anchor="end">n = 10</text>
+<rect x="120" y="94" width="43" height="22" rx="4" class="c-enl"/>
+<text x="171" y="109" class="t t-s">1.024</text>
+<text x="780" y="109" class="t t-s t-b" text-anchor="end">1 µs</text>
+<text x="108" y="149" class="t t-s t-b" text-anchor="end">n = 20</text>
+<rect x="120" y="134" width="86" height="22" rx="4" class="c-enl"/>
+<text x="214" y="149" class="t t-s">≈ 1,05 millones</text>
+<text x="780" y="149" class="t t-s t-b" text-anchor="end">1 ms</text>
+<text x="108" y="189" class="t t-s t-b" text-anchor="end">n = 30</text>
+<rect x="120" y="174" width="129" height="22" rx="4" class="c-enl"/>
+<text x="257" y="189" class="t t-s">≈ 1,07 × 10⁹</text>
+<text x="780" y="189" class="t t-s t-b" text-anchor="end">1 s</text>
+<text x="108" y="229" class="t t-s t-b" text-anchor="end">n = 40</text>
+<rect x="120" y="214" width="172" height="22" rx="4" class="c-fis"/>
+<text x="300" y="229" class="t t-s">≈ 1,10 × 10¹²</text>
+<text x="780" y="229" class="t t-s t-b" text-anchor="end">18 minutos</text>
+<text x="108" y="269" class="t t-s t-b" text-anchor="end">n = 64</text>
+<rect x="120" y="254" width="275" height="22" rx="4" class="c-apl"/>
+<text x="403" y="269" class="t t-s">≈ 1,84 × 10¹⁹</text>
+<text x="780" y="269" class="t t-s t-b" text-anchor="end">585 años</text>
+<text x="108" y="309" class="t t-s t-b" text-anchor="end">n = 100</text>
+<rect x="120" y="294" width="430" height="22" rx="4" class="c-apl"/>
+<text x="558" y="309" class="t t-s">≈ 1,27 × 10³⁰</text>
+<text x="780" y="309" class="t t-s t-b" text-anchor="end">4 × 10¹³ años</text>
+<text x="108" y="69" class="t t-xs t-m" text-anchor="end" dy="14">Mirador</text>
+<path d="M120 336H560" class="ln"/>
+<text x="120" y="356" class="t t-s t-m">la barra mide n, el exponente: cada paso de 10 variables multiplica las filas por 1.024</text>
+<rect x="120" y="366" width="660" height="26" rx="6" class="c-enl" style="fill-opacity:.6"/>
+<text x="130" y="384" class="t t-s t-b k-enl">Fórmulas industriales que resuelven los solucionadores SAT: cientos de miles de variables, fuera de esta escala</text>
+</svg></div><figcaption><b>Lo que cuesta una tabla de verdad.</b> Barras en escala logarítmica con el número de filas, <span class="math">2^n</span>, para <span class="math">n</span> = 3, 10, 20, 30, 40, 64 y 100 variables, y a la derecha el tiempo de recorrerlas a mil millones de filas por segundo. El acertijo de Mirador (3 variables, 8 filas) es instantáneo; con 30 variables tarda un segundo; con 40, unos 18 minutos; con 64, unos 585 años; con 100, unas 3.000 veces la edad del universo. Como la escala es logarítmica, el largo de cada barra es proporcional a <span class="math">n</span>. Las barras verdes se recorren en un segundo o menos; la ámbar, en minutos; las rosadas, nunca. La franja verde de abajo recuerda el tamaño de las fórmulas que los solucionadores SAT resuelven a diario en la industria, con cientos de miles de variables: ninguna tabla llega ahí.</figcaption></figure><div class="prose"><p>¿Hay un método fundamentalmente mejor? Nadie lo sabe. En 1971, Stephen Cook demostró que el problema de decidir si una fórmula proposicional es satisfacible, <b>SAT</b>, es <b>NP-completo</b> (<i>NP-complete</i>): cualquier problema cuya solución se pueda comprobar rápido se puede traducir a SAT en tiempo polinomial. Leonid Levin llegó al mismo resultado en la Unión Soviética, publicado en 1973. Si SAT tuviera un algoritmo polinomial, lo tendrían también miles de problemas de horarios, rutas, criptografía y diseño. Decidir si una fórmula es una tautología es el problema complementario, coNP-completo. La pregunta de si P es igual a NP sigue abierta, y es uno de los siete problemas del milenio del Instituto Clay. Las definiciones de P, NP y la demostración del teorema de Cook-Levin están en <a href="https://aaramirez.github.io/teoria-de-la-computacion/temario.html" target="_blank" rel="noopener">Teoría de la computación</a>.</p><p>La buena noticia es que el peor caso es raro en la práctica. Los solucionadores SAT del capítulo 9 no recorren filas: deciden un valor, propagan sus consecuencias con las cláusulas unitarias y, cuando chocan con una contradicción, aprenden una cláusula nueva para no repetir el error. Con eso resuelven fórmulas industriales de cientos de miles de variables, casi siempre en FNC obtenida con Tseitin. Y el capítulo 3 explora el otro camino: no calcular la tabla, sino <b>demostrar</b>.</p></div><div class="caso"><b>Un caso real</b><p>La computadora de guía de las misiones Apolo (<i>Apollo Guidance Computer</i>), diseñada en el Laboratorio de Instrumentación del MIT en los años sesenta, fue una de las primeras computadoras hechas con circuitos integrados. En su versión final (<i>Block II</i>), la usada en los vuelos tripulados, la lógica se construyó con un único tipo de compuerta: tenía unos 2.800 circuitos integrados, casi todos con dos compuertas NOR de tres entradas (el resto eran amplificadores y expansores). Usar una sola compuerta simplificaba la fabricación y las pruebas de calidad, algo crucial cuando los circuitos integrados eran nuevos y caros. Funcionaba porque NOR, como NAND, es funcionalmente completa: la sumadora, los registros y la unidad de control eran, en el fondo, fórmulas proposicionales reescritas solo con NOR.</p></div><div class="ml"><b>En la práctica</b><p><b>Formas normales en las herramientas.</b> Las bibliotecas de lógica convierten a FNC antes de resolver: SymPy lo hace con <code>to_cnf</code>; los solucionadores SAT como MiniSat, Glucose, CaDiCaL o Kissat reciben directamente cláusulas en el formato DIMACS, y las herramientas que les preparan la entrada (los compiladores de restricciones, los verificadores de circuitos, Z3) usan la transformación de Tseitin o la de Plaisted y Greenbaum. En el diseño de chips, la síntesis lógica minimiza fórmulas en FND con algoritmos como Espresso, desarrollado en IBM y en la Universidad de California en Berkeley a principios de los años ochenta, y luego las traduce a compuertas NAND y NOR de la biblioteca de celdas del fabricante.</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c2-ejr-1"><p class="enunciado-t"><b>Ejercicio 2.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Decide con una tabla si <span class="math">(p \to q) \wedge (q \to r) \models p \to r</span> y si <span class="math">(p \to q) \models (q \to p)</span>. Para la que falle, da el contraejemplo.</p></div><details class="pista"><summary>Pista</summary><p>Busca una fila donde las premisas sean verdaderas y la conclusión falsa.</p></details><details class="solucion"><summary>Solución</summary><p>La primera vale (la transitividad): si <span class="math">p \to r</span> es falsa, <span class="math">p = 1</span> y <span class="math">r = 0</span>, y entonces una de las premisas falla según el valor de <span class="math">q</span>. La segunda falla en <span class="math">p = 0</span>, <span class="math">q = 1</span>.</p></details><div class="ejercicio" id="c2-ejr-2"><p class="enunciado-t"><b>Ejercicio 2.2</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Escribe la FND canónica y la FNC canónica del o exclusivo <span class="math">p \oplus q</span>, que vale 1 cuando exactamente una de las dos es verdadera.</p></div><details class="pista"><summary>Pista</summary><p>Tiene dos filas verdaderas y dos falsas.</p></details><details class="solucion"><summary>Solución</summary><p>FND: <span class="math">(p \wedge \neg q) \vee (\neg p \wedge q)</span>. FNC: <span class="math">(p \vee q) \wedge (\neg p \vee \neg q)</span>.</p></details><div class="ejercicio" id="c2-ejr-3"><p class="enunciado-t"><b>Ejercicio 2.3</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra que <span class="math">\{\to, \bot\}</span> es funcionalmente completo y que <span class="math">\{\to\}</span> solo no lo es.</p></div><details class="pista"><summary>Pista</summary><p><span class="math">\neg\varphi \equiv \varphi \to \bot</span> y <span class="math">\varphi \vee \psi \equiv \neg\varphi \to \psi</span>. Para la segunda parte, usa la valuación que da 1 a todas las variables.</p></details><details class="solucion"><summary>Solución</summary><p>Con <span class="math">\neg</span> y <span class="math">\vee</span> expresados (y <span class="math">\{\neg, \vee\}</span> completo), <span class="math">\{\to, \bot\}</span> es completo. Toda fórmula hecha solo con variables y <span class="math">\to</span> vale 1 en la valuación <span class="math">\mathbf 1</span> (inducción), así que no puede expresar <span class="math">\neg p</span>.</p></details><div class="ejercicio" id="c2-ejr-4"><p class="enunciado-t"><b>Ejercicio 2.4</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Escribe las cláusulas de Tseitin del dicho de Benito, <span class="math">b \leftrightarrow \neg a</span>, con una variable <span class="math">t_1</span> para <span class="math">\neg a</span> y otra <span class="math">t_2</span> para el bicondicional. ¿Cuántas cláusulas y variables tiene? ¿Cuántas tiene la FNC por distribución?</p></div><details class="pista"><summary>Pista</summary><p>Usa las filas de <span class="math">\neg</span> y de <span class="math">\leftrightarrow</span> de la tabla, y no olvides la cláusula <span class="math">\{t_2\}</span>.</p></details><details class="solucion"><summary>Solución</summary><p><span class="math">\{\neg t_1, \neg a\}</span>, <span class="math">\{t_1, a\}</span>, <span class="math">\{\neg t_2, \neg b, t_1\}</span>, <span class="math">\{\neg t_2, b, \neg t_1\}</span>, <span class="math">\{t_2, b, t_1\}</span>, <span class="math">\{t_2, \neg b, \neg t_1\}</span>, <span class="math">\{t_2\}</span>: 7 cláusulas y 4 variables. La distribución da 2 cláusulas, <span class="math">\{\neg b, \neg a\}</span> y <span class="math">\{b, a\}</span>: para fórmulas pequeñas, Tseitin no conviene.</p></details><div class="ejercicio" id="c2-ejr-5"><p class="enunciado-t"><b>Ejercicio 2.5</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Demuestra que toda FND equivalente a <span class="math">\psi_n = (x_1 \vee y_1) \wedge \dots \wedge (x_n \vee y_n)</span> tiene al menos <span class="math">2^n</span> términos.</p></div><details class="pista"><summary>Pista</summary><p>Es el dual de la proposición de la explosión: <span class="math">\neg\psi_n</span> es, por De Morgan, una fórmula del tipo de <span class="math">\varphi_n</span> con literales negativos.</p></details><details class="solucion"><summary>Solución</summary><p>Si <span class="math">\psi_n \equiv \mu_1 \vee \dots \vee \mu_m</span>, entonces <span class="math">\neg\psi_n \equiv \neg\mu_1 \wedge \dots \wedge \neg\mu_m</span>, una FNC con <span class="math">m</span> cláusulas. Pero <span class="math">\neg\psi_n \equiv (\neg x_1 \wedge \neg y_1) \vee \dots \vee (\neg x_n \wedge \neg y_n)</span>, y la demostración de la proposición (cambiando los papeles de verdadero y falso) muestra que toda FNC equivalente necesita <span class="math">2^n</span> cláusulas. Luego <span class="math">m \ge 2^n</span>.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>La tabla de verdad calcula una fórmula en todas sus valuaciones y la clasifica: tautología, contradicción o satisfacible. La consecuencia lógica, la validez y la equivalencia se reducen unas a otras y, por el teorema de refutación, a la satisfacibilidad: <span class="math">\Gamma \models \varphi</span> si y solo si <span class="math">\Gamma \cup \{\neg\varphi\}</span> no tiene modelo. Toda función booleana se escribe con <span class="math">\neg</span>, <span class="math">\wedge</span> y <span class="math">\vee</span>, y hasta con un solo conectivo, NAND. Toda fórmula tiene una FND y una FNC, pero la distribución puede necesitar <span class="math">2^n</span> cláusulas, y no por torpeza del método. Tseitin lo resuelve renunciando a la equivalencia: da una FNC equisatisfacible de tamaño lineal, con una variable nueva por conectivo. El límite de fondo son las <span class="math">2^n</span> filas, y decidir SAT es NP-completo. Toda fórmula proposicional tiene una forma normal conjuntiva, y Tseitin la obtiene en tamaño lineal.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cómo se usa un programa que decide satisfacibilidad para decidir si una fórmula es tautología?</summary><p>Se le pregunta si la negación es satisfacible: <span class="math">\varphi</span> es tautología si y solo si <span class="math">\neg\varphi</span> no tiene modelos.</p></details><details><summary>¿Qué diferencia hay entre <span class="math">\varphi \leftrightarrow \psi</span> y <span class="math">\varphi \equiv \psi</span>?</summary><p>La primera es una fórmula del lenguaje, que puede ser verdadera o falsa en cada valuación; la segunda es una afirmación sobre dos fórmulas: que tienen el mismo valor en todas las valuaciones (que la primera es tautología).</p></details><details><summary>¿Por qué NAND es funcionalmente completo?</summary><p>Porque <span class="math">p \uparrow p</span> equivale a <span class="math">\neg p</span>, y <span class="math">(p \uparrow q) \uparrow (p \uparrow q)</span> a <span class="math">p \wedge q</span>, y <span class="math">\{\neg, \wedge\}</span> es completo.</p></details><details><summary>¿Por qué ninguna fórmula hecha solo con <span class="math">\wedge</span>, <span class="math">\vee</span>, <span class="math">\to</span> y <span class="math">\leftrightarrow</span> equivale a <span class="math">\neg p</span>?</summary><p>Porque todas valen verdadero cuando todas las variables son verdaderas, y <span class="math">\neg p</span> no.</p></details><details><summary>¿Qué significa que la FNC de Tseitin sea equisatisfacible y no equivalente?</summary><p>Que tiene modelo si y solo si la fórmula original lo tiene, aunque usa variables nuevas y sus tablas no coinciden.</p></details><details><summary>¿Cuántas cláusulas tiene la FNC más chica de <span class="math">(x_1 \wedge y_1) \vee \dots \vee (x_n \wedge y_n)</span>?</summary><p><span class="math">2^n</span>: cada valuación que hace falsa una variable de cada par necesita su propia cláusula falsa.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué caracterizó Emil Post en 1941 y cuáles son las cinco clases de funciones booleanas que un conjunto completo no puede caber entero?<small>Pista: busca «teorema de completitud funcional de Post» o «Post's lattice».</small></li><li>¿Qué son los mapas de Karnaugh y cómo se usan para simplificar circuitos con pocas variables?<small>Pista: busca «mapa de Karnaugh simplificación».</small></li><li>¿Qué es el algoritmo de Quine-McCluskey y por qué su peor caso es exponencial?<small>Pista: busca «Quine-McCluskey implicantes primos».</small></li><li>¿Por qué el problema 2-SAT se resuelve en tiempo lineal y 3-SAT es NP-completo?<small>Pista: busca «2-SAT grafo de implicaciones componentes fuertemente conexas».</small></li><li>¿Qué es la memoria flash NAND y por qué se organiza en páginas y bloques?<small>Pista: busca «NAND flash Masuoka Toshiba 1987».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://web.stanford.edu/class/cs103/tools/truth-table-tool/" target="_blank" rel="noopener">Truth Table Generator de CS103 <small>la herramienta de la práctica en el navegador, del curso de Stanford, en inglés</small></a><a class="vid" href="https://docs.sympy.org/latest/modules/logic.html" target="_blank" rel="noopener">SymPy: lógica <small>la documentación de <code>to_cnf</code>, <code>to_dnf</code>, <code>satisfiable</code> y <code>truth_table</code>, en inglés</small></a><a class="vid" href="https://forallx.openlogicproject.org/" target="_blank" rel="noopener">forall x: Calgary <small>tablas de verdad, consecuencia y equivalencia en un libro abierto, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Tseytin_transformation" target="_blank" rel="noopener">La transformación de Tseitin, en Wikipedia <small>las cláusulas de cada compuerta y un ejemplo completo, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/teoria-de-la-computacion/temario.html" target="_blank" rel="noopener">Teoría de la computación <small>P, NP y el teorema de Cook-Levin</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const raiz=document.getElementById('02-lab-1');
+  const PREC={'↔':1,'→':2,'∨':3,'∧':4};
+  const ASC=[['<->','↔'],['->','→'],['/\\','∧'],['\\/','∨'],['&','∧'],['|','∨'],['~','¬'],['!','¬']];
+  function tokens(s){const t=[];let i=0;
+    while(i<s.length){const ch=s[i];if(/\s/.test(ch)){i++;continue;}
+      let ok=false;for(const [a,b] of ASC){if(s.startsWith(a,i)){t.push({s:b});i+=a.length;ok=true;break;}}
+      if(ok)continue;
+      if('¬∧∨→↔()⊥'.includes(ch)){t.push({s:ch});i++;continue;}
+      const m=/^[a-z][0-9]*/.exec(s.slice(i));if(m){t.push({s:m[0],v:true});i+=m[0].length;continue;}
+      throw new Error('símbolo desconocido «'+ch+'»');}
+    return t;}
+  function analizar(s){const t=tokens(s);let k=0;const ver=()=>t[k];
+    function bin(min){let izq=una();while(ver()&&PREC[ver().s]&&PREC[ver().s]>=min){const op=t[k++].s;izq={op,a:izq,b:bin(op==='→'?PREC[op]:PREC[op]+1)};}return izq;}
+    function una(){const x=ver();if(!x)throw new Error('falta una fórmula al final');
+      if(x.s==='¬'){k++;return {op:'¬',a:una()};}
+      if(x.s==='('){k++;const d=bin(1);if(!ver()||ver().s!==')')throw new Error('falta un paréntesis que cierra');k++;return d;}
+      if(x.v){k++;return {op:'var',n:x.s};}if(x.s==='⊥'){k++;return {op:'⊥'};}
+      throw new Error('se esperaba una variable, ¬ o «(», y llegó «'+x.s+'»');}
+    if(!t.length)throw new Error('escribe una fórmula');const a=bin(1);if(k<t.length)throw new Error('sobra «'+t[k].s+'»');return a;}
+  const hijos=n=>n.op==='¬'?[n.a]:(n.a?[n.a,n.b]:[]);
+  const txt=(n,top)=>n.op==='var'?n.n:n.op==='⊥'?'⊥':n.op==='¬'?'¬'+txt(n.a):(top?'':'(')+txt(n.a)+' '+n.op+' '+txt(n.b)+(top?'':')');
+  function ev(n,v){switch(n.op){case 'var':return v[n.n];case '⊥':return false;case '¬':return !ev(n.a,v);
+    case '∧':return ev(n.a,v)&&ev(n.b,v);case '∨':return ev(n.a,v)||ev(n.b,v);case '→':return !ev(n.a,v)||ev(n.b,v);case '↔':return ev(n.a,v)===ev(n.b,v);}}
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function vars(n,set){if(n.op==='var')set.add(n.n);hijos(n).forEach(h=>vars(h,set));return set;}
+  function actualizar(){
+    const s=$('#ls21-in').value,out=$('#ls21-out'),caja=$('#ls21-tabla');
+    let a;try{a=analizar(s);}catch(e){caja.innerHTML='';out.innerHTML='<span class="warn">No está bien formada: '+esc(e.message)+'.</span>';return;}
+    const V=[...vars(a,new Set())].sort();
+    if(V.length>6){caja.innerHTML='';out.innerHTML='<span class="warn">Tiene '+V.length+' variables: la tabla tendría '+Math.pow(2,V.length)+' filas. El laboratorio dibuja hasta 6 variables (64 filas).</span>';return;}
+    const cols=[],vistos=new Set();
+    (function po(n){hijos(n).forEach(po);if(hijos(n).length){const k=txt(n,n===a);if(!vistos.has(k)){vistos.add(k);cols.push(n);}}})(a);
+    if(!cols.length)cols.push(a);
+    cols.splice(cols.indexOf(a),1);cols.unshift(a); // la fórmula entera, primero
+    const filas=[];const N=V.length;
+    for(let m=0;m<(1<<N);m++){const v={};V.forEach((x,i)=>{v[x]=!((m>>(N-1-i))&1);});filas.push(v);}
+    let h='<table><thead><tr>'+V.map((x,i)=>'<th class="'+(i===N-1?'ls21-var':'')+'">'+x+'</th>').join('')+
+      cols.map((c,j)=>'<th class="'+(j===0?'ls21-ult':'')+'">'+esc(txt(c,true))+'</th>').join('')+'</tr></thead><tbody>';
+    let modelos=[];
+    filas.forEach(v=>{const r=ev(a,v);if(r)modelos.push(v);
+      h+='<tr class="'+(r?'ls21-si':'')+'">'+V.map((x,i)=>'<td class="'+(i===N-1?'ls21-var':'')+(v[x]?'':' ls21-f')+'">'+(v[x]?'V':'F')+'</td>').join('')+
+        cols.map((c,j)=>{const x=ev(c,v);return '<td class="'+(j===0?'ls21-ult':'')+(x?'':' ls21-f')+'">'+(x?'V':'F')+'</td>';}).join('')+'</tr>';});
+    caja.innerHTML=h+'</tbody></table>';
+    const total=filas.length,M=modelos.length;
+    let clase=M===total?'<span class="ok">Tautología: verdadera en las '+total+' filas.</span>':M===0?'<span class="warn">Contradicción: falsa en las '+total+' filas.</span>':'<span class="big">Satisfacible, pero no tautología: '+M+' de '+total+' filas verdaderas.</span>';
+    const lit=(x,b,pos)=>pos?(b?x:'¬'+x):(b?'¬'+x:x);
+    const falsas=filas.filter(v=>!ev(a,v));
+    const lista=(arr,f,sep,vacia)=>{if(!arr.length)return vacia;const t=arr.slice(0,12).map(f);return t.join(sep)+(arr.length>12?sep+'… ('+arr.length+' en total)':'');};
+    const fnd=N?lista(modelos,v=>'('+V.map(x=>lit(x,v[x],true)).join(' ∧ ')+')',' ∨ ','⊥ (no hay filas verdaderas)'):(M?'¬⊥':'⊥');
+    const fnc=N?lista(falsas,v=>'('+V.map(x=>lit(x,v[x],false)).join(' ∨ ')+')',' ∧ ','sin cláusulas: la conjunción vacía es verdadera'):(M?'¬⊥':'⊥');
+    out.innerHTML=clase+
+      '<span>FND canónica, un término por fila verdadera ('+M+'):</span><span class="ls21-fn">'+esc(fnd)+'</span>'+
+      '<span>FNC canónica, una cláusula por fila falsa ('+(total-M)+'):</span><span class="ls21-fn">'+esc(fnc)+'</span>';
+  }
+  $('#ls21-in').addEventListener('input',actualizar);
+  $('#ls21-ej').addEventListener('change',()=>{$('#ls21-in').value=$('#ls21-ej').value;actualizar();});
+  raiz.querySelectorAll('#ls21-sim button').forEach(b=>b.addEventListener('click',()=>{
+    const inp=$('#ls21-in'),p=inp.selectionStart??inp.value.length,q=inp.selectionEnd??p;
+    inp.value=inp.value.slice(0,p)+b.dataset.s+inp.value.slice(q);inp.focus();inp.setSelectionRange(p+1,p+1);actualizar();}));
+  actualizar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const raiz=document.getElementById('02-lab-2');
+  const OBJ={
+    neg:{n:'¬p',vars:['p'],f:(p)=>!p,sol:'p ↑ p',min:1},
+    and:{n:'p ∧ q',vars:['p','q'],f:(p,q)=>p&&q,sol:'(p ↑ q) ↑ (p ↑ q)',min:2},
+    or:{n:'p ∨ q',vars:['p','q'],f:(p,q)=>p||q,sol:'(p ↑ p) ↑ (q ↑ q)',min:3},
+    imp:{n:'p → q',vars:['p','q'],f:(p,q)=>!p||q,sol:'p ↑ (q ↑ q)',min:2},
+    iff:{n:'p ↔ q',vars:['p','q'],f:(p,q)=>p===q,sol:'((p ↑ p) ↑ (q ↑ q)) ↑ (p ↑ q)',min:5},
+    xor:{n:'p ⊕ q',vars:['p','q'],f:(p,q)=>p!==q,sol:'(p ↑ (p ↑ q)) ↑ (q ↑ (p ↑ q))',min:4}
+  };
+  function analizar(s){
+    const t=[];for(const ch of s){if(/\s/.test(ch))continue;if(ch==='|'||ch==='↑')t.push('↑');else if('pq()'.includes(ch))t.push(ch);else throw new Error('solo se aceptan p, q, paréntesis y la barra | o ↑; sobra «'+ch+'»');}
+    let k=0;
+    function expr(){const a=term();if(t[k]==='↑'){k++;const b=term();if(t[k]==='↑')throw new Error('NAND no es asociativa: pon paréntesis, por ejemplo (p ↑ q) ↑ p');return {a,b};}return a;}
+    function term(){const x=t[k];
+      if(x==='p'||x==='q'){k++;return {v:x};}
+      if(x==='('){k++;const e=expr();if(t[k]!==')')throw new Error('falta un paréntesis que cierra');k++;return e;}
+      throw new Error(x?'se esperaba p, q o «(», y llegó «'+x+'»':'la expresión termina antes de tiempo');}
+    if(!t.length)throw new Error('escribe una expresión');
+    const e=expr();if(k<t.length)throw new Error('sobra «'+t[k]+'»');return e;
+  }
+  const txt=n=>n.v?n.v:'('+txt(n.a)+' ↑ '+txt(n.b)+')';
+  const ev=(n,v)=>n.v?v[n.v]:!(ev(n.a,v)&&ev(n.b,v));
+  function compuertas(n,set){if(!n.v){set.add(txt(n));compuertas(n.a,set);compuertas(n.b,set);}return set;}
+  const escritas=n=>n.v?0:1+escritas(n.a)+escritas(n.b);
+  function dibujar(e){
+    // de derecha a izquierda: la salida a la derecha, las entradas a la izquierda
+    let hoja=0;const L=[];
+    (function pos(n,d){n.d=d;if(n.v)n.y=hoja++;else{pos(n.a,d+1);pos(n.b,d+1);n.y=(n.a.y+n.b.y)/2;}L.push(n);})(e,0);
+    const D=Math.max(...L.map(n=>n.d));
+    const gx=92,gy=46,pad=26,W=D*gx+pad*2+150,H=Math.max(1,hoja-1)*gy+pad*2+30;
+    const X=n=>pad+40+(D-n.d)*gx,Y=n=>pad+15+n.y*gy;
+    let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="font-family:var(--f-body)">';
+    L.forEach(n=>{if(!n.v){[n.a,n.b].forEach((c,i)=>{const yi=Y(n)+(i?8:-8);const xc=X(c)+(c.v?14:36);
+      s+='<path d="M'+xc+' '+Y(c)+'H'+(X(n)-14)+'V'+yi+'H'+X(n)+'" style="fill:none;stroke:var(--muted);stroke-width:1.4"/>';});}});
+    L.forEach(n=>{
+      if(n.v){s+='<circle cx="'+X(n)+'" cy="'+Y(n)+'" r="13" style="fill:var(--c-enl-s);stroke:var(--c-enl)"/><text x="'+X(n)+'" y="'+(Y(n)+5)+'" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:14px">'+n.v+'</text>';}
+      else{const x=X(n),y=Y(n);s+='<path d="M'+x+' '+(y-15)+'h16a15 15 0 0 1 0 30h-16z" style="fill:var(--c-tra-s);stroke:var(--c-tra);stroke-width:1.4"/><circle cx="'+(x+35)+'" cy="'+y+'" r="4" style="fill:var(--card);stroke:var(--c-tra);stroke-width:1.4"/>';}
+    });
+    const xr=X(e)+(e.v?14:40);
+    s+='<path d="M'+xr+' '+Y(e)+'H'+(xr+24)+'" style="stroke:var(--muted);stroke-width:1.4"/><text x="'+(xr+28)+'" y="'+(Y(e)+5)+'" style="fill:var(--ink);font-size:13px;font-weight:700">salida</text>';
+    return s+'</svg>';
+  }
+  function actualizar(){
+    const o=OBJ[$('#ls22-obj').value],s=$('#ls22-in').value,out=$('#ls22-out');
+    let e;try{e=analizar(s);}catch(err){$('#ls22-circ').innerHTML='';$('#ls22-tabla').innerHTML='';out.innerHTML='<span class="warn">'+err.message+'.</span>';return;}
+    $('#ls22-circ').innerHTML=dibujar(e);
+    const usaQ=JSON.stringify(e).includes('"q"');
+    const filas=o.vars.length===1?[{p:true,q:false},{p:false,q:false}]:[{p:true,q:true},{p:true,q:false},{p:false,q:true},{p:false,q:false}];
+    let mal=0;
+    let h='<table><thead><tr>'+o.vars.map(x=>'<th>'+x+'</th>').join('')+'<th>'+o.n+'</th><th>tu circuito</th><th></th></tr></thead><tbody>';
+    filas.forEach(v=>{const a=o.f(v.p,v.q),b=ev(e,v),ok=a===b;if(!ok)mal++;
+      h+='<tr class="'+(ok?'':'ls22-mal')+'">'+o.vars.map(x=>'<td>'+(v[x]?'V':'F')+'</td>').join('')+'<td>'+(a?'V':'F')+'</td><td>'+(b?'V':'F')+'</td><td class="'+(ok?'ls22-ok':'ls22-no')+'">'+(ok?'✓':'✗')+'</td></tr>';});
+    $('#ls22-tabla').innerHTML=h+'</tbody></table>';
+    const g=compuertas(e,new Set()).size,w=escritas(e);
+    let r=mal?'<span class="warn">Difiere en '+mal+' de '+filas.length+' filas: todavía no es '+o.n+'.</span>':'<span class="ok">¡Coinciden las '+filas.length+' filas! Tu circuito calcula '+o.n+'.</span>';
+    if(o.vars.length===1&&usaQ)r+='<span class="warn">La negación tiene una sola entrada: usa solo p.</span>';
+    r+='<span>Compuertas NAND: <b>'+g+'</b>'+(w>g?' (escribiste '+w+' barras, pero las subexpresiones repetidas son la misma compuerta, cuya salida se reparte)':'')+'. El mínimo conocido para '+o.n+' es '+o.min+'.</span>';
+    if(!mal&&g>o.min)r+='<span>Funciona, pero se puede hacer con menos compuertas.</span>';
+    out.innerHTML=r;
+  }
+  $('#ls22-in').addEventListener('input',actualizar);
+  $('#ls22-obj').addEventListener('change',actualizar);
+  $('#ls22-sol').addEventListener('click',()=>{$('#ls22-in').value=OBJ[$('#ls22-obj').value].sol;actualizar();});
+  $('#ls22-borrar').addEventListener('click',()=>{$('#ls22-in').value='';actualizar();$('#ls22-in').focus();});
+  raiz.querySelectorAll('#ls22-sim button[data-s]').forEach(b=>b.addEventListener('click',()=>{
+    const inp=$('#ls22-in'),p=inp.selectionStart??inp.value.length,q=inp.selectionEnd??p,ins=b.dataset.s==='↑'?' ↑ ':b.dataset.s;
+    inp.value=inp.value.slice(0,p)+ins+inp.value.slice(q);inp.focus();inp.setSelectionRange(p+ins.length,p+ins.length);actualizar();}));
+  actualizar();
+})();
+</script>
+<script>
+(function(){
+  const {$,tok,canvasWidget}=window.Lab;
+  const sub=i=>String(i).split('').map(d=>'₀₁₂₃₄₅₆₇₈₉'[+d]).join('');
+  // Árboles: {op:'var',n} | {op:'∧'|'∨'|'↔',a,b}
+  function formula(fam,n){
+    const X=i=>({op:'var',n:'x'+sub(i)}),Yv=i=>({op:'var',n:'y'+sub(i)});
+    let f=null;
+    for(let i=1;i<=n;i++){
+      let t;
+      if(fam==='dnf')t={op:'∧',a:X(i),b:Yv(i)};
+      else if(fam==='cnf')t={op:'∨',a:X(i),b:Yv(i)};
+      else t=X(i);
+      f=f?{op:fam==='dnf'?'∨':fam==='cnf'?'∧':'↔',a:f,b:t}:t;
+    }
+    return f;
+  }
+  // Distribución sobre conjuntos de cláusulas; cada literal es [nombre, signo]
+  const clave=c=>c.map(l=>(l[1]?'':'¬')+l[0]).sort().join(',');
+  function norm(c){const m=new Map();for(const l of c){const k=l[0];if(m.has(k)&&m.get(k)!==l[1])return null;m.set(k,l[1]);}return [...m].map(([k,s])=>[k,s]);}
+  function union(A,B){const m=new Map();[...A,...B].forEach(c=>m.set(clave(c),c));return [...m.values()];}
+  function cross(A,B){const m=new Map();for(const a of A)for(const b of B){const c=norm(a.concat(b));if(c)m.set(clave(c),c);}return [...m.values()];}
+  function ambas(f){ // {p: FNC de f, n: FNC de ¬f}, cada subfórmula una sola vez
+    if(f.op==='var')return {p:[[[f.n,true]]],n:[[[f.n,false]]]};
+    const A=ambas(f.a),B=ambas(f.b);
+    if(f.op==='∧')return {p:union(A.p,B.p),n:cross(A.n,B.n)};
+    if(f.op==='∨')return {p:cross(A.p,B.p),n:union(A.n,B.n)};
+    return {p:union(cross(A.n,B.p),cross(A.p,B.n)),n:union(cross(A.p,B.p),cross(A.n,B.n))};
+  }
+  const cnf=f=>ambas(f).p;
+  function tseitin(f){
+    const cl=[];let k=0;
+    function rec(g){
+      if(g.op==='var')return [g.n,true];
+      const a=rec(g.a),b=rec(g.b);const t=['t'+sub(++k),true];
+      const N=l=>[l[0],!l[1]];
+      if(g.op==='∧')cl.push([N(t),a],[N(t),b],[t,N(a),N(b)]);
+      else if(g.op==='∨')cl.push([t,N(a)],[t,N(b)],[N(t),a,b]);
+      else cl.push([N(t),N(a),b],[N(t),a,N(b)],[t,a,b],[t,N(a),N(b)]);
+      return t;
+    }
+    const r=rec(f);cl.push([r]);return {cl,nuevas:k};
+  }
+  const nvars=f=>{const s=new Set();(function r(g){if(g.op==='var')s.add(g.n);else{r(g.a);r(g.b);}})(f);return s.size;};
+  const lits=C=>C.reduce((s,c)=>s+c.length,0);
+  const txtC=c=>'{'+c.map(l=>(l[1]?'':'¬')+l[0]).join(', ')+'}';
+  let datos=[];
+  function calcular(){
+    const fam=$('#ls23-fam').value;datos=[];
+    for(let n=1;n<=12;n++){const f=formula(fam,n);const d=cnf(f);const t=tseitin(f);
+      datos.push({n,f,d,t,v:nvars(f)});}
+  }
+  const dibujar=canvasWidget($('#ls23-c'),w=>w<520?0.75:0.45,(ctx,w,h)=>{
+    ctx.clearRect(0,0,w,h);
+    const n=+$('#ls23-n').value;
+    const L=46,R=10,T=14,B=30,pw=w-L-R,ph=h-T-B;
+    const maxL=13; // log2 hasta 8192
+    const Y=v=>T+ph-ph*Math.log2(Math.max(1,v))/maxL;
+    ctx.font='11px '+tok('--f-display');ctx.fillStyle=tok('--muted');ctx.strokeStyle=tok('--grid')||tok('--line');ctx.lineWidth=1;
+    ctx.textAlign='right';ctx.textBaseline='middle';
+    [1,4,16,64,256,1024,4096].forEach(v=>{const y=Y(v);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillText(v>=1024?(v/1024)+'K':String(v),L-6,y);});
+    const gw=pw/12,bw=Math.max(3,gw*.34);
+    datos.forEach((d,i)=>{
+      const x=L+gw*i+gw/2,sel=d.n===n;
+      ctx.globalAlpha=sel?1:.45;
+      ctx.fillStyle=tok('--warm');const y1=Math.min(Y(d.d.length),T+ph-3);ctx.fillRect(x-bw-1,y1,bw,T+ph-y1);
+      ctx.fillStyle=tok('--c-tra');const y2=Math.min(Y(d.t.cl.length),T+ph-3);ctx.fillRect(x+1,y2,bw,T+ph-y2);
+      ctx.globalAlpha=1;
+      ctx.fillStyle=sel?tok('--ink'):tok('--muted');ctx.textAlign='center';ctx.textBaseline='top';
+      ctx.font=(sel?'bold ':'')+'11px '+tok('--f-display');ctx.fillText(String(d.n),x,T+ph+6);
+    });
+    ctx.fillStyle=tok('--muted');ctx.textAlign='left';ctx.textBaseline='top';ctx.font='11px '+tok('--f-display');
+    ctx.fillText('cláusulas (escala log.)',L+4,T);
+  });
+  function leer(){
+    const n=+$('#ls23-n').value,d=datos[n-1],fam=$('#ls23-fam').value;
+    $('#ls23-n-o').textContent=n;
+    const D=d.d.length,Tn=d.t.cl.length;
+    let h='<span>Distribución: <b>'+D+'</b> cláusulas, '+d.v+' variables, '+lits(d.d)+' literales en total.</span>'+
+      '<span>Tseitin (una variable por compuerta binaria): <b>'+Tn+'</b> cláusulas, '+(d.v+d.t.nuevas)+' variables ('+d.t.nuevas+' nuevas), '+lits(d.t.cl)+' literales en total.</span>';
+    if(D>Tn)h+='<span class="ok">Tseitin gana: la distribución da '+(D/Tn).toFixed(1).replace('.',',')+' veces más cláusulas.'+(n<12?' Sube n: en escala logarítmica, la barra de la distribución sube un escalón fijo por paso, la marca de una exponencial, y la de Tseitin apenas se mueve.':'')+'</span>';
+    else h+='<span class="warn">Aquí la distribución gana'+(fam==='cnf'?': la fórmula ya está en FNC y no hay nada que distribuir, mientras Tseitin agrega una variable y tres cláusulas por compuerta':'')+'.</span>';
+    if(n<=2){h+='<span>Cláusulas por distribución:</span><span class="ls23-cl">'+d.d.map(txtC).join('  ')+'</span>'+
+      '<span>Cláusulas de Tseitin:</span><span class="ls23-cl">'+d.t.cl.map(txtC).join('  ')+'</span>';}
+    $('#ls23-out').innerHTML=h;
+  }
+  function todo(){calcular();dibujar();leer();}
+  $('#ls23-n').addEventListener('input',()=>{dibujar();leer();});
+  $('#ls23-fam').addEventListener('change',todo);
+  todo();
+})();
+</script>
+</body>
+</html>

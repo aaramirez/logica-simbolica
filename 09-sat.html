@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SAT · Lógica simbólica · Lógica simbólica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La lógica como sistema formal y como herramienta de cómputo: sintaxis y semántica, deducción natural, lógica de predicados, corrección y completitud, resolución y Prolog, SAT y SMT, lógica modal y temporal, verificación de modelos y asistentes de demostración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="sat">
+<header class="topbar"><a class="brand" href="index.html">Lógica <b>simbólica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 09 DE 13</span><h1>Satisfacibilidad: DPLL y CDCL</h1><p class="lede">¿Hay alguna manera de dar valores a estas variables para que todas las cláusulas se cumplan? La pregunta parece de juguete, y es el problema más estudiado de la computación. No se conoce un algoritmo rápido para él en general, y sin embargo los solucionadores de hoy resuelven fórmulas con millones de cláusulas que salen de chips, de horarios y de dependencias de programas. Este capítulo explica cómo: propagar lo obligado, decidir lo demás y, sobre todo, aprender de cada conflicto.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>El problema SAT y por qué todo cabe en él</h2><div class="prose"><p>En el capítulo 7, la resolución buscaba una contradicción. Ahora la pregunta es la contraria: buscar un modelo. Para el acertijo de Mirador, con <span class="math">a</span>, <span class="math">b</span> y <span class="math">c</span> por «Alma, Benito y Celia son caballeros», los tres dichos dan seis cláusulas:</p><div class="math-display" id="eq:c9-mirador">\{\neg a, \neg b, \neg c\},\ \{a\},\ \{\neg a, \neg b\},\ \{a, b\},\ \{\neg b, \neg c\},\ \{b, c\}. \quad \text{(Mirador)}\tag{9.1}</div><p>Las dos primeras salen de <span class="math">a \leftrightarrow (\neg a \vee \neg b \vee \neg c)</span>, el dicho de Alma; las otras cuatro, de <span class="math">b \leftrightarrow \neg a</span> y <span class="math">c \leftrightarrow \neg b</span>.</p></div><div class="enunciado enunciado-definicion" id="c9-def-sat"><p class="enunciado-t"><b>Definición 9.1</b> <span class="nombre">(el problema SAT)</span></p><p>Una fórmula en forma normal conjuntiva (FNC; <i>CNF</i>, <i>conjunctive normal form</i>) es un conjunto finito de cláusulas. El problema de la <b>satisfacibilidad</b> (<i>satisfiability</i>, SAT) es: dada una fórmula <span class="math">F</span> en FNC, decidir si existe una valuación <span class="math">v</span> de sus variables que hace verdadera al menos un literal de cada cláusula. Si existe, <span class="math">v</span> es un <b>modelo</b> de <span class="math">F</span> y <span class="math">F</span> es satisfacible (SAT); si no, <span class="math">F</span> es insatisfacible (UNSAT).</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el tablero de interruptores de un edificio, cada uno arriba o abajo, y en una lista de condiciones del tipo «la luz del pasillo prende si el interruptor 3 está arriba o el 7 está abajo». SAT pregunta si existe una posición de todos los interruptores que prenda todas las luces. Probar todas las posiciones funciona, pero con 100 interruptores son <span class="math">2^{100}</span>, más que los nanosegundos transcurridos desde el Big Bang. Un solucionador SAT es un electricista que no prueba a ciegas: deduce qué interruptores están obligados, prueba los demás y, cuando algo falla, anota por qué para no volver a fallar igual.</p></div><div class="prose"><p>Como vimos en el capítulo 2, en 1971 Stephen Cook demostró que SAT es <b>NP-completo</b> (<i>NP-complete</i>): cualquier problema cuya solución se pueda verificar en tiempo polinomial se traduce, en tiempo polinomial, a una instancia de SAT. Leonid Levin llegó al mismo resultado por su cuenta en la Unión Soviética, y por eso se llama teorema de <b>Cook-Levin</b>. En 1972, Richard Karp sumó 21 problemas clásicos, como colorear grafos. La demostración, que codifica la ejecución de una máquina de Turing como una fórmula, está en <a href="https://aaramirez.github.io/teoria-de-la-computacion/temario.html" target="_blank" rel="noopener">Teoría de la computación</a>. Lo que importa aquí es la consecuencia práctica: un buen solucionador SAT sirve para todos esos problemas a la vez.</p><p>Para llevar cualquier fórmula a cláusulas no se distribuye, porque la fórmula puede crecer exponencialmente: se usa la transformación de Tseitin del capítulo 2, que agrega una variable por conectivo y da una FNC equisatisfacible de tamaño lineal. Además, cada modelo de la fórmula se extiende de una sola manera a un modelo de la FNC, así que Tseitin tampoco cambia el <b>número</b> de modelos.</p><p>No todo SAT es difícil. Si cada cláusula tiene a lo sumo dos literales, <b>2-SAT</b>, se decide en tiempo lineal (Bengt Aspvall, Michael Plass y Robert Tarjan, 1979), y el ejercicio 3 da un algoritmo polinomial. Las cláusulas de Horn del capítulo 8 también se deciden en tiempo lineal. Con tres literales por cláusula, <b>3-SAT</b>, ya es NP-completo.</p></div><figure class="fig fig-flujo" id="09-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 290" style="min-width:760px" role="img" aria-label="De un acertijo a un modelo, en cinco pasos. Los dichos: Alma dice al menos uno de nosotros es bribón, Benito dice Alma es bribona, Celia dice Benito miente. Las fórmulas: a si y solo si no a o no b o no c; b si y solo si no a; c si y solo si no b. Las seis cláusulas. El archivo DIMACS con la línea p cnf 3 6 y una cláusula por línea terminada en cero. La respuesta del solucionador: SAT con el modelo 1, menos 2, 3, que se lee Alma caballero, Benito bribón y Celia caballero.">
+<defs><marker id="c9d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">DEL ACERTIJO AL MODELO: CADA PASO ES MECÁNICO</text>
+<rect x="16" y="36" width="160" height="230" rx="10" class="caja"/>
+<text x="96" y="58" class="t t-s t-b" text-anchor="middle">1. Los dichos</text>
+<text x="26" y="88" class="t t-xs t-b">Alma:</text><text x="26" y="104" class="t t-xs">«Al menos uno de</text><text x="26" y="118" class="t t-xs">nosotros es bribón»</text>
+<text x="26" y="146" class="t t-xs t-b">Benito:</text><text x="26" y="162" class="t t-xs">«Alma es bribona»</text>
+<text x="26" y="190" class="t t-xs t-b">Celia:</text><text x="26" y="206" class="t t-xs">«Benito miente»</text>
+<path d="M178 150L194 150" class="ln" marker-end="url(#c9d1-m)"/>
+<rect x="196" y="36" width="160" height="230" rx="10" class="caja"/>
+<text x="276" y="58" class="t t-s t-b" text-anchor="middle">2. Fórmulas</text>
+<text x="276" y="108" class="t t-s t-mono" text-anchor="middle">a ↔ (¬a ∨ ¬b ∨ ¬c)</text>
+<text x="276" y="150" class="t t-s t-mono" text-anchor="middle">b ↔ ¬a</text>
+<text x="276" y="192" class="t t-s t-mono" text-anchor="middle">c ↔ ¬b</text>
+<text x="276" y="250" class="t t-xs t-m" text-anchor="middle">a: «Alma es caballero»</text>
+<path d="M358 150L374 150" class="ln" marker-end="url(#c9d1-m)"/>
+<rect x="376" y="36" width="160" height="230" rx="10" class="caja"/>
+<text x="456" y="58" class="t t-s t-b" text-anchor="middle">3. Cláusulas</text>
+<g class="t t-s t-mono">
+<text x="456" y="90" text-anchor="middle">{¬a, ¬b, ¬c}</text>
+<text x="456" y="114" text-anchor="middle">{a}</text>
+<text x="456" y="138" text-anchor="middle">{¬a, ¬b}</text>
+<text x="456" y="162" text-anchor="middle">{a, b}</text>
+<text x="456" y="186" text-anchor="middle">{¬b, ¬c}</text>
+<text x="456" y="210" text-anchor="middle">{b, c}</text>
+</g>
+<text x="456" y="250" class="t t-xs t-m" text-anchor="middle">3 variables, 6 cláusulas</text>
+<path d="M538 150L554 150" class="ln" marker-end="url(#c9d1-m)"/>
+<rect x="556" y="36" width="160" height="230" rx="10" class="caja"/>
+<text x="636" y="58" class="t t-s t-b" text-anchor="middle">4. DIMACS</text>
+<rect x="572" y="72" width="128" height="160" rx="6" class="c-tra"/>
+<g class="t t-s t-mono">
+<text x="584" y="94">p cnf 3 6</text>
+<text x="584" y="116">-1 -2 -3 0</text>
+<text x="584" y="136">1 0</text>
+<text x="584" y="156">-1 -2 0</text>
+<text x="584" y="176">1 2 0</text>
+<text x="584" y="196">-2 -3 0</text>
+<text x="584" y="216">2 3 0</text>
+</g>
+<text x="636" y="250" class="t t-xs t-m" text-anchor="middle">cada línea termina en 0</text>
+<path d="M718 150L734 150" class="ln" marker-end="url(#c9d1-m)"/>
+<rect x="736" y="36" width="148" height="230" rx="10" class="caja"/>
+<text x="810" y="58" class="t t-s t-b" text-anchor="middle">5. Solucionador</text>
+<text x="810" y="90" class="t t-s t-b t-mono" text-anchor="middle">s SATISFIABLE</text>
+<text x="810" y="112" class="t t-s t-mono" text-anchor="middle">v 1 -2 3 0</text>
+<rect x="750" y="130" width="120" height="30" rx="15" class="c-red"/><text x="810" y="150" class="t t-xs t-b" text-anchor="middle">Alma caballero</text>
+<rect x="750" y="168" width="120" height="30" rx="15" class="c-apl"/><text x="810" y="188" class="t t-xs t-b" text-anchor="middle">Benito bribón</text>
+<rect x="750" y="206" width="120" height="30" rx="15" class="c-red"/><text x="810" y="226" class="t t-xs t-b" text-anchor="middle">Celia caballero</text>
+<text x="810" y="254" class="t t-xs t-m" text-anchor="middle">0 decisiones</text>
+</svg></div><figcaption><b>De un acertijo a un modelo.</b> Cinco cajas de izquierda a derecha. Los tres dichos de Mirador en castellano; las tres equivalencias; las seis cláusulas de la ecuación <a class="ref" href="#eq:c9-mirador">(9.1)</a>; el archivo en formato DIMACS, con la línea <code>p cnf 3 6</code> y una cláusula por línea, terminada en 0; y la respuesta del solucionador, <code>SAT</code> con el modelo <code>1 -2 3</code>, que se lee «Alma caballero, Benito bribón, Celia caballero», con caballero en azul y bribón en rojo.</figcaption></figure></section>
+<section><h2>DPLL: propagación unitaria y literales puros</h2><div class="prose"><p>En 1960, Martin Davis y Hilary Putnam propusieron eliminar variables por resolución, lo que gastaba demasiada memoria. En 1962, Davis, George Logemann y Donald Loveland lo cambiaron por una búsqueda con retroceso, que se conoce por las cuatro iniciales: <b>DPLL</b>. Trabaja con una valuación parcial y tres reglas:</p><ul><li><b>Propagación unitaria</b> (<i>unit propagation</i>). Si en una cláusula todos los literales son falsos menos uno, sin valor, ese literal tiene que ser verdadero. Es la regla que más trabaja.</li><li><b>Literal puro</b> (<i>pure literal</i>). Si una variable aparece solo positiva (o solo negada) en las cláusulas que faltan por cumplir, se le da el valor que hace verdaderas esas apariciones: no puede estorbar a ninguna.</li><li><b>Decisión</b> (<i>decision</i>). Si no hay nada obligado, se elige una variable sin valor y se prueba un valor; si eso lleva a una cláusula con todos sus literales falsos, un <b>conflicto</b> (<i>conflict</i>), se retrocede y se prueba el otro.</li></ul><p>Con Mirador, DPLL no decide nada. La cláusula <span class="math">\{a\}</span> ya es unitaria: <span class="math">a = 1</span>. Entonces <span class="math">\{\neg a, \neg b\}</span> queda con un solo literal libre: <span class="math">b = 0</span>. Entonces <span class="math">\{b, c\}</span> obliga <span class="math">c = 1</span>. Las seis cláusulas quedan satisfechas, con cero decisiones: es la misma cadena de razonamiento de los capítulos anteriores, hecha por una máquina. Si se quita el dicho de Alma quedan cuatro cláusulas sin ninguna unitaria; DPLL decide <span class="math">a = 1</span>, propaga <span class="math">b = 0</span> y <span class="math">c = 1</span>, y encuentra el modelo. Al pedirle otro, aparece <span class="math">a = 0</span>, <span class="math">b = 1</span>, <span class="math">c = 0</span>: sin Alma, el acertijo tiene dos soluciones.</p></div><div class="enunciado enunciado-teorema" id="c9-dpll"><p class="enunciado-t"><b>Teorema 9.2</b> <span class="nombre">(corrección y terminación de DPLL)</span></p><p>Para toda fórmula <span class="math">F</span> en FNC con <span class="math">n</span> variables, DPLL termina, y responde SAT con un modelo si y solo si <span class="math">F</span> es satisfacible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c9-dpll">Teorema 9.2</a></summary><p>Escribimos <span class="math">F|_\ell</span> para la fórmula que queda al hacer verdadero el literal <span class="math">\ell</span>: se borran las cláusulas que contienen <span class="math">\ell</span> y se quita <span class="math">\bar\ell</span> de las demás. Basta ver que cada regla conserva la satisfacibilidad. <b>Propagación</b>: si <span class="math">\{\ell\}</span> está en <span class="math">F</span>, todo modelo de <span class="math">F</span> hace verdadero <span class="math">\ell</span>, así que <span class="math">F</span> es satisfacible si y solo si <span class="math">F|_\ell</span> lo es. <b>Literal puro</b>: si <span class="math">\bar\ell</span> no aparece en <span class="math">F</span> y <span class="math">v \models F</span>, la valuación <span class="math">v'</span> que coincide con <span class="math">v</span> salvo que hace verdadero <span class="math">\ell</span> también es modelo: las cláusulas con <span class="math">\ell</span> se cumplen y ninguna cláusula pierde un literal verdadero, porque ninguna contiene <span class="math">\bar\ell</span>. <b>Decisión</b>: <span class="math">F</span> es satisfacible si y solo si <span class="math">F|_x</span> o <span class="math">F|_{\neg x}</span> lo es, porque todo modelo da a <span class="math">x</span> algún valor. <b>Terminación</b>: cada regla le da valor a una variable más, así que cada rama tiene a lo sumo <span class="math">n</span> pasos, y el árbol, a lo sumo <span class="math">2^n</span> hojas. Por inducción en el número de variables sin valor, DPLL responde SAT exactamente cuando llega a una fórmula sin cláusulas (todas cumplidas), y la valuación de esa rama es un modelo; responde UNSAT solo si las dos ramas de cada decisión terminaron en conflicto, es decir, si ni <span class="math">F|_x</span> ni <span class="math">F|_{\neg x}</span> son satisfacibles. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="09-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:700px" role="img" aria-label="DPLL sobre la ronda de la junta con tres vecinos. Arriba, las seis cláusulas: 1 no a o no b, 2 a o b, 3 no b o no c, 4 b o c, 5 no c o no a, 6 c o a. Debajo, el árbol con una sola decisión sobre a. Rama a igual a 1: la cláusula 1 propaga b igual a 0, la cláusula 4 propaga c igual a 1, y la cláusula 5 queda con todos sus literales falsos: conflicto. Rama a igual a 0: la cláusula 2 propaga b igual a 1, la cláusula 3 propaga c igual a 0, y falla la cláusula 6. Las dos ramas fallan: la fórmula es insatisfacible, con una decisión y dos conflictos.">
+<defs><marker id="c9d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">LA RONDA DE TRES: a ↔ ¬b, b ↔ ¬c, c ↔ ¬a</text>
+<g class="t t-s t-mono">
+<rect x="16" y="36" width="128" height="30" rx="6" class="caja"/><text x="80" y="56" text-anchor="middle">1 {¬a, ¬b}</text>
+<rect x="156" y="36" width="128" height="30" rx="6" class="caja"/><text x="220" y="56" text-anchor="middle">2 {a, b}</text>
+<rect x="296" y="36" width="128" height="30" rx="6" class="caja"/><text x="360" y="56" text-anchor="middle">3 {¬b, ¬c}</text>
+<rect x="436" y="36" width="128" height="30" rx="6" class="caja"/><text x="500" y="56" text-anchor="middle">4 {b, c}</text>
+<rect x="576" y="36" width="128" height="30" rx="6" class="caja"/><text x="640" y="56" text-anchor="middle">5 {¬c, ¬a}</text>
+<rect x="716" y="36" width="128" height="30" rx="6" class="caja"/><text x="780" y="56" text-anchor="middle">6 {c, a}</text>
+</g>
+<rect x="370" y="92" width="120" height="34" rx="17" class="c-apl"/><text x="430" y="114" class="t t-s t-b" text-anchor="middle">decidir a</text>
+<path d="M400 126L262 162" class="ln" marker-end="url(#c9d2-m)"/>
+<path d="M460 126L598 162" class="ln" marker-end="url(#c9d2-m)"/>
+<text x="318" y="140" class="t t-s t-b t-mono" text-anchor="end">a = 1</text>
+<text x="542" y="140" class="t t-s t-b t-mono">a = 0</text>
+<rect x="160" y="164" width="200" height="34" rx="8" class="c-apl"/><text x="260" y="186" class="t t-s t-b t-mono" text-anchor="middle">a = 1 · decisión</text>
+<path d="M260 198L260 214" class="ln" marker-end="url(#c9d2-m)"/>
+<rect x="160" y="216" width="200" height="34" rx="8" class="c-fis"/><text x="260" y="238" class="t t-s t-mono" text-anchor="middle">b = 0 · por la 1</text>
+<path d="M260 250L260 266" class="ln" marker-end="url(#c9d2-m)"/>
+<rect x="160" y="268" width="200" height="34" rx="8" class="c-fis"/><text x="260" y="290" class="t t-s t-mono" text-anchor="middle">c = 1 · por la 4</text>
+<path d="M260 302L260 318" class="ln" marker-end="url(#c9d2-m)"/>
+<rect x="150" y="320" width="220" height="44" rx="8" class="caja s-warm"/><text x="260" y="339" class="t t-s t-b k-warm" text-anchor="middle">conflicto en la 5</text><text x="260" y="356" class="t t-xs t-mono k-warm" text-anchor="middle">{¬c, ¬a}: los dos falsos</text>
+<rect x="500" y="164" width="200" height="34" rx="8" class="c-apl"/><text x="600" y="186" class="t t-s t-b t-mono" text-anchor="middle">a = 0 · otra rama</text>
+<path d="M600 198L600 214" class="ln" marker-end="url(#c9d2-m)"/>
+<rect x="500" y="216" width="200" height="34" rx="8" class="c-fis"/><text x="600" y="238" class="t t-s t-mono" text-anchor="middle">b = 1 · por la 2</text>
+<path d="M600 250L600 266" class="ln" marker-end="url(#c9d2-m)"/>
+<rect x="500" y="268" width="200" height="34" rx="8" class="c-fis"/><text x="600" y="290" class="t t-s t-mono" text-anchor="middle">c = 0 · por la 3</text>
+<path d="M600 302L600 318" class="ln" marker-end="url(#c9d2-m)"/>
+<rect x="490" y="320" width="220" height="44" rx="8" class="caja s-warm"/><text x="600" y="339" class="t t-s t-b k-warm" text-anchor="middle">conflicto en la 6</text><text x="600" y="356" class="t t-xs t-mono k-warm" text-anchor="middle">{c, a}: los dos falsos</text>
+<text x="430" y="400" class="t t-s t-b" text-anchor="middle">UNSAT: 1 decisión, 4 propagaciones, 2 conflictos. Con un número impar de vecinos no hay solución.</text>
+</svg></div><figcaption><b>DPLL sobre la ronda de la junta con tres vecinos.</b> Las seis cláusulas de <span class="math">a \leftrightarrow \neg b</span>, <span class="math">b \leftrightarrow \neg c</span> y <span class="math">c \leftrightarrow \neg a</span> arriba. Debajo, el árbol: una sola decisión, <span class="math">a</span>. En la rama <span class="math">a = 1</span>, la propagación da <span class="math">b = 0</span> y luego <span class="math">c = 1</span>, y la cláusula <span class="math">\{\neg c, \neg a\}</span> queda con todos sus literales falsos: conflicto. En la rama <span class="math">a = 0</span>, la propagación da <span class="math">b = 1</span> y <span class="math">c = 0</span>, y falla <span class="math">\{c, a\}</span>. Las dos ramas fallan: la ronda con un número impar de vecinos no tiene solución, como en el capítulo 4.</figcaption></figure><div class="lab" id="09-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>DPLL animado: mira decisiones, propagaciones y retrocesos sobre una fórmula pequeña</h3></div><p class="hint">Elige una fórmula y pulsa «Paso». Arriba ves la valuación parcial en orden: decisiones en rosa, propagaciones en ámbar, con el número de la cláusula que las obligó, y literales puros en verde. Abajo, las cláusulas cambian de color al cumplirse, al quedar unitarias o al entrar en conflicto. Resuelve Mirador con cero decisiones; después quita la propagación unitaria y cuenta cuántas decisiones necesita. Con Mirador sin Alma, usa «Buscar otro modelo» para encontrar las dos soluciones.</p><style>
+[id="09-lab-1"] .c9l1-traza{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;align-items:center;background:var(--paper);border-radius:8px;padding:8px}
+[id="09-lab-1"] .c9l1-traza span{font:600 .84rem var(--f-mono);padding:4px 8px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);display:grid;line-height:1.2;text-align:center}
+[id="09-lab-1"] .c9l1-traza span small{font:500 .68rem var(--f-display);color:var(--muted)}
+[id="09-lab-1"] .c9l1-traza .D{border-color:var(--c-apl);background:var(--c-apl-s)}
+[id="09-lab-1"] .c9l1-traza .I{border-color:var(--c-apl);border-style:dashed}
+[id="09-lab-1"] .c9l1-traza .U{border-color:var(--c-fis);background:var(--c-fis-s)}
+[id="09-lab-1"] .c9l1-traza .P{border-color:var(--c-enl);background:var(--c-enl-s)}
+[id="09-lab-1"] .c9l1-cls{display:flex;flex-wrap:wrap;gap:5px}
+[id="09-lab-1"] .c9l1-cls span{font:500 .82rem var(--f-mono);padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card)}
+[id="09-lab-1"] .c9l1-cls .sat{border-color:var(--good);color:var(--good);opacity:.7}
+[id="09-lab-1"] .c9l1-cls .uni{border-color:var(--c-fis);background:var(--c-fis-s);font-weight:700}
+[id="09-lab-1"] .c9l1-cls .con{border-color:var(--warm);background:var(--warm-soft);color:var(--warm);font-weight:700}
+[id="09-lab-1"] .c9l1-cls .nueva{border-style:dashed}
+[id="09-lab-1"] .c9l1-chk{display:flex;flex-wrap:wrap;gap:14px;font:500 .88rem var(--f-display)}
+</style>
+<div class="opciones">
+  <label>Fórmula
+    <select id="c9l1-f">
+      <option value="mir">El acertijo de Mirador (6 cláusulas)</option>
+      <option value="bc">Mirador sin el dicho de Alma (4 cláusulas)</option>
+      <option value="ronda">La ronda de 3 vecinos (6 cláusulas)</option>
+      <option value="php">Palomar: 3 palomas en 2 nidos (9 cláusulas)</option>
+      <option value="r3">Una fórmula 3-SAT de 6 variables (12 cláusulas)</option>
+    </select>
+  </label>
+</div>
+<div class="c9l1-chk">
+  <label><input type="checkbox" id="c9l1-u" checked> Propagación unitaria</label>
+  <label><input type="checkbox" id="c9l1-p"> Literales puros</label>
+</div>
+<div class="btns">
+  <button type="button" id="c9l1-paso">Paso</button>
+  <button type="button" id="c9l1-todo">Hasta el final</button>
+  <button type="button" id="c9l1-otro">Buscar otro modelo</button>
+  <button type="button" id="c9l1-rei">Reiniciar</button>
+</div>
+<div class="c9l1-traza" id="c9l1-traza" aria-label="La asignación parcial, en orden"></div>
+<div class="c9l1-cls" id="c9l1-cls" aria-label="Las cláusulas y su estado"></div>
+<div class="readout texto" id="c9l1-out" aria-live="polite"></div>
+<p class="hint">Arriba, la asignación en orden: rosa, decisión (punteada si es una decisión invertida al retroceder); ámbar, propagación unitaria con la cláusula que la obligó; verde, literal puro. Abajo, las cláusulas: verdes las satisfechas, ámbar las unitarias, roja la del conflicto.</p></div><div class="prose"><p>Un árbol de DPLL que termina en UNSAT es, leído de abajo arriba, una refutación por resolución en forma de árbol: cada conflicto es una cláusula del árbol y cada decisión con sus dos ramas fallidas es una resolución sobre la variable decidida. Por eso las cotas inferiores de la resolución valen para DPLL: el palomar de Armin Haken, del capítulo 7, le cuesta un número exponencial de pasos.</p></div></section>
+<section><h2>CDCL: aprender cláusulas de los conflictos y saltar hacia atrás</h2><div class="prose"><p>DPLL tiene una debilidad: al retroceder olvida por qué falló. Si un conflicto se debía a dos decisiones antiguas, DPLL vuelve a la última decisión, que no tenía nada que ver, y repite el mismo conflicto en cada rama. João Marques-Silva y Karem Sakallah, en el solucionador GRASP de 1996, y Roberto Bayardo y Robert Schrag, al año siguiente, propusieron analizar cada conflicto, guardar la causa como una cláusula nueva y saltar directo al nivel culpable. Es el <b>aprendizaje de cláusulas guiado por conflictos</b> (<i>conflict-driven clause learning</i>, CDCL).</p><p>Cada asignación tiene un <b>nivel de decisión</b> (<i>decision level</i>): la cantidad de decisiones tomadas cuando se hizo. El <b>grafo de implicaciones</b> (<i>implication graph</i>) tiene un nodo por asignación y flechas desde las asignaciones que obligaron cada propagación. Tomemos estas seis cláusulas:</p><div class="math-display">c_1 = \{\neg x_1, x_2\},\ c_2 = \{\neg x_1, x_3, x_7\},\ c_3 = \{\neg x_2, \neg x_3, x_4\},</div><div class="math-display">c_4 = \{\neg x_4, x_5, x_8\},\ c_5 = \{\neg x_4, x_6, x_9\},\ c_6 = \{\neg x_5, \neg x_6\}.</div><p>El solucionador decide <span class="math">x_9 = 0</span> en el nivel 1, <span class="math">x_8 = 0</span> en el 2, <span class="math">x_7 = 0</span> en el 3 y <span class="math">x_1 = 1</span> en el 4. En el nivel 4 se propagan <span class="math">x_2</span> por <span class="math">c_1</span>, <span class="math">x_3</span> por <span class="math">c_2</span>, <span class="math">x_4</span> por <span class="math">c_3</span>, <span class="math">x_5</span> por <span class="math">c_4</span> y <span class="math">x_6</span> por <span class="math">c_5</span>, y <span class="math">c_6</span> queda en conflicto.</p><p>El análisis empieza en la cláusula del conflicto y <b>resuelve hacia atrás</b> con la razón de cada propagación del nivel actual, siempre la más reciente, hasta que quede un solo literal de ese nivel:</p><div class="math-display" id="eq:c9-analisis">\{\neg x_5, \neg x_6\} \xrightarrow{\;c_5\;} \{\neg x_5, \neg x_4, x_9\} \xrightarrow{\;c_4\;} \{\neg x_4, x_8, x_9\}.\tag{9.2}</div><p>El único literal del nivel 4 que queda es <span class="math">\neg x_4</span>: <span class="math">x_4</span> es el <b>primer punto de implicación única</b> (<i>first unique implication point</i>, 1UIP), un nodo por el que pasan todos los caminos de la decisión del nivel 4 al conflicto. La cláusula aprendida, <span class="math">\{\neg x_4, x_8, x_9\}</span>, dice «si <span class="math">x_8</span> y <span class="math">x_9</span> son falsas, <span class="math">x_4</span> también»: es la causa real, y no menciona <span class="math">x_7</span> ni <span class="math">x_1</span>.</p><p>Ahora viene el <b>salto hacia atrás</b> (<i>backjumping</i>): se vuelve al nivel más alto entre los otros literales de la cláusula aprendida, el 2, deshaciendo también el nivel 3, que no tenía nada que ver. En el nivel 2 la cláusula aprendida es unitaria y obliga <span class="math">x_4 = 0</span>, sin decidir nada.</p></div><div class="enunciado enunciado-lema" id="c9-aprendida"><p class="enunciado-t"><b>Lema 9.3</b> <span class="nombre">(lo aprendido es consecuencia)</span></p><p>Toda cláusula que CDCL aprende es consecuencia lógica de la fórmula original: si <span class="math">F</span> es la fórmula y <span class="math">C</span> la cláusula aprendida, <span class="math">F \models C</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c9-aprendida">Lema 9.3</a></summary><p>Por inducción en el número de cláusulas aprendidas. La cláusula del conflicto y las razones de las propagaciones son cláusulas de <span class="math">F</span> o cláusulas aprendidas antes, que por hipótesis inductiva son consecuencia de <span class="math">F</span>. El análisis produce <span class="math">C</span> con una sucesión de resoluciones entre esas cláusulas, como en <a class="ref" href="#eq:c9-analisis">(9.2)</a>, y la resolución es correcta (capítulo 7): cada resolvente es consecuencia de sus dos premisas. Por transitividad, <span class="math">F \models C</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Agregar <span class="math">C</span>, entonces, no cambia los modelos de <span class="math">F</span>. Y CDCL ya no se puede perder dando vueltas.</p></div><div class="enunciado enunciado-teorema" id="c9-cdcl-termina"><p class="enunciado-t"><b>Teorema 9.4</b> <span class="nombre">(terminación de CDCL)</span></p><p>Si la propagación unitaria se corre hasta el final en cada nivel y las cláusulas aprendidas no se borran, CDCL termina, y responde UNSAT solo si <span class="math">F</span> es insatisfacible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c9-cdcl-termina">Teorema 9.4</a></summary><p>Veamos que cada cláusula aprendida <span class="math">C</span> es nueva. Sea <span class="math">k</span> el nivel del conflicto, <span class="math">u</span> el literal 1UIP de <span class="math">C</span> y <span class="math">j &lt; k</span> el nivel más alto entre los demás literales de <span class="math">C</span>. Al terminar la propagación del nivel <span class="math">j</span>, todos los literales de <span class="math">C</span> salvo <span class="math">u</span> ya eran falsos, y <span class="math">u</span> no tenía valor, porque recibió uno recién en el nivel <span class="math">k</span>. Si <span class="math">C</span> hubiera estado en la base de cláusulas, habría sido unitaria en ese momento y la propagación habría dado valor a <span class="math">u</span> en el nivel <span class="math">j</span>: contradicción. Así que <span class="math">C</span> no estaba. Con <span class="math">n</span> variables hay a lo sumo <span class="math">3^n</span> cláusulas distintas, así que hay un número finito de conflictos, y entre dos conflictos hay a lo sumo <span class="math">n</span> decisiones. Por lo tanto CDCL termina. Responde UNSAT cuando aparece un conflicto en el nivel 0, sin decisiones; entonces la cláusula vacía se obtiene por resolución de cláusulas que, por el lema <a class="ref" href="#c9-aprendida">Lema 9.3</a>, son consecuencia de <span class="math">F</span>, y <span class="math">F</span> es insatisfacible. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="09-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 540" style="min-width:700px" role="img" aria-label="El grafo de implicaciones del ejemplo de CDCL. Decisiones en rosa: x9 igual a 0 en el nivel 1, x8 igual a 0 en el nivel 2, x7 igual a 0 en el nivel 3 y x1 igual a 1 en el nivel 4. En el nivel 4 se propagan x2 por c1, x3 por c2 con x7, x4 por c3, x5 por c4 con x8 y x6 por c5 con x9, y c6 da el conflicto kappa. Un borde punteado morado encierra el lado del conflicto: x5, x6 y kappa. Las flechas que lo cruzan salen de x4, x8 y x9, y forman la cláusula aprendida no x4, x8, x9. x4 es el primer punto de implicación única. El solucionador salta del nivel 4 al nivel 2, deshaciendo el nivel 3, y ahí la cláusula aprendida obliga x4 igual a 0.">
+<defs><marker id="c9d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">CADA NODO: VARIABLE = VALOR @ NIVEL. CADA FLECHA: LA CLÁUSULA QUE OBLIGÓ</text>
+<rect x="536" y="160" width="300" height="190" rx="22" fill="none" stroke="var(--c-tra)" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="826" y="342" class="t t-xs t-b k-tra" text-anchor="end">lado del conflicto</text>
+<g class="ln">
+<path d="M162 250L216 213" marker-end="url(#c9d3-m)"/>
+<path d="M162 270L216 307" marker-end="url(#c9d3-m)"/>
+<path d="M270 425L270 339" marker-end="url(#c9d3-m)"/>
+<path d="M322 212L376 249" marker-end="url(#c9d3-m)"/>
+<path d="M322 308L376 271" marker-end="url(#c9d3-m)"/>
+<path d="M482 251L546 211" marker-end="url(#c9d3-m)"/>
+<path d="M482 269L546 309" marker-end="url(#c9d3-m)"/>
+<path d="M600 95L600 183" marker-end="url(#c9d3-m)"/>
+<path d="M600 425L600 337" marker-end="url(#c9d3-m)"/>
+<path d="M652 211L726 250" marker-end="url(#c9d3-m)"/>
+<path d="M652 309L726 270" marker-end="url(#c9d3-m)"/>
+</g>
+<g class="t t-xs t-b t-mono k-tra">
+<text x="182" y="222" text-anchor="end">c1</text>
+<text x="182" y="306">c2</text>
+<text x="280" y="388">c2</text>
+<text x="352" y="222">c3</text>
+<text x="352" y="306" text-anchor="end">c3</text>
+<text x="510" y="220" text-anchor="end">c4</text>
+<text x="610" y="146">c4</text>
+<text x="510" y="314">c5</text>
+<text x="610" y="388">c5</text>
+<text x="690" y="220">c6</text>
+<text x="690" y="306">c6</text>
+</g>
+<g class="t t-s t-b t-mono">
+<rect x="58" y="245" width="104" height="30" rx="15" class="c-apl"/><text x="110" y="265" text-anchor="middle">x1=1@4</text>
+<rect x="218" y="185" width="104" height="30" rx="15" class="c-fis"/><text x="270" y="205" text-anchor="middle">x2=1@4</text>
+<rect x="218" y="305" width="104" height="30" rx="15" class="c-fis"/><text x="270" y="325" text-anchor="middle">x3=1@4</text>
+<rect x="218" y="425" width="104" height="30" rx="15" class="c-apl"/><text x="270" y="445" text-anchor="middle">x7=0@3</text>
+<rect x="378" y="245" width="104" height="30" rx="15" class="c-tra" stroke-width="3"/><text x="430" y="265" text-anchor="middle">x4=1@4</text>
+<rect x="548" y="65" width="104" height="30" rx="15" class="c-apl"/><text x="600" y="85" text-anchor="middle">x8=0@2</text>
+<rect x="548" y="185" width="104" height="30" rx="15" class="c-fis"/><text x="600" y="205" text-anchor="middle">x5=1@4</text>
+<rect x="548" y="305" width="104" height="30" rx="15" class="c-fis"/><text x="600" y="325" text-anchor="middle">x6=1@4</text>
+<rect x="548" y="425" width="104" height="30" rx="15" class="c-apl"/><text x="600" y="445" text-anchor="middle">x9=0@1</text>
+<rect x="728" y="245" width="64" height="30" rx="15" class="caja s-warm"/><text x="760" y="266" class="k-warm" text-anchor="middle">κ</text>
+</g>
+<text x="430" y="294" class="t t-xs t-b k-tra" text-anchor="middle">1UIP</text>
+<text x="110" y="232" class="t t-xs t-m" text-anchor="middle">decisión del nivel 4</text>
+<text x="16" y="494" class="t t-s"><tspan class="t-b">Cláusula aprendida:</tspan> <tspan class="t-mono">{¬x4, x8, x9}</tspan>: los tres nodos de los que salen flechas hacia el lado del conflicto.</text>
+<text x="16" y="520" class="t t-s"><tspan class="t-b">Salto:</tspan> del nivel 4 al 2. El nivel 3 (x7) se deshace: no tenía culpa. En el nivel 2, la aprendida obliga x4 = 0.</text>
+</svg></div><figcaption><b>El grafo de implicaciones del ejemplo.</b> Cada nodo es una asignación con su nivel. Las decisiones, en rosa, son <span class="math">x_1 = 1</span> en el nivel 4, a la izquierda, y <span class="math">x_7</span>, <span class="math">x_8</span> y <span class="math">x_9</span> en los niveles 3, 2 y 1, arriba y abajo, junto a lo que obligan. En ámbar, lo que propaga el nivel 4: <span class="math">x_2</span>, <span class="math">x_3</span>, <span class="math">x_5</span> y <span class="math">x_6</span>; en morado, <span class="math">x_4</span>, el 1UIP; en rojo, el conflicto <span class="math">\kappa</span>. Cada flecha lleva la cláusula que obligó la propagación. Un borde punteado morado encierra el lado del conflicto: <span class="math">x_5</span>, <span class="math">x_6</span> y <span class="math">\kappa</span>. Las flechas que entran a él salen de <span class="math">x_4</span>, <span class="math">x_8</span> y <span class="math">x_9</span>, y esos tres nodos dan la cláusula aprendida <span class="math">\{\neg x_4, x_8, x_9\}</span>. Abajo, el salto del nivel 4 al nivel 2.</figcaption></figure><div class="lab" id="09-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El grafo de implicaciones de CDCL: provoca un conflicto y mira la cláusula que se aprende</h3></div><p class="hint">Pulsa «Decisión sugerida» cuatro veces para reproducir el ejemplo del texto, o toma tus propias decisiones con la lista de variables. Después de cada decisión corre la propagación y el grafo crece una fila. Al llegar al conflicto, el laboratorio muestra el análisis paso a paso, el 1UIP y la cláusula aprendida; pulsa «Aprender y saltar atrás» y mira a qué nivel vuelve y qué propaga la cláusula nueva. Sigue con «Decisión sugerida» hasta el segundo conflicto y compara las dos cláusulas aprendidas.</p><style>
+[id="09-lab-2"] .c9l2-cls{display:flex;flex-wrap:wrap;gap:5px}
+[id="09-lab-2"] .c9l2-cls span{font:500 .82rem var(--f-mono);padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card)}
+[id="09-lab-2"] .c9l2-cls .sat{border-color:var(--good);color:var(--good);opacity:.7}
+[id="09-lab-2"] .c9l2-cls .con{border-color:var(--warm);background:var(--warm-soft);color:var(--warm);font-weight:700}
+[id="09-lab-2"] .c9l2-cls .apr{border-color:var(--c-tra);background:var(--c-tra-s);font-weight:700}
+[id="09-lab-2"] .c9l2-g{overflow-x:auto;background:var(--paper);border-radius:8px}
+[id="09-lab-2"] .c9l2-g svg{display:block;margin:0 auto;max-width:none}
+[id="09-lab-2"] .c9l2-dec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:500 .88rem var(--f-display)}
+[id="09-lab-2"] .c9l2-res{font:500 .82rem var(--f-mono);display:grid;gap:3px}
+</style>
+<div class="c9l2-cls" id="c9l2-cls" aria-label="Cláusulas"></div>
+<div class="c9l2-dec">
+  <label>Variable <select id="c9l2-var"></select></label>
+  <button type="button" id="c9l2-d1">Decidir = 1</button>
+  <button type="button" id="c9l2-d0">Decidir = 0</button>
+</div>
+<div class="btns">
+  <button type="button" id="c9l2-sug">Decisión sugerida</button>
+  <button type="button" id="c9l2-apr">Aprender y saltar atrás</button>
+  <button type="button" id="c9l2-rei">Reiniciar</button>
+</div>
+<div class="c9l2-g" id="c9l2-g" aria-label="El grafo de implicaciones: una fila por nivel de decisión"></div>
+<div class="readout texto" id="c9l2-out" aria-live="polite"></div>
+<p class="hint">Cada nodo es una asignación, con su nivel (x9=0@1 es «x9 vale 0, decidido en el nivel 1»). Rosa: decisiones. Ámbar: implicadas por propagación; las flechas salen de las asignaciones que las obligaron y llevan el número de la cláusula. Rojo: el conflicto κ. Morado: el primer punto de implicación única (1UIP) y los nodos que entran a la cláusula aprendida. La decisión sugerida reproduce el ejemplo del capítulo: x9 = 0, x8 = 0, x7 = 0 y x1 = 1.</p></div><div class="prose"><p>Para que esto sea rápido con millones de cláusulas hace falta un truco de implementación. El solucionador Chaff de Matthew Moskewicz, Conor Madigan, Ying Zhao, Lintao Zhang y Sharad Malik (Princeton, 2001) introdujo los <b>dos literales vigilados</b> (<i>two watched literals</i>): cada cláusula vigila dos de sus literales no falsos, y solo se revisa cuando uno de los dos se vuelve falso. Una cláusula de cien literales no se mira cada vez que cambia uno de sus otros 98, y al retroceder no hay que actualizar nada. El mismo grupo mostró ese año que el esquema 1UIP aprende mejores cláusulas que las alternativas.</p></div></section>
+<section><h2>Heurísticas: VSIDS y reinicios</h2><div class="prose"><p>CDCL deja dos preguntas abiertas: qué variable decidir y con qué valor. Chaff también propuso <b>VSIDS</b> (<i>Variable State Independent Decaying Sum</i>): cada variable tiene una actividad que sube cada vez que aparece en una cláusula aprendida o en su análisis, y todas las actividades se multiplican por un factor menor que 1 cada cierto número de conflictos. Se decide la variable más activa. El efecto es que el solucionador se concentra en la parte del problema donde están los conflictos recientes, como quien revisa primero los cables que fallaron hace poco. MiniSat, de Niklas Eén y Niklas Sörensson (2003), lo dejó en unas 600 líneas de C++, base de casi todos los solucionadores posteriores.</p><p>Para el valor, el <b>guardado de fase</b> (<i>phase saving</i>), de Knot Pipatsrisawat y Adnan Darwiche (2007), repite el último valor que tuvo la variable. Así, un salto hacia atrás no destruye las partes de la valuación que ya funcionaban.</p><p>Los <b>reinicios</b> (<i>restarts</i>) parecen contradecir todo lo anterior: cada tanto, el solucionador borra todas las decisiones y vuelve al nivel 0, pero conserva las cláusulas aprendidas, las actividades y las fases. Carla Gomes, Bart Selman y Henry Kautz mostraron en 1998 que unas pocas malas decisiones al principio pueden costar órdenes de magnitud: los tiempos tienen <b>colas pesadas</b> (<i>heavy tails</i>). Reiniciar corta esas corridas malas. Un calendario común es la sucesión de Michael Luby, Alistair Sinclair y David Zuckerman (1993): 1, 1, 2, 1, 1, 2, 4, 1, 1, 2, 1, 1, 2, 4, 8, … multiplicada por unos cien conflictos.</p><p>Por último, las cláusulas aprendidas crecen sin límite y hay que borrar algunas. Glucose, de Gilles Audemard y Laurent Simon (2009), conserva las de <b>LBD</b> (<i>literal block distance</i>) bajo: las que tocan pocos niveles de decisión distintos. Borrar rompe la hipótesis del teorema <a class="ref" href="#c9-cdcl-termina">Teorema 9.4</a>, y los solucionadores la recuperan conservando cada vez más cláusulas.</p></div></section>
+<section><h2>Codificar problemas: sudoku, horarios y el acertijo de la cebra</h2><div class="prose"><p>Un solucionador SAT es tan útil como la codificación que se le da. El <b>sudoku</b> de 9 × 9 se codifica con 729 variables <span class="math">x_{f,c,v}</span>, «en la fila <span class="math">f</span>, columna <span class="math">c</span>, va el dígito <span class="math">v</span>», y tres tipos de cláusulas:</p><ul><li><b>Cada casilla tiene algún dígito</b>: <span class="math">\{x_{f,c,1}, \ldots, x_{f,c,9}\}</span> para cada casilla; 81 cláusulas.</li><li><b>Ningún grupo repite dígito</b>: para cada fila, columna y caja de 3 × 3, cada dígito y cada par de casillas del grupo, <span class="math">\{\neg x_{f,c,v}, \neg x_{f',c',v}\}</span>. Son 27 grupos, 9 dígitos y 36 pares: 8.748 cláusulas.</li><li><b>Las pistas</b>: una cláusula unitaria por cada número dado.</li></ul><p>Esa es la <b>codificación mínima</b>. La <b>extendida</b> agrega cláusulas redundantes: «ninguna casilla tiene dos dígitos» (2.916) y «cada dígito aparece en cada grupo» (243). No cambian las soluciones, porque se deducen de las otras (es el ejercicio 2), pero le dan a la propagación más por dónde empezar. En el laboratorio, un sudoku difícil de 21 pistas necesita 1.021 decisiones con la codificación mínima y 27 con la extendida; uno fácil se resuelve sin ninguna decisión, solo propagando.</p></div><figure class="fig fig-esquema" id="09-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 330" style="min-width:720px" role="img" aria-label="El sudoku como SAT. A la izquierda, una casilla abierta en nueve variables, una por dígito, unidas por la cláusula al menos uno. Al centro, una fila del tablero con dos casillas unidas por la cláusula no las dos con el 5. A la derecha, la cuenta: 729 variables; 81 cláusulas de casilla, 8.748 de grupo y una unitaria por pista en la codificación mínima; la extendida agrega 2.916 cláusulas de una casilla un dígito y 243 de cada dígito en cada grupo, 3.159 redundantes.">
+<text x="16" y="22" class="t t-xs t-b k-red">x(f, c, v): «EN LA FILA f, COLUMNA c, VA EL DÍGITO v»</text>
+<rect x="16" y="36" width="250" height="276" rx="10" class="caja"/>
+<text x="141" y="58" class="t t-s t-b" text-anchor="middle">Una casilla: 9 variables</text>
+<rect x="101" y="72" width="80" height="80" rx="4" class="c-red"/>
+<g class="t t-xs t-mono" text-anchor="middle">
+<text x="114" y="94">1</text><text x="141" y="94">2</text><text x="168" y="94">3</text>
+<text x="114" y="118">4</text><text x="141" y="118">5</text><text x="168" y="118">6</text>
+<text x="114" y="142">7</text><text x="141" y="142">8</text><text x="168" y="142">9</text>
+</g>
+<text x="141" y="180" class="t t-s t-b" text-anchor="middle">al menos un dígito:</text>
+<text x="141" y="202" class="t t-s t-mono" text-anchor="middle">{x(1,3,1), …, x(1,3,9)}</text>
+<text x="141" y="236" class="t t-xs t-m" text-anchor="middle">una cláusula por casilla:</text>
+<text x="141" y="252" class="t t-xs t-m" text-anchor="middle">81 en total</text>
+<text x="141" y="290" class="t t-xs t-m" text-anchor="middle">9 × 9 × 9 = 729 variables</text>
+<rect x="280" y="36" width="300" height="276" rx="10" class="caja"/>
+<text x="430" y="58" class="t t-s t-b" text-anchor="middle">Una fila: no repetir</text>
+<g class="t t-s t-mono" text-anchor="middle">
+<rect x="295" y="80" width="30" height="30" class="caja"/>
+<rect x="325" y="80" width="30" height="30" class="c-apl"/><text x="340" y="100" class="t-b">5</text>
+<rect x="355" y="80" width="30" height="30" class="caja"/>
+<rect x="385" y="80" width="30" height="30" class="caja"/>
+<rect x="415" y="80" width="30" height="30" class="caja"/>
+<rect x="445" y="80" width="30" height="30" class="caja"/>
+<rect x="475" y="80" width="30" height="30" class="c-apl"/><text x="490" y="100" class="t-b">5</text>
+<rect x="505" y="80" width="30" height="30" class="caja"/>
+<rect x="535" y="80" width="30" height="30" class="caja"/>
+</g>
+<path d="M340 114Q415 160 490 114" fill="none" class="s-warm" stroke-width="2"/>
+<text x="415" y="160" class="t t-xs t-b k-warm" text-anchor="middle">prohibido</text>
+<text x="430" y="196" class="t t-s t-b" text-anchor="middle">no las dos con el 5:</text>
+<text x="430" y="218" class="t t-s t-mono" text-anchor="middle">{¬x(1,2,5), ¬x(1,7,5)}</text>
+<text x="430" y="252" class="t t-xs t-m" text-anchor="middle">27 grupos (filas, columnas, cajas)</text>
+<text x="430" y="268" class="t t-xs t-m" text-anchor="middle">× 9 dígitos × 36 pares</text>
+<text x="430" y="290" class="t t-xs t-m" text-anchor="middle">= 8.748 cláusulas</text>
+<rect x="594" y="36" width="270" height="276" rx="10" class="caja"/>
+<text x="729" y="58" class="t t-s t-b" text-anchor="middle">La cuenta</text>
+<text x="608" y="88" class="t t-xs t-b k-red">CODIFICACIÓN MÍNIMA</text>
+<g class="t t-s">
+<text x="608" y="112"><tspan class="t-b t-mono">81</tspan> casilla con algún dígito</text>
+<text x="608" y="136"><tspan class="t-b t-mono">8.748</tspan> grupo sin repetidos</text>
+<text x="608" y="160"><tspan class="t-b t-mono">+1</tspan> unitaria por pista</text>
+</g>
+<text x="608" y="196" class="t t-xs t-b k-tra">LA EXTENDIDA AGREGA</text>
+<g class="t t-s">
+<text x="608" y="220"><tspan class="t-b t-mono">2.916</tspan> una casilla, un dígito</text>
+<text x="608" y="244"><tspan class="t-b t-mono">243</tspan> cada dígito en cada grupo</text>
+</g>
+<text x="608" y="276" class="t t-xs t-m">redundantes: no cambian las soluciones,</text>
+<text x="608" y="292" class="t t-xs t-m">pero dan más para propagar</text>
+</svg></div><figcaption><b>El sudoku como SAT.</b> A la izquierda, una casilla del tablero abierta en sus nueve variables, una por dígito, con la cláusula «al menos uno». Al centro, una fila del tablero, con dos casillas unidas por la cláusula «no las dos con el 5». A la derecha, la cuenta: 729 variables; 81 cláusulas de casilla, 8.748 de grupo y las de las pistas en la codificación mínima, y las 3.159 redundantes que agrega la extendida.</figcaption></figure><div class="lab" id="09-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El sudoku como SAT: genera las cláusulas, resuelve y compara cuántas decisiones necesita</h3></div><p class="hint">Elige un sudoku y pulsa «Resolver». El laboratorio genera las cláusulas, cuenta cuántas hay de cada tipo, las resuelve con DPLL y dibuja la solución: las pistas en negro y lo deducido en azul. Prueba el sudoku difícil con la codificación mínima y con la extendida, y después quita la propagación unitaria. La tabla guarda las corridas para comparar decisiones y conflictos.</p><style>
+[id="09-lab-3"] .c9l3-wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+[id="09-lab-3"] .c9l3-grid{display:grid;border:2.5px solid var(--ink);background:var(--card)}
+[id="09-lab-3"] .c9l3-grid div{width:34px;height:34px;display:grid;place-items:center;font:600 1rem var(--f-mono);border:1px solid var(--line);color:var(--accent)}
+[id="09-lab-3"] .c9l3-grid div.p{color:var(--ink);background:var(--paper);font-weight:800}
+[id="09-lab-3"] .c9l3-grid div.bd{border-right:2.5px solid var(--ink)}
+[id="09-lab-3"] .c9l3-grid div.bb{border-bottom:2.5px solid var(--ink)}
+[id="09-lab-3"] .c9l3-chk{display:flex;flex-wrap:wrap;gap:14px;font:500 .88rem var(--f-display)}
+[id="09-lab-3"] table{border-collapse:collapse;font:500 .8rem var(--f-display);width:100%}
+[id="09-lab-3"] td,[id="09-lab-3"] th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+[id="09-lab-3"] .c9l3-hist{overflow-x:auto;flex:1 1 300px}
+@media (max-width:520px){[id="09-lab-3"] .c9l3-grid div{width:30px;height:30px;font-size:.9rem}}
+</style>
+<div class="opciones">
+  <label>Sudoku
+    <select id="c9l3-s">
+      <option value="f4">4 × 4 con 4 pistas</option>
+      <option value="facil">9 × 9 fácil (30 pistas)</option>
+      <option value="dificil">9 × 9 difícil (21 pistas)</option>
+    </select>
+  </label>
+</div>
+<div class="c9l3-chk">
+  <label><input type="checkbox" id="c9l3-u" checked> Propagación unitaria</label>
+  <label><input type="checkbox" id="c9l3-e"> Codificación extendida (cláusulas redundantes)</label>
+</div>
+<div class="btns">
+  <button type="button" id="c9l3-run">Resolver</button>
+  <button type="button" id="c9l3-rei">Borrar historial</button>
+</div>
+<div class="c9l3-wrap">
+  <div class="c9l3-grid" id="c9l3-grid" role="img" aria-label="La cuadrícula del sudoku"></div>
+  <div class="c9l3-hist"><table id="c9l3-hist" aria-label="Comparación de corridas"></table></div>
+</div>
+<div class="readout texto" id="c9l3-out" aria-live="polite"></div>
+<p class="hint">Cada casilla y cada dígito es una variable: x(f, c, v) dice «en la fila f, columna c, va el dígito v». En negro, las pistas; en azul, lo que dedujo el resolvedor. Sin propagación, el resolvedor solo decide y retrocede; se corta en 100.000 decisiones.</p></div><div class="prose"><p>La cláusula «no las dos» para todos los pares se llama codificación <b>por pares</b> (<i>pairwise</i>) de <b>a lo sumo uno</b> (<i>at-most-one</i>), y con <span class="math">n</span> variables usa <span class="math">n(n-1)/2</span> cláusulas. Para <span class="math">n</span> grande conviene el <b>contador secuencial</b> (<i>sequential counter</i>) de Carsten Sinz (2005), que agrega <span class="math">n - 1</span> variables auxiliares <span class="math">s_i</span>, «alguna de las <span class="math">i</span> primeras es verdadera», y usa <span class="math">3n - 4</span> cláusulas: <span class="math">\{\neg x_i, s_i\}</span>, <span class="math">\{\neg s_{i-1}, s_i\}</span> y <span class="math">\{\neg s_{i-1}, \neg x_i\}</span>.</p><p>Los <b>horarios</b> se codifican igual. Con <span class="math">x_{m,h}</span> por «la materia <span class="math">m</span> va en la franja <span class="math">h</span>», se pide que cada materia tenga una franja (una cláusula larga), que dos materias con el mismo profesor o con estudiantes en común no compartan franja (<span class="math">\{\neg x_{m,h}, \neg x_{m',h}\}</span>) y que cada sala tenga a lo sumo una materia por franja (a lo sumo uno). Las preferencias, como «mejor no a las 7», se tratan con MaxSAT.</p><p>El <b>acertijo de la cebra</b>, que la revista <i>Life International</i> publicó en 1962, es el clásico de esta familia: cinco casas en fila, cinco atributos con cinco valores cada uno y catorce pistas. Con una variable por valor y casa salen 125 variables. Las condiciones «cada valor está en una casa exactamente» y «cada casa tiene un valor de cada atributo», más las pistas, dan 612 cláusulas. Un solucionador la resuelve en alrededor de un milisegundo, y al bloquear esa solución y volver a preguntar responde UNSAT: es única.</p></div></section>
+<section><h2>El formato DIMACS y las competencias de solucionadores</h2><div class="prose"><p>Para que cualquier solucionador lea cualquier fórmula, se usa el formato de un desafío de DIMACS, el centro de matemática discreta de la Universidad Rutgers, de 1993. Las variables son los números 1, 2, 3, …; un literal negado lleva un signo menos; cada cláusula va en una línea y termina en 0; las líneas que empiezan con <code>c</code> son comentarios, y la línea <code>p cnf</code> dice cuántas variables y cláusulas hay. Mirador queda así:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">c El acertijo de Mirador: 1 = Alma es caballero, 2 = Benito, 3 = Celia</span>
+<span class="ln">p cnf 3 6</span>
+<span class="ln">-1 -2 -3 0</span>
+<span class="ln">1 0</span>
+<span class="ln">-1 -2 0</span>
+<span class="ln">1 2 0</span>
+<span class="ln">-2 -3 0</span>
+<span class="ln">2 3 0</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Desde 2002 hay una <b>competencia SAT</b> (<i>SAT Competition</i>) anual, con miles de fórmulas de hardware, criptografía y combinatoria. Los solucionadores de Armin Biere, de la Universidad de Friburgo, como CaDiCaL y Kissat, han ganado varias categorías en los últimos años. Desde mediados de la década de 2010, la competencia exige que, cuando un solucionador responde UNSAT, entregue una <b>demostración verificable</b>, en un formato como <b>DRAT</b> (Nathan Wetzler, Marijn Heule y Warren Hunt, 2014): la lista de cláusulas aprendidas, que un programa independiente y pequeño verifica una por una. Así, un UNSAT tampoco hay que creerlo a ciegas.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>El acertijo de Mirador y el de la cebra con PySAT</h3></div><p>Vas a escribir Mirador en formato DIMACS, resolverlo con MiniSat y CaDiCaL desde Python y medir el tiempo con un problema más grande, la cebra. Usa la carpeta <code>logica</code> y el entorno virtual del capítulo 7.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>cd $HOME\logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install python-sat</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install python-sat</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda el archivo DIMACS de esta sección como <code>mirador.cnf</code>.</span></li><li><span>Guarda este programa como <code>sat_acertijos.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""El acertijo de Mirador y el de la cebra resueltos con PySAT.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python sat_acertijos.py</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln">import time</span>
+<span class="ln">from itertools import combinations</span>
+<span class="ln">from pysat.formula import CNF</span>
+<span class="ln">from pysat.solvers import Solver</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln">NOMBRES = {1: "Alma", 2: "Benito", 3: "Celia"}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def todos_los_modelos(clausulas, solucionador="minisat22"):</span>
+<span class="ln">    """Pide un modelo, lo prohíbe con una cláusula nueva y repite hasta que no haya más."""</span>
+<span class="ln">    modelos = []</span>
+<span class="ln">    with Solver(name=solucionador, bootstrap_with=clausulas) as s:</span>
+<span class="ln">        while s.solve():</span>
+<span class="ln">            m = s.get_model()</span>
+<span class="ln">            modelos.append(m)</span>
+<span class="ln">            s.add_clause([-l for l in m])</span>
+<span class="ln">    return modelos</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 1. Mirador, leído del archivo DIMACS</span>
+<span class="ln">mirador = CNF(from_file="mirador.cnf")</span>
+<span class="ln">print(f"Mirador: {mirador.nv} variables, {len(mirador.clauses)} cláusulas")</span>
+<span class="ln">for m in todos_los_modelos(mirador.clauses):</span>
+<span class="ln">    print("  ", ", ".join(f"{NOMBRES[abs(l)]} {'caballero' if l &gt; 0 else 'bribón'}" for l in m))</span>
+<span class="ln"></span>
+<span class="ln"># 2. La cebra: 5 casas y 5 atributos de 5 valores; x(v, h) = «el valor v está en la casa h»</span>
+<span class="ln">ATRIB = {</span>
+<span class="ln">    "color": ["roja", "verde", "blanca", "amarilla", "azul"],</span>
+<span class="ln">    "nacion": ["inglés", "español", "ucraniano", "noruego", "japonés"],</span>
+<span class="ln">    "bebida": ["café", "té", "leche", "jugo", "agua"],</span>
+<span class="ln">    "fuma": ["Old Gold", "Kools", "Chesterfield", "Lucky Strike", "Parliament"],</span>
+<span class="ln">    "animal": ["perro", "caracol", "zorro", "caballo", "cebra"],</span>
+<span class="ln">}</span>
+<span class="ln">VAL = {v: a for a, vs in ATRIB.items() for v in vs}</span>
+<span class="ln">idx = {}</span>
+<span class="ln">for a, vs in ATRIB.items():</span>
+<span class="ln">    for v in vs:</span>
+<span class="ln">        for h in range(5):</span>
+<span class="ln">            idx[v, h] = len(idx) + 1</span>
+<span class="ln">x = lambda v, h: idx[v, h]</span>
+<span class="ln">F = []</span>
+<span class="ln">for a, vs in ATRIB.items():</span>
+<span class="ln">    for v in vs:                                  # cada valor está en una casa exactamente</span>
+<span class="ln">        F.append([x(v, h) for h in range(5)])</span>
+<span class="ln">        F += [[-x(v, h), -x(v, k)] for h, k in combinations(range(5), 2)]</span>
+<span class="ln">    for h in range(5):                            # cada casa tiene un valor de cada atributo</span>
+<span class="ln">        F.append([x(v, h) for v in vs])</span>
+<span class="ln">        F += [[-x(v, h), -x(w, h)] for v, w in combinations(vs, 2)]</span>
+<span class="ln">misma = lambda v, w: [[-x(v, h), x(w, h)] for h in range(5)]          # v y w en la misma casa</span>
+<span class="ln">def junto(v, w, solo_derecha=False):                                  # w al lado de v (o justo a su derecha)</span>
+<span class="ln">    out = []</span>
+<span class="ln">    for h in range(5):</span>
+<span class="ln">        vecinas = [h + 1] if solo_derecha else [h - 1, h + 1]</span>
+<span class="ln">        out.append([-x(v, h)] + [x(w, k) for k in vecinas if 0 &lt;= k &lt; 5])</span>
+<span class="ln">    return out</span>
+<span class="ln">for v, w in [("inglés", "roja"), ("español", "perro"), ("café", "verde"), ("ucraniano", "té"),</span>
+<span class="ln">             ("Old Gold", "caracol"), ("Kools", "amarilla"), ("Lucky Strike", "jugo"),</span>
+<span class="ln">             ("japonés", "Parliament")]:</span>
+<span class="ln">    F += misma(v, w)</span>
+<span class="ln">F += junto("blanca", "verde", solo_derecha=True)     # la verde está justo a la derecha de la blanca</span>
+<span class="ln">F += [[x("leche", 2)], [x("noruego", 0)]]            # leche en la del medio; noruego en la primera</span>
+<span class="ln">for v, w in [("Chesterfield", "zorro"), ("Kools", "caballo"), ("noruego", "azul")]:</span>
+<span class="ln">    F += junto(v, w)</span>
+<span class="ln"></span>
+<span class="ln">for nombre in ("minisat22", "cadical195"):</span>
+<span class="ln">    t = time.perf_counter()</span>
+<span class="ln">    modelos = todos_los_modelos(F, nombre)</span>
+<span class="ln">    ms = (time.perf_counter() - t) * 1000</span>
+<span class="ln">    print(f"Cebra con {nombre}: {len(idx)} variables, {len(F)} cláusulas, {len(modelos)} solución(es), {ms:.1f} ms")</span>
+<span class="ln">m = set(modelos[0])</span>
+<span class="ln">for h in range(5):</span>
+<span class="ln">    print(f"  casa {h + 1}:", ", ".join(v for v in VAL if x(v, h) in m))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 79 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Corre <code>python sat_acertijos.py</code>.</span></li><li><span>Borra las dos primeras cláusulas de <code>mirador.cnf</code> (el dicho de Alma), cambia la línea <code>p cnf 3 6</code> por <code>p cnf 3 4</code> y vuelve a correrlo.</span></li></ol><p><b>Qué observar:</b> Mirador tiene 3 variables y 6 cláusulas y una sola solución: Alma caballero, Benito bribón, Celia caballero. La cebra tiene 125 variables y 612 cláusulas, una sola solución (el noruego bebe agua en la casa amarilla y el japonés tiene la cebra en la verde), y cada solucionador tarda del orden de un milisegundo, contando la segunda llamada que demuestra que no hay otra. En nuestras pruebas dio entre medio milisegundo y unos diez, según el solucionador y la corrida. El tiempo depende de la máquina, pero 40 veces más variables casi no cambian nada: estas fórmulas se resuelven casi solo propagando. Sin el dicho de Alma, aparecen dos soluciones, la de siempre y Alma bribona, Benito caballero, Celia bribona.</p></div><div class="caso"><b>Un caso real</b><p>En los años ochenta, Ronald Graham ofreció 100 dólares por resolver esta pregunta: ¿se pueden pintar los números 1, 2, 3, … de rojo y azul sin que ninguna terna pitagórica, como <span class="math">3^2 + 4^2 = 5^2</span>, quede de un solo color? En 2016, Marijn Heule, Oliver Kullmann y Victor Marek la respondieron con un solucionador SAT: hasta 7.824 se puede, y con 7.825 ya no. Codificaron cada número como una variable (rojo o azul) y cada terna como dos cláusulas que prohíben que sea toda roja o toda azul. Lo partieron en un millón de subproblemas, que resolvieron en unos dos días con 800 núcleos de una supercomputadora. La respuesta UNSAT vino con una demostración DRAT de unos 200 terabytes, verificada por un programa independiente. Nadie la ha leído: lo que se confía es el verificador, que es pequeño.</p></div><div class="ml"><b>En la práctica</b><p><b>SAT donde no se ve.</b> Elegir versiones de todas las dependencias de un programa sin conflictos es un problema SAT. La biblioteca libsolv, de openSUSE, que usan los gestores <code>zypper</code> y <code>dnf</code>, resuelve dependencias con un algoritmo de tipo CDCL, y el instalador de complementos de Eclipse usa el solucionador SAT4J. La verificación de chips usa SAT desde hace más de veinte años: la <b>verificación acotada de modelos</b> (<i>bounded model checking</i>) desenrolla el circuito <span class="math">k</span> ciclos y le pregunta a un solucionador si algún estado malo es alcanzable; la verás en el capítulo 12.</p></div></section>
+<section><h2>MaxSAT y el conteo de modelos, en pocas palabras</h2><div class="prose"><p>Muchas veces la fórmula es insatisfacible y lo que interesa es cumplir lo más posible. En <b>MaxSAT</b> (<i>maximum satisfiability</i>) las cláusulas son <b>duras</b> (<i>hard</i>), que deben cumplirse, o <b>blandas</b> (<i>soft</i>), cada una con un peso, y se busca una valuación que cumpla las duras y maximice el peso de las blandas cumplidas. Las preferencias de un horario («mejor no a las 7») son cláusulas blandas. Los solucionadores MaxSAT llaman muchas veces a un solucionador SAT y, en cada UNSAT, relajan un <b>núcleo insatisfacible</b> (<i>unsatisfiable core</i>): un grupo de blandas que no pueden cumplirse juntas.</p><p>En <b>#SAT</b> (<i>model counting</i>) se quiere el número de modelos. Mirador tiene uno; sin el dicho de Alma, dos; la ronda de la junta con <span class="math">n</span> vecinos, dos si <span class="math">n</span> es par y ninguno si es impar. Leslie Valiant mostró en 1979 que contar es #P-completo, una clase que se cree mucho más difícil que NP: incluso para 2-SAT, donde decidir es lineal, contar es #P-completo. Contar sirve para la inferencia probabilística (la probabilidad de un evento es una suma de pesos de modelos).</p><p>Por último, la dificultad de SAT no es uniforme. En fórmulas 3-SAT al azar con <span class="math">n</span> variables y <span class="math">m</span> cláusulas, si la razón <span class="math">m/n</span> es pequeña casi todas son satisfacibles y fáciles; si es grande, casi todas son insatisfacibles y también fáciles. Cerca de <span class="math">m/n \approx 4{,}27</span> hay una <b>transición de fase</b> (<i>phase transition</i>), y ahí están las difíciles (David Mitchell, Bart Selman y Hector Levesque, 1992).</p></div><figure class="fig fig-esquema" id="09-diagrama-5"><div class="lienzo"><svg viewBox="0 0 880 360" style="min-width:700px" role="img" aria-label="La transición de fase de 3-SAT, medida con MiniSat sobre 100 fórmulas al azar de 100 variables por punto. Eje horizontal: cláusulas por variable, de 2 a 7. La curva verde, el porcentaje de fórmulas satisfacibles, vale 100 hasta 3,6, baja a 93 en 4,0, a 20 en 4,4, a 4 en 4,8 y a 0 desde 5,2. La curva morada, la mediana de conflictos, sube de 0 a un pico de 431 en 4,4 y baja a 104 en 6,8. Una franja vertical marca la zona de la transición, cerca de 4,27.">
+<text x="16" y="22" class="t t-xs t-b k-red">3-SAT AL AZAR, 100 VARIABLES, 100 FÓRMULAS POR PUNTO (MINISAT)</text>
+<rect x="384" y="60" width="49" height="240" class="c-fis" stroke="none" opacity=".55"/>
+<text x="408" y="52" class="t t-xs t-b" text-anchor="middle">≈ 4,27</text>
+<path d="M90 300L790 300" class="vida"/>
+<text x="82" y="304" class="t t-xs t-mono k-enl" text-anchor="end">0 %</text>
+<text x="798" y="304" class="t t-xs t-mono k-tra">0</text>
+<path d="M90 240L790 240" class="vida"/>
+<text x="82" y="244" class="t t-xs t-mono k-enl" text-anchor="end">25 %</text>
+<text x="798" y="244" class="t t-xs t-mono k-tra">112</text>
+<path d="M90 180L790 180" class="vida"/>
+<text x="82" y="184" class="t t-xs t-mono k-enl" text-anchor="end">50 %</text>
+<text x="798" y="184" class="t t-xs t-mono k-tra">225</text>
+<path d="M90 120L790 120" class="vida"/>
+<text x="82" y="124" class="t t-xs t-mono k-enl" text-anchor="end">75 %</text>
+<text x="798" y="124" class="t t-xs t-mono k-tra">337</text>
+<path d="M90 60L790 60" class="vida"/>
+<text x="82" y="64" class="t t-xs t-mono k-enl" text-anchor="end">100 %</text>
+<text x="798" y="64" class="t t-xs t-mono k-tra">450</text>
+<path d="M90 300L90 305" class="ln"/><text x="90" y="320" class="t t-xs t-mono" text-anchor="middle">2</text>
+<path d="M230 300L230 305" class="ln"/><text x="230" y="320" class="t t-xs t-mono" text-anchor="middle">3</text>
+<path d="M370 300L370 305" class="ln"/><text x="370" y="320" class="t t-xs t-mono" text-anchor="middle">4</text>
+<path d="M510 300L510 305" class="ln"/><text x="510" y="320" class="t t-xs t-mono" text-anchor="middle">5</text>
+<path d="M650 300L650 305" class="ln"/><text x="650" y="320" class="t t-xs t-mono" text-anchor="middle">6</text>
+<path d="M790 300L790 305" class="ln"/><text x="790" y="320" class="t t-xs t-mono" text-anchor="middle">7</text>
+<text x="440" y="344" class="t t-s" text-anchor="middle">cláusulas por variable (m / n)</text>
+<path d="M90.0 60.0 L146.0 60.0 L202.0 60.0 L258.0 60.0 L314.0 60.0 L370.0 76.8 L426.0 252.0 L482.0 290.4 L538.0 300.0 L594.0 300.0 L650.0 300.0 L706.0 300.0 L762.0 300.0" fill="none" stroke="var(--c-enl)" stroke-width="3"/>
+<path d="M90.0 300.0 L146.0 300.0 L202.0 298.9 L258.0 296.3 L314.0 286.7 L370.0 237.1 L426.0 70.1 L482.0 154.4 L538.0 175.7 L594.0 206.7 L650.0 222.1 L706.0 233.3 L762.0 244.5" fill="none" stroke="var(--c-tra)" stroke-width="3"/>
+<circle cx="90.0" cy="60.0" r="4" fill="var(--c-enl)"/><circle cx="90.0" cy="300.0" r="4" fill="var(--c-tra)"/>
+<circle cx="146.0" cy="60.0" r="4" fill="var(--c-enl)"/><circle cx="146.0" cy="300.0" r="4" fill="var(--c-tra)"/>
+<circle cx="202.0" cy="60.0" r="4" fill="var(--c-enl)"/><circle cx="202.0" cy="298.9" r="4" fill="var(--c-tra)"/>
+<circle cx="258.0" cy="60.0" r="4" fill="var(--c-enl)"/><circle cx="258.0" cy="296.3" r="4" fill="var(--c-tra)"/>
+<circle cx="314.0" cy="60.0" r="4" fill="var(--c-enl)"/><circle cx="314.0" cy="286.7" r="4" fill="var(--c-tra)"/>
+<circle cx="370.0" cy="76.8" r="4" fill="var(--c-enl)"/><circle cx="370.0" cy="237.1" r="4" fill="var(--c-tra)"/>
+<circle cx="426.0" cy="252.0" r="4" fill="var(--c-enl)"/><circle cx="426.0" cy="70.1" r="4" fill="var(--c-tra)"/>
+<circle cx="482.0" cy="290.4" r="4" fill="var(--c-enl)"/><circle cx="482.0" cy="154.4" r="4" fill="var(--c-tra)"/>
+<circle cx="538.0" cy="300.0" r="4" fill="var(--c-enl)"/><circle cx="538.0" cy="175.7" r="4" fill="var(--c-tra)"/>
+<circle cx="594.0" cy="300.0" r="4" fill="var(--c-enl)"/><circle cx="594.0" cy="206.7" r="4" fill="var(--c-tra)"/>
+<circle cx="650.0" cy="300.0" r="4" fill="var(--c-enl)"/><circle cx="650.0" cy="222.1" r="4" fill="var(--c-tra)"/>
+<circle cx="706.0" cy="300.0" r="4" fill="var(--c-enl)"/><circle cx="706.0" cy="233.3" r="4" fill="var(--c-tra)"/>
+<circle cx="762.0" cy="300.0" r="4" fill="var(--c-enl)"/><circle cx="762.0" cy="244.5" r="4" fill="var(--c-tra)"/>
+<text x="436" y="74" class="t t-xs t-b k-tra">pico: 431 conflictos</text>
+<text x="104" y="52" class="t t-xs t-b k-enl">satisfacibles (%)</text>
+<text x="594" y="197" class="t t-xs t-b k-tra">mediana de conflictos</text>
+<text x="132" y="270" class="t t-xs t-m">fáciles: casi todas SAT</text>
+<text x="566" y="270" class="t t-xs t-m">fáciles: casi todas UNSAT</text>
+</svg></div><figcaption><b>La transición de fase de 3-SAT.</b> Eje horizontal: la razón entre cláusulas y variables, de 2 a 7. Dos curvas medidas con MiniSat sobre 100 fórmulas al azar de 100 variables en cada punto. La curva verde, el porcentaje de fórmulas satisfacibles, está en 100 % hasta 3,6, baja a 93 % en 4,0, a 20 % en 4,4 y llega a 0 desde 5,2. La curva morada, la mediana de conflictos, sube de 0 a un pico de 431 en 4,4 y vuelve a bajar a 104 en 6,8. Una franja vertical marca la zona de la transición, cerca de 4,27.</figcaption></figure></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c9-ejr-1"><p class="enunciado-t"><b>Ejercicio 9.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Escribe las cláusulas de la ronda de la junta con cuatro vecinos, <span class="math">a \leftrightarrow \neg b</span>, <span class="math">b \leftrightarrow \neg c</span>, <span class="math">c \leftrightarrow \neg d</span> y <span class="math">d \leftrightarrow \neg a</span>, y aplica DPLL con la decisión <span class="math">a = 1</span>. ¿Cuántos modelos tiene la fórmula?</p></div><details class="pista"><summary>Pista</summary><p>Cada equivalencia da dos cláusulas de dos literales. Después de la decisión, la propagación hace todo lo demás.</p></details><details class="solucion"><summary>Solución</summary><p>Ocho cláusulas: <span class="math">\{\neg a, \neg b\}</span>, <span class="math">\{a, b\}</span>, <span class="math">\{\neg b, \neg c\}</span>, <span class="math">\{b, c\}</span>, <span class="math">\{\neg c, \neg d\}</span>, <span class="math">\{c, d\}</span>, <span class="math">\{\neg d, \neg a\}</span>, <span class="math">\{d, a\}</span>. Con <span class="math">a = 1</span>, la primera obliga <span class="math">b = 0</span>; la cuarta, <span class="math">c = 1</span>; la quinta, <span class="math">d = 0</span>. Todas se cumplen: modelo <span class="math">a, \neg b, c, \neg d</span>. Con <span class="math">a = 0</span> sale, igual, <span class="math">\neg a, b, \neg c, d</span>. Hay dos modelos, como dice el capítulo 4 para <span class="math">n</span> par.</p></details><div class="ejercicio" id="c9-ejr-2"><p class="enunciado-t"><b>Ejercicio 9.2</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra que en la codificación mínima del sudoku de 9 × 9 todo modelo pone exactamente un dígito en cada casilla, aunque no haya cláusulas que prohíban dos dígitos en la misma casilla.</p></div><details class="pista"><summary>Pista</summary><p>Cuenta las variables verdaderas de una fila de dos maneras: por casillas y por dígitos.</p></details><details class="solucion"><summary>Solución</summary><p>Fijemos una fila y un modelo. Por las cláusulas de grupo, cada dígito está a lo sumo en una casilla de la fila, así que la fila tiene a lo sumo 9 variables verdaderas, una por dígito. Por las cláusulas de casilla, cada una de las 9 casillas tiene al menos una variable verdadera, así que hay al menos 9. Entonces hay exactamente 9, y como cada casilla aporta al menos una, cada casilla aporta exactamente una. Como vale para cada fila, vale para todas las casillas.</p></details><div class="ejercicio" id="c9-ejr-3"><p class="enunciado-t"><b>Ejercicio 9.3</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Sea <span class="math">F</span> una fórmula 2-SAT. Considera este algoritmo: elige una variable <span class="math">x</span> sin valor; propaga <span class="math">x = 1</span>; si no hay conflicto, fija lo propagado y sigue con la fórmula que queda; si hay conflicto, deshace y propaga <span class="math">x = 0</span>; si también hay conflicto, responde UNSAT. Demuestra que es correcto y que corre en tiempo polinomial.</p></div><details class="pista"><summary>Pista</summary><p>En una cláusula de dos literales, si uno se vuelve falso el otro queda unitario. ¿Qué cláusulas pueden quedar a medio tocar después de una propagación sin conflicto?</p></details><details class="solucion"><summary>Solución</summary><p>Si la propagación de <span class="math">x = 1</span> termina sin conflicto, toda cláusula que perdió un literal tenía solo otro, que quedó unitario y se propagó como verdadero. Entonces cada cláusula de <span class="math">F</span> está cumplida o intacta, sin valores en sus variables. Sea <span class="math">F'</span> el conjunto de las intactas: <span class="math">F' \subseteq F</span>. Si <span class="math">F</span> es satisfacible, <span class="math">F'</span> también; y un modelo de <span class="math">F'</span> junto con lo propagado es modelo de <span class="math">F</span>, porque las variables de <span class="math">F'</span> no tienen valor todavía. Así que fijar lo propagado no pierde soluciones. Si <span class="math">x = 1</span> y <span class="math">x = 0</span> dan conflicto, como la propagación es correcta (cada paso es una consecuencia), <span class="math">F \models \neg x</span> y <span class="math">F \models x</span>: <span class="math">F</span> es insatisfacible. Cada variable se intenta a lo sumo dos veces, y cada propagación recorre las <span class="math">m</span> cláusulas un número de veces acotado por <span class="math">n</span>: el tiempo es <span class="math">O(n^2 m)</span>, polinomial.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>SAT pregunta si un conjunto de cláusulas tiene un modelo. Es NP-completo, así que todo problema de búsqueda verificable cabe en él, y la transformación de Tseitin lleva cualquier fórmula a cláusulas sin que explote. DPLL busca con retroceso, pero antes de decidir propaga lo obligado, y con Mirador no necesita decidir nada. CDCL va más lejos: cada conflicto se analiza por resolución hasta el primer punto de implicación única, la causa se guarda como cláusula nueva y el solucionador salta directo al nivel culpable; VSIDS, el guardado de fase y los reinicios deciden por dónde seguir. Con buenas codificaciones, el sudoku, los horarios, la cebra y las dependencias de un programa se vuelven fórmulas que se resuelven en milisegundos, y cada UNSAT viene con una demostración que se puede verificar. Aprender del conflicto: cada fallo se guarda como una cláusula para no repetirlo.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué hace la propagación unitaria y por qué es correcta?</summary><p>Si una cláusula tiene todos sus literales falsos menos uno, sin valor, ese literal tiene que ser verdadero en cualquier modelo que extienda la valuación actual. Hacerlo verdadero no pierde ningún modelo.</p></details><details><summary>¿Por qué DPLL resuelve Mirador sin decidir nada?</summary><p>Porque <span class="math">\{a\}</span> es unitaria y obliga <span class="math">a = 1</span>; eso deja unitaria <span class="math">\{\neg a, \neg b\}</span>, que obliga <span class="math">b = 0</span>; eso deja unitaria <span class="math">\{b, c\}</span>, que obliga <span class="math">c = 1</span>. Con eso se cumplen las seis cláusulas.</p></details><details><summary>¿Qué es el 1UIP de un conflicto?</summary><p>El nodo del nivel de decisión actual más cercano al conflicto por el que pasan todos los caminos desde la decisión de ese nivel hasta el conflicto. Al analizar por resolución hacia atrás, es el único literal de ese nivel que queda en la cláusula aprendida.</p></details><details><summary>¿A qué nivel salta CDCL después de aprender una cláusula?</summary><p>Al nivel más alto entre los demás literales de la cláusula aprendida, sin contar el 1UIP. Ahí la cláusula es unitaria y obliga el valor contrario del 1UIP. Puede saltarse varios niveles que no tenían que ver con el conflicto.</p></details><details><summary>¿Por qué un reinicio no hace perder el trabajo hecho?</summary><p>Porque borra las decisiones, pero conserva las cláusulas aprendidas, las actividades de VSIDS y las fases guardadas. La búsqueda vuelve a empezar con todo lo aprendido.</p></details><details><summary>¿Qué diferencia hay entre una cláusula dura y una blanda en MaxSAT?</summary><p>La dura tiene que cumplirse. La blanda tiene un peso, y se busca una valuación que cumpla todas las duras y maximice la suma de los pesos de las blandas cumplidas.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la búsqueda local para SAT y en qué fórmulas le gana WalkSAT a CDCL?<small>Pista: busca «WalkSAT Selman Kautz local search satisfiability».</small></li><li>¿Qué es el preprocesamiento por eliminación de variables acotada y por qué lo hacen casi todos los solucionadores modernos?<small>Pista: busca «bounded variable elimination SatELite Eén Biere».</small></li><li>¿Qué son las fórmulas booleanas cuantificadas (QBF) y por qué su problema es PSPACE-completo?<small>Pista: busca «quantified Boolean formula QBF solver PSPACE-complete».</small></li><li>¿Cómo se usó SAT para resolver el problema del número de Schur 5, y cuánto mide su demostración?<small>Pista: busca «Schur number five Heule SAT proof».</small></li><li>¿Qué es un compilador de conocimiento, como d-DNNF, y cómo permite contar modelos de una fórmula muchas veces?<small>Pista: busca «knowledge compilation d-DNNF model counting Darwiche».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://pysathq.github.io/" target="_blank" rel="noopener">PySAT <small>la documentación del paquete de Python de la práctica, con MiniSat, CaDiCaL, Glucose y codificaciones de cardinalidad, en inglés</small></a><a class="vid" href="https://satcompetition.github.io/" target="_blank" rel="noopener">SAT Competition <small>las competencias anuales de solucionadores, con las fórmulas y los resultados de cada año, en inglés</small></a><a class="vid" href="https://github.com/arminbiere/kissat" target="_blank" rel="noopener">Kissat <small>el código de uno de los solucionadores ganadores de los últimos años, de Armin Biere, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Conflict-driven_clause_learning" target="_blank" rel="noopener">CDCL en Wikipedia <small>el algoritmo con un ejemplo de grafo de implicaciones, en inglés</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Problema_de_satisfacibilidad_booleana" target="_blank" rel="noopener">Problema de satisfacibilidad booleana <small>el artículo en castellano, con la historia y las variantes 2-SAT, Horn-SAT y 3-SAT</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const F={
+    mir:[['¬a','¬b','¬c'],['a'],['¬a','¬b'],['a','b'],['¬b','¬c'],['b','c']],
+    bc:[['¬a','¬b'],['a','b'],['¬b','¬c'],['b','c']],
+    ronda:[['¬a','¬b'],['a','b'],['¬b','¬c'],['b','c'],['¬c','¬a'],['c','a']],
+    php:[['p11','p12'],['p21','p22'],['p31','p32'],['¬p11','¬p21'],['¬p11','¬p31'],['¬p21','¬p31'],['¬p12','¬p22'],['¬p12','¬p32'],['¬p22','¬p32']],
+    r3:[['x1','x2','¬x3'],['¬x1','x3','x4'],['¬x2','¬x4','x5'],['x1','¬x5','x6'],['¬x1','¬x2','¬x6'],['x2','x3','¬x6'],['¬x3','¬x4','¬x5'],['x3','x5','x6'],['¬x1','x4','¬x5'],['x1','x4','x5'],['¬x2','x3','¬x5'],['x2','¬x3','x4']]
+  };
+  const neg=l=>l[0]==='¬'?l.slice(1):'¬'+l,va=l=>l.replace('¬','');
+  let cls,nuevas,vars,asg,traza,dec,prop,conf,estado,msg,modelos;
+  function cargar(){
+    cls=F[$('#c9l1-f').value].map(c=>c.slice());nuevas=0;
+    vars=[...new Set(cls.flat().map(va))].sort((x,y)=>x.localeCompare(y,'es',{numeric:true}));
+    asg={};traza=[];dec=prop=conf=0;estado='';modelos=[];msg='Pulsa «Paso». La asignación empieza vacía.';pintar();
+  }
+  const val=l=>{const v=asg[va(l)];return v===undefined?0:((l[0]==='¬')===(v===false)?1:-1);};
+  const est=c=>{let libres=0;for(const l of c){const v=val(l);if(v===1)return 'sat';if(v===0)libres++;}return libres===0?'con':libres===1?'uni':'abi';};
+  const nivel=()=>traza.filter(t=>t.tipo==='D').length;
+  function poner(l,tipo,razon){asg[va(l)]=l[0]!=='¬';traza.push({l,tipo,razon,niv:nivel()+(tipo==='D'?1:0)});}
+  function paso(){
+    if(estado==='sat'||estado==='unsat')return;
+    const ki=cls.findIndex(c=>est(c)==='con');
+    if(ki>=0){
+      conf++;
+      let k=traza.length-1;while(k>=0&&traza[k].tipo!=='D')k--;
+      if(k<0){estado='unsat';msg='<span class="warn">Conflicto en la cláusula '+(ki+1)+' sin ninguna decisión que invertir: la fórmula es insatisfacible'+(modelos.length?' (no hay más modelos)':'')+'.</span>';return;}
+      const d=traza[k];traza.slice(k).forEach(t=>delete asg[va(t.l)]);traza=traza.slice(0,k);
+      poner(neg(d.l),'I');
+      msg='<span class="warn">Conflicto: la cláusula '+(ki+1)+' tiene todos sus literales falsos.</span><span>Retroceso: se deshace todo desde la decisión '+d.l+' y se prueba '+neg(d.l)+'.</span>';
+      return;
+    }
+    if(cls.every(c=>est(c)==='sat')){
+      estado='sat';const m=vars.map(v=>asg[v]===undefined?v+' libre':(asg[v]?v:'¬'+v));modelos.push(m);
+      msg='<span class="ok">Todas las cláusulas están satisfechas: modelo '+modelos.length+' = {'+m.join(', ')+'}.</span>'+(vars.some(v=>asg[v]===undefined)?'<span>Las variables libres pueden tomar cualquier valor.</span>':'');return;
+    }
+    if($('#c9l1-u').checked){
+      const ki=cls.findIndex(c=>est(c)==='uni');
+      if(ki>=0){const l=cls[ki].find(x=>val(x)===0);poner(l,'U',ki+1);prop++;msg='Propagación unitaria: en la cláusula '+(ki+1)+' solo queda '+l+' sin valor y los demás literales son falsos, así que '+l+' tiene que ser verdadero.';return;}
+    }
+    if($('#c9l1-p').checked){
+      const abiertas=cls.filter(c=>est(c)!=='sat');
+      for(const v of vars){if(asg[v]!==undefined)continue;
+        const pos=abiertas.some(c=>c.includes(v)),ng=abiertas.some(c=>c.includes('¬'+v));
+        if(pos!==ng){const l=pos?v:'¬'+v;poner(l,'P');msg='Literal puro: entre las cláusulas que faltan, '+v+' solo aparece como '+l+'. Hacerlo verdadero no puede dañar ninguna.';return;}}
+    }
+    const v=vars.find(v=>asg[v]===undefined&&cls.some(c=>est(c)!=='sat'&&c.some(l=>va(l)===v)));
+    dec++;poner(v,'D');msg='Decisión '+dec+' (nivel '+nivel()+'): no hay nada obligado, así que se prueba '+v+' = verdadero.';
+  }
+  function pintar(){
+    $('#c9l1-traza').innerHTML=traza.length?traza.map(t=>'<span class="'+t.tipo+'">'+t.l+'<small>'+(t.tipo==='D'?'decisión':t.tipo==='I'?'invertida':t.tipo==='U'?'por '+t.razon:'pura')+' · n'+t.niv+'</small></span>').join(''):'<small style="color:var(--muted)">(vacía)</small>';
+    $('#c9l1-cls').innerHTML=cls.map((c,i)=>'<span class="'+est(c)+(i>=cls.length-nuevas?' nueva':'')+'">'+(i+1)+'. {'+c.join(', ')+'}</span>').join('');
+    $('#c9l1-out').innerHTML='<span>'+msg+'</span><span>Decisiones: '+dec+' · propagaciones: '+prop+' · conflictos: '+conf+'</span>';
+  }
+  $('#c9l1-f').addEventListener('change',cargar);
+  $('#c9l1-rei').addEventListener('click',cargar);
+  ['#c9l1-u','#c9l1-p'].forEach(s=>$(s).addEventListener('change',cargar));
+  $('#c9l1-paso').addEventListener('click',()=>{paso();pintar();});
+  $('#c9l1-todo').addEventListener('click',()=>{let k=0;while(estado!=='sat'&&estado!=='unsat'&&k++<500)paso();pintar();});
+  $('#c9l1-otro').addEventListener('click',()=>{
+    if(estado!=='sat'){msg='Primero hay que encontrar un modelo.';pintar();return;}
+    const bloq=traza.map(t=>neg(t.l));cls.push(bloq);nuevas++;
+    asg={};traza=[];estado='';msg='Se agregó la cláusula '+cls.length+', {'+bloq.join(', ')+'}, que prohíbe el modelo encontrado. Sigue con «Paso».';pintar();
+  });
+  cargar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const BASE=[[-1,2],[-1,3,7],[-2,-3,4],[-4,5,8],[-4,6,9],[-5,-6]];
+  const NV=9,PLAN=[-9,-8,-7,1];
+  const nom=l=>'x'+Math.abs(l)+'='+(l>0?1:0),lit=l=>(l>0?'':'¬')+'x'+Math.abs(l);
+  let cls,asg,niv,razon,traza,conflicto,analisis,msg,fin,nApr;
+  function cargar(){cls=BASE.map(c=>c.slice());nApr=0;reset();msg='Toma decisiones con los botones, o pulsa «Decisión sugerida». Después de cada decisión, la propagación unitaria corre sola.';pintar();}
+  function reset(){asg={};niv={};razon={};traza=[];conflicto=-1;analisis=null;fin=false;}
+  const val=l=>{const a=asg[Math.abs(l)];return a===undefined?0:((l>0)===a?1:-1);};
+  const nivelActual=()=>traza.filter(t=>razon[Math.abs(t)]===undefined).length;
+  function asignar(l,r){asg[Math.abs(l)]=l>0;niv[Math.abs(l)]=nivelActual()+(r===undefined?1:0);if(r!==undefined)razon[Math.abs(l)]=r;else delete razon[Math.abs(l)];traza.push(l);}
+  function propagar(){
+    let cambio=true;
+    while(cambio){cambio=false;
+      for(let i=0;i<cls.length;i++){
+        const c=cls[i];if(c.some(l=>val(l)===1))continue;
+        const libres=c.filter(l=>val(l)===0);
+        if(!libres.length){conflicto=i;return false;}
+        if(libres.length===1){asignar(libres[0],i);cambio=true;}
+      }}
+    return true;
+  }
+  function decidir(l){
+    if(fin||conflicto>=0||asg[Math.abs(l)]!==undefined)return;
+    asignar(l);const antes=traza.length;
+    const ok=propagar();
+    const imp=traza.slice(antes).map(nom);
+    msg='Decisión '+nom(l)+'@'+niv[Math.abs(l)]+'.'+(imp.length?' La propagación unitaria obliga: '+imp.map(x=>x+'@'+niv[Math.abs(+x.slice(1,x.indexOf('=')))]).join(', ')+'.':' No obliga nada.');
+    if(!ok){analizar();msg+=' <span class="warn">Conflicto en la cláusula '+(conflicto+1)+'.</span>';}
+    else if(Object.keys(asg).length===NV||cls.every(c=>c.some(x=>val(x)===1))){fin=true;msg+=' <span class="ok">Todas las cláusulas se cumplen: hay un modelo.</span>';}
+    pintar();
+  }
+  function analizar(){
+    const N=nivelActual();let c=cls[conflicto].slice();const pasos=['conflicto: cláusula '+(conflicto+1)+' {'+c.map(lit).join(', ')+'}'];
+    const enN=cc=>cc.filter(l=>niv[Math.abs(l)]===N);
+    const usados=new Set();
+    while(enN(c).length>1){
+      // el literal del nivel actual asignado más tarde
+      let ult=null,pos=-1;for(const l of enN(c)){const p=traza.findIndex(t=>Math.abs(t)===Math.abs(l));if(p>pos){pos=p;ult=l;}}
+      const v=Math.abs(ult),r=razon[v];usados.add(v);
+      const rc=cls[r];c=[...new Set(c.filter(l=>Math.abs(l)!==v).concat(rc.filter(l=>Math.abs(l)!==v)))];
+      pasos.push('resolver sobre x'+v+' con su razón, la cláusula '+(r+1)+': {'+c.map(lit).join(', ')+'}');
+    }
+    const uip=Math.abs(enN(c)[0]);
+    const otros=c.filter(l=>Math.abs(l)!==uip).map(l=>niv[Math.abs(l)]);
+    const salto=otros.length?Math.max(...otros):0;
+    analisis={c,uip,salto,pasos,usados};
+  }
+  function aprender(){
+    if(!analisis)return;
+    const {c,uip,salto}=analisis;
+    cls.push(c);nApr++;
+    const quedan=traza.filter(t=>niv[Math.abs(t)]<=salto);
+    const previo={asg:{...asg},niv:{...niv},razon:{...razon}};
+    reset();quedan.forEach(t=>{asg[Math.abs(t)]=t>0;niv[Math.abs(t)]=previo.niv[Math.abs(t)];if(previo.razon[Math.abs(t)]!==undefined)razon[Math.abs(t)]=previo.razon[Math.abs(t)];traza.push(t);});
+    const ok=propagar();
+    msg='Se aprende la cláusula '+cls.length+', {'+c.map(lit).join(', ')+'}, y se salta al nivel '+salto+'. Ahí la cláusula aprendida es unitaria y obliga '+lit(c.find(l=>Math.abs(l)===uip))+'.';
+    if(!ok){analizar();msg+=' <span class="warn">Nuevo conflicto en la cláusula '+(conflicto+1)+'.</span>';}
+    pintar();
+  }
+  function sugerida(){
+    if(conflicto>=0){aprender();return;}
+    let l=PLAN.find(p=>asg[Math.abs(p)]===undefined);
+    if(l===undefined){for(let v=1;v<=NV;v++)if(asg[v]===undefined){l=-v;break;}}
+    if(l!==undefined)decidir(l);
+  }
+  function grafo(){
+    if(!traza.length)return '<p style="padding:10px;margin:0;color:var(--muted);font:500 .85rem var(--f-display)">El grafo aparece con la primera decisión.</p>';
+    const N=nivelActual(),W=110,H=64,pos={},porNivel={};
+    traza.forEach(t=>{const v=Math.abs(t),n=niv[v];porNivel[n]=(porNivel[n]||0)+1;pos[v]={x:30+(porNivel[n]-1)*W+(n===0?0:0),y:30+(n-1)*H};});
+    const maxCols=Math.max(...Object.values(porNivel))+(conflicto>=0?1:0);
+    const ancho=Math.max(560,60+maxCols*W),alto=30+Math.max(N,1)*H;
+    let s='<svg viewBox="0 0 '+ancho+' '+alto+'" width="'+ancho+'" height="'+alto+'" role="img" aria-label="Grafo de implicaciones">';
+    s+='<defs><marker id="c9l2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>';
+    for(let n=1;n<=N;n++)s+='<text x="4" y="'+(34+(n-1)*H)+'" font-family="var(--f-display)" font-size="11" fill="var(--muted)">n'+n+'</text>';
+    const enAprendida=v=>analisis&&analisis.c.some(l=>Math.abs(l)===v);
+    const arista=(a,b,etq)=>{const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+      s+='<line x1="'+(a.x+40+ux*0)+'" y1="'+(a.y+uy*14)+'" x2="'+(b.x+40-ux*44)+'" y2="'+(b.y-uy*14)+'" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#c9l2-m)"/>';
+      s+='<text x="'+((a.x+b.x)/2+40)+'" y="'+((a.y+b.y)/2-3)+'" font-family="var(--f-mono)" font-size="10" fill="var(--c-tra)" text-anchor="middle">c'+(etq+1)+'</text>';};
+    traza.forEach(t=>{const v=Math.abs(t);if(razon[v]===undefined)return;cls[razon[v]].forEach(l=>{if(Math.abs(l)!==v&&pos[Math.abs(l)])arista(pos[Math.abs(l)],pos[v],razon[v]);});});
+    let kp=null;
+    if(conflicto>=0){const n=N;kp={x:30+(porNivel[n]||0)*W,y:30+(n-1)*H};cls[conflicto].forEach(l=>{if(pos[Math.abs(l)])arista(pos[Math.abs(l)],kp,conflicto);});}
+    traza.forEach(t=>{const v=Math.abs(t),p=pos[v],dec=razon[v]===undefined;
+      const uip=analisis&&analisis.uip===v,apr=enAprendida(v);
+      const fill=uip||apr?'var(--c-tra-s)':dec?'var(--c-apl-s)':'var(--c-fis-s)',st=uip?'var(--c-tra)':apr?'var(--c-tra)':dec?'var(--c-apl)':'var(--c-fis)';
+      s+='<rect x="'+p.x+'" y="'+(p.y-13)+'" width="80" height="26" rx="13" fill="'+fill+'" stroke="'+st+'" stroke-width="'+(uip?3:1.5)+'"/>';
+      s+='<text x="'+(p.x+40)+'" y="'+(p.y+4)+'" text-anchor="middle" font-family="var(--f-mono)" font-size="12" font-weight="700" fill="var(--ink)">'+nom(t)+'@'+niv[v]+'</text>';
+      if(uip)s+='<text x="'+(p.x+40)+'" y="'+(p.y+27)+'" text-anchor="middle" font-family="var(--f-display)" font-size="10" font-weight="700" fill="var(--c-tra)">1UIP</text>';});
+    if(kp){s+='<rect x="'+kp.x+'" y="'+(kp.y-13)+'" width="80" height="26" rx="13" fill="var(--warm-soft)" stroke="var(--warm)" stroke-width="2"/><text x="'+(kp.x+40)+'" y="'+(kp.y+4)+'" text-anchor="middle" font-family="var(--f-mono)" font-size="12" font-weight="700" fill="var(--warm)">κ</text>';}
+    return s+'</svg>';
+  }
+  function pintar(){
+    $('#c9l2-cls').innerHTML=cls.map((c,i)=>{const e=c.some(l=>val(l)===1)?'sat':(i===conflicto?'con':'');return '<span class="'+e+(i>=BASE.length?' apr':'')+'">'+(i+1)+'. {'+c.map(lit).join(', ')+'}</span>';}).join('');
+    const libres=[];for(let v=1;v<=NV;v++)if(asg[v]===undefined)libres.push(v);
+    $('#c9l2-var').innerHTML=libres.map(v=>'<option value="'+v+'">x'+v+'</option>').join('');
+    $('#c9l2-g').innerHTML=grafo();
+    let h='<span>'+msg+'</span>';
+    if(analisis)h+='<span>Análisis del conflicto (cada paso es una resolución del capítulo 7):</span><span class="c9l2-res">'+analisis.pasos.map(p=>'· '+p).join('<br>')+'</span><span class="big">Cláusula aprendida: {'+analisis.c.map(lit).join(', ')+'}. 1UIP: x'+analisis.uip+'. Salto al nivel '+analisis.salto+'.</span><span>Pulsa «Aprender y saltar atrás».</span>';
+    h+='<span>Cláusulas aprendidas: '+nApr+'</span>';
+    $('#c9l2-out').innerHTML=h;
+  }
+  $('#c9l2-d1').addEventListener('click',()=>{const v=+$('#c9l2-var').value;if(v)decidir(v);});
+  $('#c9l2-d0').addEventListener('click',()=>{const v=+$('#c9l2-var').value;if(v)decidir(-v);});
+  $('#c9l2-sug').addEventListener('click',sugerida);
+  $('#c9l2-apr').addEventListener('click',aprender);
+  $('#c9l2-rei').addEventListener('click',cargar);
+  cargar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  // Sudoku como SAT: cláusulas y un DPLL con contadores
+  function sudokuCNF(n,pistas,extendida){
+    const b=Math.round(Math.sqrt(n)),N=n*n*n;
+    const x=(r,c,v)=>r*n*n+c*n+v+1;
+    const cl=[],tipo={celda:0,unicaCelda:0,grupo:0,grupoAlguno:0,pistas:0};
+    const grupos=[];
+    for(let i=0;i<n;i++){const f=[],c=[],q=[];for(let j=0;j<n;j++){f.push([i,j]);c.push([j,i]);q.push([Math.floor(i/b)*b+Math.floor(j/b),(i%b)*b+j%b]);}grupos.push(f,c,q);}
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+      const a=[];for(let v=0;v<n;v++)a.push(x(r,c,v));cl.push(a);tipo.celda++;
+      if(extendida)for(let v=0;v<n;v++)for(let w=v+1;w<n;w++){cl.push([-x(r,c,v),-x(r,c,w)]);tipo.unicaCelda++;}
+    }
+    for(const g of grupos)for(let v=0;v<n;v++){
+      for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){cl.push([-x(g[i][0],g[i][1],v),-x(g[j][0],g[j][1],v)]);tipo.grupo++;}
+      if(extendida){cl.push(g.map(([r,c])=>x(r,c,v)));tipo.grupoAlguno++;}
+    }
+    pistas.forEach((val,k)=>{if(val){cl.push([x(Math.floor(k/n),k%n,val-1)]);tipo.pistas++;}});
+    return {cl,N,tipo,x};
+  }
+  function dpll(cl,N,opt){
+    const asg=new Int8Array(N+1),occ=Array.from({length:2*N+2},()=>[]);
+    const idx=l=>l>0?2*l:-2*l+1;
+    cl.forEach((c,i)=>c.forEach(l=>occ[idx(l)].push(i)));
+    const val=l=>{const a=asg[Math.abs(l)];return a===0?0:(l>0?a:-a);};
+    const trail=[],lim=[];let dec=0,prop=0,conf=0;const TOPE=opt.tope||200000;
+    function asignar(l){asg[Math.abs(l)]=l>0?1:-1;trail.push(l);}
+    function propagar(desde){ // devuelve false si hay conflicto
+      let q=desde;
+      while(q<trail.length){
+        const l=trail[q++];
+        for(const i of occ[idx(-l)]){
+          const c=cl[i];let libre=0,nl=0,sat=false;
+          for(const m of c){const v=val(m);if(v===1){sat=true;break;}if(v===0){nl++;libre=m;}}
+          if(sat)continue;
+          if(nl===0)return false;
+          if(nl===1&&opt.unit){asignar(libre);prop++;}
+        }
+      }
+      return true;
+    }
+    // al inicio: unitarias
+    for(const c of cl)if(c.length===1){const v=val(c[0]);if(v===-1)return {sat:false,dec,prop,conf};if(v===0){asignar(c[0]);prop++;}}
+    if(!propagar(0))return {sat:false,dec,prop,conf};
+    const alts=[];
+    while(true){
+      let v=0;for(let k=1;k<=N;k++)if(!asg[k]){v=k;break;}
+      if(!v)return {sat:true,dec,prop,conf,asg};
+      if(dec>=TOPE)return {sat:null,dec,prop,conf};
+      dec++;lim.push(trail.length);alts.push(-v);asignar(v);
+      while(!propagar(lim[lim.length-1])){
+        conf++;
+        // retroceso cronológico: invertir la última decisión no invertida
+        while(lim.length&&alts[alts.length-1]===0){const m=lim.pop();alts.pop();while(trail.length>m)asg[Math.abs(trail.pop())]=0;}
+        if(!lim.length)return {sat:false,dec,prop,conf};
+        const m=lim[lim.length-1];while(trail.length>m)asg[Math.abs(trail.pop())]=0;
+        const a=alts[alts.length-1];alts[alts.length-1]=0;asignar(a);
+      }
+    }
+  }
+
+  const P={
+    f4:'1.....3..4.....2',
+    facil:'53..7....6..195....98....6.8...6...34..8.3..17...2...6.6....28....419..5....8..79',
+    dificil:'8..........36......7..9.2...5...7.......457.....1...3...1....68..85...1..9....4..'};
+  let hist=[];
+  function grid(s,sol){
+    const n=Math.round(Math.sqrt(s.length)),b=Math.round(Math.sqrt(n));
+    const G=$('#c9l3-grid');G.style.gridTemplateColumns='repeat('+n+',auto)';
+    G.innerHTML=[...s].map((ch,k)=>{const r=Math.floor(k/n),c=k%n;
+      const cl=[ch!=='.'?'p':'',(c%b===b-1&&c<n-1)?'bd':'',(r%b===b-1&&r<n-1)?'bb':''].join(' ');
+      return '<div class="'+cl+'">'+(ch!=='.'?ch:(sol?sol[k]:''))+'</div>';}).join('');
+  }
+  function correr(){
+    const s=P[$('#c9l3-s').value],n=Math.round(Math.sqrt(s.length));
+    const unit=$('#c9l3-u').checked,ext=$('#c9l3-e').checked;
+    const {cl,N,tipo,x}=sudokuCNF(n,[...s].map(c=>c==='.'?0:+c),ext);
+    const t0=performance.now();const r=dpll(cl,N,{unit,tope:100000});const ms=performance.now()-t0;
+    let sol=null;
+    if(r.sat){sol=[];for(let k=0;k<n*n;k++){for(let v=0;v<n;v++)if(r.asg[x(Math.floor(k/n),k%n,v)]===1){sol.push(v+1);break;}}}
+    grid(s,sol);
+    const desc=[tipo.celda+' «cada casilla tiene algún dígito»',tipo.grupo+' «dos casillas de una fila, columna o caja no repiten dígito»',tipo.pistas+' pistas'];
+    if(ext)desc.push(tipo.unicaCelda+' «una casilla no tiene dos dígitos»',tipo.grupoAlguno+' «cada dígito aparece en cada fila, columna y caja»');
+    $('#c9l3-out').innerHTML='<span>'+(r.sat?'<span class="ok">Resuelto.</span>':r.sat===false?'<span class="warn">Insatisfacible.</span>':'<span class="warn">Se cortó en 100.000 decisiones sin terminar.</span>')+' Variables: '+N+' · cláusulas: '+cl.length+'.</span><span>Cláusulas: '+desc.join('; ')+'.</span><span class="big">Decisiones: '+r.dec.toLocaleString('es')+' · propagaciones: '+r.prop.toLocaleString('es')+' · conflictos: '+r.conf.toLocaleString('es')+' · '+ms.toFixed(0)+' ms</span>';
+    hist.unshift({s:$('#c9l3-s').selectedOptions[0].textContent.split(' (')[0],u:unit?'sí':'no',e:ext?'extendida':'mínima',c:cl.length,d:r.dec,f:r.conf,ok:r.sat?'resuelto':r.sat===false?'UNSAT':'cortado'});hist=hist.slice(0,8);
+    pintarHist();
+  }
+  function pintarHist(){
+    $('#c9l3-hist').innerHTML='<tr><th>sudoku</th><th>propag.</th><th>codif.</th><th>cláusulas</th><th>decisiones</th><th>conflictos</th><th>resultado</th></tr>'+hist.map(h=>'<tr><td>'+h.s+'</td><td>'+h.u+'</td><td>'+h.e+'</td><td>'+h.c+'</td><td>'+h.d.toLocaleString('es')+'</td><td>'+h.f.toLocaleString('es')+'</td><td>'+h.ok+'</td></tr>').join('');
+  }
+  $('#c9l3-run').addEventListener('click',correr);
+  $('#c9l3-rei').addEventListener('click',()=>{hist=[];pintarHist();});
+  $('#c9l3-s').addEventListener('change',()=>{grid(P[$('#c9l3-s').value],null);$('#c9l3-out').innerHTML='<span>Pulsa «Resolver».</span>';});
+  grid(P.f4,null);pintarHist();$('#c9l3-out').innerHTML='<span>Pulsa «Resolver».</span>';
+})();
+</script>
+</body>
+</html>

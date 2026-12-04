@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Modelos · Lógica simbólica · Lógica simbólica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La lógica como sistema formal y como herramienta de cómputo: sintaxis y semántica, deducción natural, lógica de predicados, corrección y completitud, resolución y Prolog, SAT y SMT, lógica modal y temporal, verificación de modelos y asistentes de demostración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="modelos">
+<header class="topbar"><a class="brand" href="index.html">Lógica <b>simbólica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 05 DE 13</span><h1>Estructuras, modelos y verdad</h1><p class="lede">Una fórmula de primer orden no es verdadera ni falsa sola: lo es en un mundo, con un dominio de objetos y un significado para cada símbolo. Este capítulo define esos mundos, las estructuras, y la verdad en ellos según Tarski; con eso precisa qué es una fórmula válida, qué es una consecuencia lógica y cómo un solo contramodelo basta para refutar un razonamiento.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Estructuras: un dominio y una interpretación de cada símbolo</h2><div class="prose"><p>En el capítulo 4, el acertijo de Mirador quedó escrito con la signatura <span class="math">\sigma_M</span>: las constantes <span class="math">\mathsf{alma}</span>, <span class="math">\mathsf{benito}</span> y <span class="math">\mathsf{celia}</span>, la función <span class="math">\mathrm{der}</span> y los predicados <span class="math">\mathrm{Cab}</span>, <span class="math">\mathrm{Est}</span> y <span class="math">\mathrm{Acusa}</span>. Pero los símbolos solos no dicen nada. <span class="math">\forall x\,\exists y\,\mathrm{Acusa}(x,y)</span> es verdadera o falsa según de quiénes hablemos y de quién acuse a quién. Para la lógica proposicional bastaba una valuación, una tabla que dice qué letras son verdaderas. Para el primer orden hace falta un mundo entero.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una obra de teatro escrita es una lista de papeles: «el rey», «la reina», «el mensajero». Cada compañía que la monta elige un elenco, quién hace de rey y quién de mensajero, y un escenario. La frase «el mensajero le habla al rey» es verdadera en una función si en esa función el actor del mensajero le habla al del rey. La signatura es la obra; una estructura es una función con su elenco.</p></div><div class="enunciado enunciado-definicion" id="mo-estructura"><p class="enunciado-t"><b>Definición 5.1</b> <span class="nombre">(estructura)</span></p><p>Sea <span class="math">\sigma</span> una signatura. Una <b><span class="math">\sigma</span>-estructura</b> (<i>structure</i>) <span class="math">\mathcal M</span> consta de</p><ul><li>un conjunto no vacío <span class="math">M</span>, el <b>dominio</b> o universo (<i>domain</i>);</li><li>para cada constante <span class="math">c</span>, un elemento <span class="math">c^{\mathcal M}\in M</span>;</li><li>para cada símbolo de función <span class="math">f</span> de aridad <span class="math">n</span>, una función <span class="math">f^{\mathcal M}:M^n\to M</span>;</li><li>para cada predicado <span class="math">P</span> de aridad <span class="math">n</span>, una relación <span class="math">P^{\mathcal M}\subseteq M^n</span>.</li></ul><p><span class="math">c^{\mathcal M}</span>, <span class="math">f^{\mathcal M}</span> y <span class="math">P^{\mathcal M}</span> son las <b>interpretaciones</b> (<i>interpretations</i>) de los símbolos en <span class="math">\mathcal M</span>.</p></div><div class="prose"><p>La estructura que describe la estación, <span class="math">\mathcal E</span>, tiene dominio <span class="math">E=\{\text{Alma},\text{Benito},\text{Celia}\}</span>, las tres personas de carne y hueso, y</p><div class="math-display">\begin{aligned}
+&amp;\mathsf{alma}^{\mathcal E}=\text{Alma},\quad \mathsf{benito}^{\mathcal E}=\text{Benito},\quad \mathsf{celia}^{\mathcal E}=\text{Celia},\\
+&amp;\mathrm{Cab}^{\mathcal E}=\{\text{Alma},\text{Celia}\},\qquad \mathrm{Est}^{\mathcal E}=E,\qquad \mathrm{Acusa}^{\mathcal E}=\{(\text{Benito},\text{Alma}),(\text{Celia},\text{Benito})\},\\
+&amp;\mathrm{der}^{\mathcal E}:\ \text{Alma}\mapsto\text{Benito}\mapsto\text{Celia}\mapsto\text{Alma}.
+\end{aligned}</div><p>Conviene no perder de vista la diferencia entre el símbolo <span class="math">\mathsf{alma}</span>, una marca en el papel, y su interpretación, Alma, una vecina. La misma signatura admite muchísimas otras estructuras: una con diez vecinos, otra donde todos son bribones, otra cuyo dominio son los números naturales y donde <span class="math">\mathrm{Acusa}(x,y)</span> significa <span class="math">x&lt;y</span>. Nada en la sintaxis prefiere una a otra.</p><p>Tres detalles de la definición tienen consecuencias. El dominio no puede ser vacío: si lo fuera, <span class="math">\exists x\,(x=x)</span> sería falsa, y varias reglas de deducción del capítulo 4 dejarían de ser correctas. Las funciones son <b>totales</b>: <span class="math">\mathrm{der}</span> tiene que dar un vecino para cada vecino, aunque alguno no tenga a nadie a la derecha; en ese caso se elige un valor cualquiera o se usa un predicado en lugar de una función. Y el dominio puede ser infinito, lo que en el capítulo 6 tendrá consecuencias sorprendentes.</p></div><figure class="fig fig-esquema" id="05-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:700px" role="img" aria-label="A la izquierda, los símbolos de la signatura: alma, benito, celia, Cab y Acusa. A la derecha, la estructura de la estación: Alma, Benito y Celia; Alma y Celia dentro de la región azul de los caballeros y Benito marcado como bribón; flechas de acusación de Benito a Alma y de Celia a Benito. Flechas punteadas llevan cada constante a su persona, Cab a la región azul y Acusa a las flechas">
+<defs><marker id="c5d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c5d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c5d1-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c5d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker></defs>
+<rect x="15" y="15" width="250" height="300" rx="10" class="caja"/>
+<text x="30" y="42" class="t t-xs t-b k-red" text-anchor="start">SIGNATURA σ_M (SÍMBOLOS)</text>
+<rect x="60" y="62" width="140" height="32" rx="8" class="caja"/>
+<text x="130" y="83" class="t t-b t-mono" text-anchor="middle">alma</text>
+<rect x="60" y="107" width="140" height="32" rx="8" class="caja"/>
+<text x="130" y="128" class="t t-b t-mono" text-anchor="middle">benito</text>
+<rect x="60" y="152" width="140" height="32" rx="8" class="caja"/>
+<text x="130" y="173" class="t t-b t-mono" text-anchor="middle">celia</text>
+<rect x="60" y="207" width="140" height="32" rx="8" class="caja"/>
+<text x="130" y="228" class="t t-b t-mono" text-anchor="middle">Cab</text>
+<rect x="60" y="257" width="140" height="32" rx="8" class="caja"/>
+<text x="130" y="278" class="t t-b t-mono" text-anchor="middle">Acusa</text>
+<rect x="330" y="15" width="555" height="300" rx="10" class="caja"/>
+<text x="345" y="42" class="t t-xs t-b k-red" text-anchor="start">ESTRUCTURA ℰ (EL MUNDO)</text>
+<ellipse cx="610" cy="150" rx="250" ry="95" class="c-red" style="fill-opacity:.35"/><text x="372" y="192" class="t t-s t-b k-red" text-anchor="start">Cab^ℰ</text>
+<ellipse cx="640" cy="205" rx="44" ry="30" class="c-apl"/><path d="M611.0 191.4Q566.5 157.3 511.7 144.9" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c5d1-a)"/>
+<path d="M751.8 145.1Q705.7 156.2 670.9 188.5" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c5d1-a)"/>
+<circle cx="480" cy="130" r="30" class="caja" style="stroke:var(--ink);stroke-width:1.4"/><text x="480" y="134" class="t t-s t-b" text-anchor="middle">Alma</text>
+<circle cx="640" cy="205" r="30" class="caja" style="stroke:var(--ink);stroke-width:1.4"/><text x="640" y="209" class="t t-s t-b" text-anchor="middle">Benito</text>
+<circle cx="780" cy="130" r="30" class="caja" style="stroke:var(--ink);stroke-width:1.4"/><text x="780" y="134" class="t t-s t-b" text-anchor="middle">Celia</text>
+<path d="M200 80C330 80 400 125 448 128" class="ln ln-d" style="stroke-width:1.2" marker-end="url(#c5d1-m)"/>
+<path d="M200 125C330 140 520 235 608 212" class="ln ln-d" style="stroke-width:1.2" marker-end="url(#c5d1-m)"/>
+<path d="M200 170C300 40 650 30 762 106" class="ln ln-d" style="stroke-width:1.2" marker-end="url(#c5d1-m)"/>
+<path d="M200 225C260 225 330 180 365 160" class="ln s-red ln-d" style="stroke-width:1.2" marker-end="url(#c5d1-a)"/>
+<path d="M200 275C330 290 520 260 555 192" class="ln s-red ln-d" style="stroke-width:1.2" marker-end="url(#c5d1-a)"/>
+<text x="610" y="292" class="t t-s t-mono" text-anchor="middle">Acusa^ℰ = {(Benito, Alma), (Celia, Benito)}</text>
+<text x="870" y="270" class="t t-s k-apl" text-anchor="end">bribón</text>
+</svg></div><figcaption><b>Una signatura y una de sus estructuras.</b> A la izquierda, en una columna, los símbolos de <span class="math">\sigma_M</span>: <span class="math">\mathsf{alma}</span>, <span class="math">\mathsf{benito}</span>, <span class="math">\mathsf{celia}</span>, <span class="math">\mathrm{Cab}</span>, <span class="math">\mathrm{Acusa}</span>. A la derecha, la estructura <span class="math">\mathcal E</span>: tres círculos para Alma, Benito y Celia, los caballeros pintados de azul y el bribón de rojo, y dos flechas de acusación, de Benito a Alma y de Celia a Benito. Flechas punteadas llevan cada constante a su persona; <span class="math">\mathrm{Cab}</span> apunta al conjunto azul y <span class="math">\mathrm{Acusa}</span>, a las flechas.</figcaption></figure></section>
+<section><h2>La definición de verdad de Tarski</h2><div class="prose"><p>¿Cuándo es verdadera <span class="math">\forall x\,\exists y\,\mathrm{Acusa}(x,y)</span> en una estructura? La respuesta intuitiva es «cuando para cada vecino hay alguien a quien acusa». Alfred Tarski convirtió esa intuición en una definición matemática en 1933, en un trabajo en polaco sobre el concepto de verdad en los lenguajes formales. El truco está en las variables libres: para decidir si <span class="math">\exists y\,\mathrm{Acusa}(x,y)</span> es verdadera hay que saber quién es <span class="math">x</span>, y eso lo dice una asignación.</p></div><div class="enunciado enunciado-definicion" id="mo-asignacion"><p class="enunciado-t"><b>Definición 5.2</b> <span class="nombre">(asignación y valor de un término)</span></p><p>Una <b>asignación</b> (<i>variable assignment</i>) en <span class="math">\mathcal M</span> es una función <span class="math">s</span> que da a cada variable un elemento de <span class="math">M</span>. Si <span class="math">d\in M</span>, <span class="math">s[x\mapsto d]</span> es la asignación igual a <span class="math">s</span> salvo en <span class="math">x</span>, que va a <span class="math">d</span>. El <b>valor</b> de un término <span class="math">t</span> en <span class="math">\mathcal M</span> bajo <span class="math">s</span>, <span class="math">t^{\mathcal M}[s]</span>, se define así: <span class="math">x^{\mathcal M}[s]=s(x)</span>, <span class="math">c^{\mathcal M}[s]=c^{\mathcal M}</span> y <span class="math">f(t_1,\dots,t_n)^{\mathcal M}[s]=f^{\mathcal M}(t_1^{\mathcal M}[s],\dots,t_n^{\mathcal M}[s])</span>.</p></div><div class="enunciado enunciado-definicion" id="mo-tarski"><p class="enunciado-t"><b>Definición 5.3</b> <span class="nombre">(satisfacción (Tarski))</span></p><p>La relación <span class="math">\mathcal M\models\varphi[s]</span>, «<span class="math">\mathcal M</span> satisface <span class="math">\varphi</span> bajo <span class="math">s</span>», se define por inducción sobre <span class="math">\varphi</span>:</p><div class="math-display">\begin{aligned}
+\mathcal M\models P(t_1,\dots,t_n)[s] &amp;\iff (t_1^{\mathcal M}[s],\dots,t_n^{\mathcal M}[s])\in P^{\mathcal M}\\
+\mathcal M\models (t_1=t_2)[s] &amp;\iff t_1^{\mathcal M}[s]=t_2^{\mathcal M}[s]\\
+\mathcal M\models \neg\varphi[s] &amp;\iff \mathcal M\not\models\varphi[s]\\
+\mathcal M\models (\varphi\wedge\psi)[s] &amp;\iff \mathcal M\models\varphi[s]\ \text{y}\ \mathcal M\models\psi[s]\\
+\mathcal M\models \forall x\,\varphi[s] &amp;\iff \mathcal M\models\varphi[s[x\mapsto d]]\ \text{para todo}\ d\in M\\
+\mathcal M\models \exists x\,\varphi[s] &amp;\iff \mathcal M\models\varphi[s[x\mapsto d]]\ \text{para algún}\ d\in M
+\end{aligned}</div><p>y los demás conectivos, como en la lógica proposicional.</p></div><div class="prose"><p>La definición parece decir lo obvio: «<span class="math">\forall</span> significa para todo». La ganancia es que es <b>recursiva sobre la sintaxis</b>: la verdad de una fórmula se reduce a la de sus partes, hasta llegar a las atómicas, que se consultan en la estructura. Una frase del lenguaje objeto, <span class="math">\forall x</span>, se explica con una frase del <b>metalenguaje</b> (<i>metalanguage</i>), «para todo <span class="math">d\in M</span>», el castellano matemático en que razonamos. Tarski insistió en esa separación porque sin ella aparece la paradoja del mentiroso: un lenguaje suficientemente rico no puede definir su propia verdad. Es el <b>teorema de indefinibilidad de Tarski</b> (<i>undefinability theorem</i>), primo hermano de la incompletitud de Gödel del capítulo 6.</p><p>Evaluemos <span class="math">\forall x\,\exists y\,\mathrm{Acusa}(x,y)</span> en <span class="math">\mathcal E</span>. Hay que revisar <span class="math">\exists y\,\mathrm{Acusa}(x,y)</span> con <span class="math">x</span> en cada uno de los tres vecinos. Con <span class="math">x\mapsto\text{Benito}</span>, basta <span class="math">y\mapsto\text{Alma}</span>. Con <span class="math">x\mapsto\text{Celia}</span>, basta <span class="math">y\mapsto\text{Benito}</span>. Con <span class="math">x\mapsto\text{Alma}</span> no hay ningún <span class="math">y</span>: Alma no acusa a nadie. La fórmula es falsa en <span class="math">\mathcal E</span>, y Alma es el <b>contraejemplo</b> del <span class="math">\forall</span>. Para el <span class="math">\exists</span> se busca un <b>testigo</b> (<i>witness</i>); para el <span class="math">\forall</span>, un contraejemplo refuta.</p></div><figure class="fig fig-arbol" id="05-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 315" style="min-width:700px" role="img" aria-label="Árbol de evaluación de para todo x existe y Acusa de x, y en la estructura de la estación. La raíz se abre en tres ramas, x igual a Alma, Benito y Celia, y cada una en tres hojas para y. Benito tiene testigo en Alma y Celia en Benito, en verde. En la rama de Alma las tres hojas son falsas, en rojo, y esa rama hace falso el para todo">
+<defs><marker id="c5d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c5d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c5d2-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c5d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker></defs>
+<rect x="395" y="15" width="110" height="34" rx="8" class="c-red"/>
+<text x="450" y="37" class="t t-b t-mono" text-anchor="middle">∀x</text>
+<path d="M450.0 49.0L150.0 96.0" class="ln s-apl" style="stroke-width:1.6" marker-end="url(#c5d2-p)"/>
+<rect x="65" y="98" width="170" height="34" rx="8" class="c-apl"/>
+<text x="150" y="120" class="t t-s t-b" text-anchor="middle">x ↦ Alma: ∃y</text>
+<path d="M150 132L55 186" class="ln " style="stroke-width:1"/>
+<rect x="11" y="188" width="88" height="50" rx="8" class="caja"/>
+<text x="55" y="206" class="t t-xs" text-anchor="middle">y ↦ Alma</text>
+<text x="55" y="228" class="t t-b k-apl" text-anchor="middle">✗</text>
+<path d="M150 132L150 186" class="ln " style="stroke-width:1"/>
+<rect x="106" y="188" width="88" height="50" rx="8" class="caja"/>
+<text x="150" y="206" class="t t-xs" text-anchor="middle">y ↦ Benito</text>
+<text x="150" y="228" class="t t-b k-apl" text-anchor="middle">✗</text>
+<path d="M150 132L245 186" class="ln " style="stroke-width:1"/>
+<rect x="201" y="188" width="88" height="50" rx="8" class="caja"/>
+<text x="245" y="206" class="t t-xs" text-anchor="middle">y ↦ Celia</text>
+<text x="245" y="228" class="t t-b k-apl" text-anchor="middle">✗</text>
+<text x="150" y="268" class="t t-s t-b k-apl" text-anchor="middle">sin testigo: contraejemplo del ∀</text>
+<path d="M450.0 49.0L450.0 96.0" class="ln s-enl" style="stroke-width:1.6" marker-end="url(#c5d2-g)"/>
+<rect x="365" y="98" width="170" height="34" rx="8" class="c-enl"/>
+<text x="450" y="120" class="t t-s t-b" text-anchor="middle">x ↦ Benito: ∃y</text>
+<path d="M450 132L355 186" class="ln s-enl" style="stroke-width:1.8"/>
+<rect x="311" y="188" width="88" height="50" rx="8" class="c-enl"/>
+<text x="355" y="206" class="t t-xs" text-anchor="middle">y ↦ Alma</text>
+<text x="355" y="228" class="t t-b " text-anchor="middle">✓</text>
+<path d="M450 132L450 186" class="ln " style="stroke-width:1"/>
+<rect x="406" y="188" width="88" height="50" rx="8" class="caja"/>
+<text x="450" y="206" class="t t-xs" text-anchor="middle">y ↦ Benito</text>
+<text x="450" y="228" class="t t-b k-apl" text-anchor="middle">✗</text>
+<path d="M450 132L545 186" class="ln " style="stroke-width:1"/>
+<rect x="501" y="188" width="88" height="50" rx="8" class="caja"/>
+<text x="545" y="206" class="t t-xs" text-anchor="middle">y ↦ Celia</text>
+<text x="545" y="228" class="t t-b k-apl" text-anchor="middle">✗</text>
+<text x="450" y="268" class="t t-s t-b " text-anchor="middle">testigo: Alma</text>
+<path d="M450.0 49.0L750.0 96.0" class="ln s-enl" style="stroke-width:1.6" marker-end="url(#c5d2-g)"/>
+<rect x="665" y="98" width="170" height="34" rx="8" class="c-enl"/>
+<text x="750" y="120" class="t t-s t-b" text-anchor="middle">x ↦ Celia: ∃y</text>
+<path d="M750 132L655 186" class="ln " style="stroke-width:1"/>
+<rect x="611" y="188" width="88" height="50" rx="8" class="caja"/>
+<text x="655" y="206" class="t t-xs" text-anchor="middle">y ↦ Alma</text>
+<text x="655" y="228" class="t t-b k-apl" text-anchor="middle">✗</text>
+<path d="M750 132L750 186" class="ln s-enl" style="stroke-width:1.8"/>
+<rect x="706" y="188" width="88" height="50" rx="8" class="c-enl"/>
+<text x="750" y="206" class="t t-xs" text-anchor="middle">y ↦ Benito</text>
+<text x="750" y="228" class="t t-b " text-anchor="middle">✓</text>
+<path d="M750 132L845 186" class="ln " style="stroke-width:1"/>
+<rect x="801" y="188" width="88" height="50" rx="8" class="caja"/>
+<text x="845" y="206" class="t t-xs" text-anchor="middle">y ↦ Celia</text>
+<text x="845" y="228" class="t t-b k-apl" text-anchor="middle">✗</text>
+<text x="750" y="268" class="t t-s t-b " text-anchor="middle">testigo: Benito</text>
+<text x="450" y="300" class="t t-s t-m" text-anchor="middle">Acusa(x, y) en ℰ: la rama de Alma no tiene ningún ✓, así que ∀x ∃y Acusa(x, y) es falsa</text>
+</svg></div><figcaption><b>El árbol de evaluación.</b> La evaluación de <span class="math">\forall x\,\exists y\,\mathrm{Acusa}(x,y)</span> en <span class="math">\mathcal E</span> como un árbol. La raíz, <span class="math">\forall x</span>, se abre en tres ramas, <span class="math">x\mapsto</span> Alma, Benito y Celia. Cada una se abre en tres ramas para <span class="math">y</span>. Las hojas son las consultas atómicas a la estructura, con ✓ o ✗. Benito encuentra testigo en Alma y Celia en Benito (ramas verdes); en la rama de Alma las tres hojas son ✗ (rojas), y esa rama sola hace falso el <span class="math">\forall</span>.</figcaption></figure><div class="prose"><p>El árbol muestra el costo: con un dominio de <span class="math">n</span> elementos y <span class="math">k</span> cuantificadores anidados, la evaluación directa revisa hasta <span class="math">n^k</span> casos. Es polinomial para una fórmula fija, y así evalúan sus consultas las bases de datos, pero exponencial en el número de cuantificadores. Para dominios infinitos, como los naturales, la definición sigue siendo correcta, pero ya no es un algoritmo: no se puede revisar cada <span class="math">d\in\mathbb N</span>.</p><p>Dos lemas sostienen todo lo que sigue. El primero dice que la asignación solo importa en las variables libres.</p></div><div class="enunciado enunciado-lema" id="mo-coincidencia"><p class="enunciado-t"><b>Lema 5.4</b> <span class="nombre">(lema de coincidencia)</span></p><p>Si <span class="math">s</span> y <span class="math">s'</span> coinciden en las variables libres de <span class="math">\varphi</span>, entonces <span class="math">\mathcal M\models\varphi[s]</span> si y solo si <span class="math">\mathcal M\models\varphi[s']</span>. En particular, si <span class="math">\varphi</span> es un enunciado, su verdad no depende de la asignación, y se escribe <span class="math">\mathcal M\models\varphi</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#mo-coincidencia">Lema 5.4</a></summary><p>Primero, por inducción sobre términos: si <span class="math">s</span> y <span class="math">s'</span> coinciden en las variables de <span class="math">t</span>, entonces <span class="math">t^{\mathcal M}[s]=t^{\mathcal M}[s']</span>; es inmediato en variables y constantes, y en <span class="math">f(t_1,\dots,t_n)</span> sale de la hipótesis inductiva. Luego, por inducción sobre <span class="math">\varphi</span>. En las atómicas, las variables libres son las de sus términos, que tienen el mismo valor bajo <span class="math">s</span> y <span class="math">s'</span>. Los conectivos pasan directamente de la hipótesis inductiva. Para <span class="math">\forall x\,\varphi</span>: las variables libres de <span class="math">\varphi</span> están en <span class="math">\mathrm{VL}(\forall x\,\varphi)\cup\{x\}</span>. Para cada <span class="math">d\in M</span>, las asignaciones <span class="math">s[x\mapsto d]</span> y <span class="math">s'[x\mapsto d]</span> coinciden en ese conjunto: en <span class="math">x</span> valen <span class="math">d</span> y en el resto coinciden por hipótesis. Por la hipótesis inductiva, <span class="math">\mathcal M\models\varphi[s[x\mapsto d]]</span> si y solo si <span class="math">\mathcal M\models\varphi[s'[x\mapsto d]]</span>, y eso vale para todo <span class="math">d</span>. El caso de <span class="math">\exists</span> es igual. <span class="math">\square</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El segundo justifica la sustitución sin captura del capítulo 4: sustituir en la sintaxis es lo mismo que cambiar la asignación en la semántica.</p></div><div class="enunciado enunciado-lema" id="mo-sustitucion"><p class="enunciado-t"><b>Lema 5.5</b> <span class="nombre">(lema de sustitución)</span></p><p>Si <span class="math">t</span> está libre para <span class="math">x</span> en <span class="math">\varphi</span>, entonces <span class="math">\mathcal M\models\varphi[t/x]\,[s]</span> si y solo si <span class="math">\mathcal M\models\varphi\,[s[x\mapsto t^{\mathcal M}[s]]]</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#mo-sustitucion">Lema 5.5</a></summary><p>Sea <span class="math">d=t^{\mathcal M}[s]</span>. Para términos, <span class="math">u[t/x]^{\mathcal M}[s]=u^{\mathcal M}[s[x\mapsto d]]</span>, por inducción sobre <span class="math">u</span>: si <span class="math">u=x</span> ambos lados valen <span class="math">d</span>, y si <span class="math">u</span> es otra variable o una constante, la sustitución no lo toca. Para fórmulas, por inducción; el único caso con contenido es <span class="math">\forall y\,\psi</span> con <span class="math">y\neq x</span>. Como <span class="math">t</span> está libre para <span class="math">x</span>, o bien <span class="math">x</span> no está libre en <span class="math">\psi</span> (y la sustitución no cambia nada; se concluye por el <a class="ref" href="#mo-coincidencia">Lema 5.4</a>), o bien <span class="math">y</span> no aparece en <span class="math">t</span>. En el segundo caso, para cada <span class="math">e\in M</span>, el valor de <span class="math">t</span> bajo <span class="math">s[y\mapsto e]</span> sigue siendo <span class="math">d</span>, por el <a class="ref" href="#mo-coincidencia">Lema 5.4</a> aplicado a términos, y la hipótesis inductiva da que <span class="math">\mathcal M\models\psi[t/x]\,[s[y\mapsto e]]</span> equivale a <span class="math">\mathcal M\models\psi\,[s[y\mapsto e][x\mapsto d]]</span>. Como <span class="math">x\neq y</span>, esa asignación es <span class="math">s[x\mapsto d][y\mapsto e]</span>, y cuantificando sobre <span class="math">e</span> queda el resultado. <span class="math">\square</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La condición «libre para» es exactamente la que impide la captura. Si se omite, el lema falla: en <span class="math">\mathcal E</span>, con <span class="math">\varphi=\exists y\,\mathrm{Acusa}(y,x)</span> y <span class="math">t=y</span>, el lado derecho con <span class="math">s(y)=\text{Alma}</span> dice «alguien acusa a Alma», verdadero, y el izquierdo, <span class="math">\exists y\,\mathrm{Acusa}(y,y)</span>, «alguien se acusa a sí mismo», falso.</p></div><div class="lab" id="05-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mundo de bloques</h3></div><p class="hint">Un tablero con seis casillas en fila. En cada una puedes poner un bloque y elegir su forma (cubo, tetraedro o dodecaedro) y su tamaño (chico o grande), o dejarla vacía. Los bloques son el dominio, y los predicados <span class="math">\mathrm{Cubo}(x)</span>, <span class="math">\mathrm{Grande}(x)</span> e <span class="math">\mathrm{Izq}(x,y)</span> («<span class="math">x</span> está a la izquierda de <span class="math">y</span>») se interpretan mirando el tablero. Debajo, una lista de enunciados se evalúa en vivo con la definición de Tarski: al elegir uno, el laboratorio marca el testigo de cada <span class="math">\exists</span> o el contraejemplo de cada <span class="math">\forall</span> que decide su valor.</p><style>
+[id="05-lab-1"] .l51-tab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+[id="05-lab-1"] .l51-tab button{aspect-ratio:1/1;min-height:56px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:2px;cursor:pointer;display:grid;place-items:center;position:relative}
+[id="05-lab-1"] .l51-tab button svg{width:100%;height:100%;display:block}
+[id="05-lab-1"] .l51-tab button.tes{box-shadow:0 0 0 3px var(--good) inset}
+[id="05-lab-1"] .l51-tab button.con{box-shadow:0 0 0 3px var(--warm) inset}
+[id="05-lab-1"] .l51-tab button span{position:absolute;top:2px;left:5px;font:700 .72rem var(--f-mono);color:var(--muted)}
+[id="05-lab-1"] .l51-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:10px 0 4px}
+[id="05-lab-1"] .l51-lista{display:grid;gap:5px}
+[id="05-lab-1"] .l51-lista label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--card);cursor:pointer;font:500 .88rem var(--f-mono);overflow-wrap:anywhere}
+[id="05-lab-1"] .l51-lista label b{flex:none;width:1.3em;text-align:center}
+[id="05-lab-1"] .l51-lista label b.si{color:var(--good)} [id="05-lab-1"] .l51-lista label b.no{color:var(--warm)}
+[id="05-lab-1"] .l51-lista label input{flex:none}
+[id="05-lab-1"] .l51-lista label small{display:block;font-family:var(--f-body);color:var(--muted)}
+</style>
+<div class="opciones"><label>Tablero de ejemplo<select id="l51-ej">
+  <option value="0">Mixto</option>
+  <option value="1">Solo cubos</option>
+  <option value="2">Un dodecaedro a la izquierda</option>
+  <option value="3">Vacío (pon tú los bloques)</option>
+</select></label></div>
+<span class="l51-rot">El tablero: toca una casilla para cambiar su bloque (vacía → cubo → tetraedro → dodecaedro, chico y grande)</span>
+<div class="l51-tab" id="l51-tab"></div>
+<span class="l51-rot">Enunciados: elige uno para ver qué lo decide</span>
+<div class="l51-lista" id="l51-lista" role="radiogroup" aria-label="Enunciados"></div>
+<div class="readout texto" id="l51-out" aria-live="polite"></div></div></section>
+<section><h2>Satisfacible, válida y consecuencia lógica en primer orden</h2><div class="prose"><p>Con la verdad en una estructura se definen los conceptos que en la lógica proposicional se definían con las filas de la tabla. Cada fila se convierte en una estructura, y la diferencia es que las estructuras ya no se pueden listar: hay de todos los tamaños, también infinitos.</p></div><div class="enunciado enunciado-definicion" id="mo-validez"><p class="enunciado-t"><b>Definición 5.6</b> <span class="nombre">(satisfacible, válida y consecuencia)</span></p><p>Sea <span class="math">\varphi</span> un enunciado y <span class="math">\Gamma</span> un conjunto de enunciados.</p><ul><li><span class="math">\mathcal M</span> es un <b>modelo</b> (<i>model</i>) de <span class="math">\Gamma</span> si <span class="math">\mathcal M\models\gamma</span> para cada <span class="math">\gamma\in\Gamma</span>; se escribe <span class="math">\mathcal M\models\Gamma</span>.</li><li><span class="math">\Gamma</span> es <b>satisfacible</b> (<i>satisfiable</i>) si tiene al menos un modelo.</li><li><span class="math">\varphi</span> es <b>válida</b> o lógicamente verdadera (<i>valid</i>) si <span class="math">\mathcal M\models\varphi</span> en toda estructura <span class="math">\mathcal M</span>; se escribe <span class="math">\models\varphi</span>.</li><li><span class="math">\varphi</span> es <b>consecuencia lógica</b> (<i>logical consequence</i>) de <span class="math">\Gamma</span> si todo modelo de <span class="math">\Gamma</span> es modelo de <span class="math">\varphi</span>; se escribe <span class="math">\Gamma\models\varphi</span>.</li></ul></div><div class="prose"><p>Son válidas, por ejemplo, <span class="math">\forall x\,\mathrm{Cab}(x)\to\mathrm{Cab}(\mathsf{alma})</span>, <span class="math">\exists y\,\forall x\,R(x,y)\to\forall x\,\exists y\,R(x,y)</span> y toda instancia de una tautología proposicional, como <span class="math">\exists x\,P(x)\vee\neg\exists x\,P(x)</span>. Son satisfacibles pero no válidas <span class="math">\forall x\,\exists y\,\mathrm{Acusa}(x,y)</span> y <span class="math">\exists x\,\neg\mathrm{Cab}(x)</span>. Y el conjunto de fórmulas del acertijo de Mirador, junto con «Benito es caballero», es insatisfacible: no tiene ningún modelo.</p></div><div class="enunciado enunciado-proposicion" id="mo-reduccion"><p class="enunciado-t"><b>Proposición 5.7</b> <span class="nombre">(todo se reduce a satisfacibilidad)</span></p><p>Para todo conjunto de enunciados <span class="math">\Gamma</span> y todo enunciado <span class="math">\varphi</span>:</p><ol class="steps"><li><span><span class="math">\models\varphi</span> si y solo si <span class="math">\{\neg\varphi\}</span> es insatisfacible;</span></li><li><span><span class="math">\Gamma\models\varphi</span> si y solo si <span class="math">\Gamma\cup\{\neg\varphi\}</span> es insatisfacible;</span></li><li><span>si <span class="math">\Gamma=\{\gamma_1,\dots,\gamma_n\}</span> es finito, <span class="math">\Gamma\models\varphi</span> si y solo si <span class="math">\models(\gamma_1\wedge\dots\wedge\gamma_n)\to\varphi</span>.</span></li></ol></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#mo-reduccion">Proposición 5.7</a></summary><p>(2) Si <span class="math">\Gamma\models\varphi</span> y <span class="math">\mathcal M\models\Gamma</span>, entonces <span class="math">\mathcal M\models\varphi</span>, así que <span class="math">\mathcal M\not\models\neg\varphi</span>: ningún modelo de <span class="math">\Gamma</span> satisface <span class="math">\neg\varphi</span>. Recíprocamente, si <span class="math">\Gamma\cup\{\neg\varphi\}</span> no tiene modelos, todo modelo de <span class="math">\Gamma</span> falla en <span class="math">\neg\varphi</span>, es decir, satisface <span class="math">\varphi</span>. (1) es el caso <span class="math">\Gamma=\varnothing</span>. (3) Por la definición de Tarski, <span class="math">\mathcal M\models(\gamma_1\wedge\dots\wedge\gamma_n)\to\varphi</span> si y solo si <span class="math">\mathcal M</span> no satisface todas las <span class="math">\gamma_i</span> o satisface <span class="math">\varphi</span>; que eso ocurra en toda <span class="math">\mathcal M</span> es <span class="math">\Gamma\models\varphi</span>. <span class="math">\square</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Esta reducción es el plan de trabajo de toda la tercera parte del curso. Para demostrar que algo se sigue, se niega la conclusión y se muestra que no hay modelo: eso hace la resolución del capítulo 7, y eso hacen los solucionadores SAT y SMT de los capítulos 9 y 10 cuando responden <code>unsat</code>. Cuando responden <code>sat</code>, entregan un modelo, que es un contramodelo del razonamiento original.</p></div><figure class="fig fig-esquema" id="05-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 280" style="min-width:700px" role="img" aria-label="Un rectángulo con todos los enunciados partido en tres franjas: a la izquierda los insatisfacibles, como P de alma y no P de alma; en el medio los satisfacibles pero no válidos, como para todo x existe y Acusa de x, y; a la derecha los válidos, como para todo x P de x implica P de alma. Una flecha doble con el signo de negación lleva cada válido a un insatisfacible">
+<defs><marker id="c5d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c5d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c5d3-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c5d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker></defs>
+<rect x="15" y="40" width="870" height="190" rx="14" class="caja"/>
+<rect x="15" y="40" width="250" height="190" rx="14" class="c-apl"/><rect x="635" y="40" width="250" height="190" rx="14" class="c-enl"/><text x="140" y="68" class="t t-xs t-b k-apl" text-anchor="middle">INSATISFACIBLES</text>
+<text x="140" y="88" class="t t-s" text-anchor="middle">falsos en toda estructura</text>
+<text x="450" y="68" class="t t-xs t-b k-red" text-anchor="middle">SATISFACIBLES Y NO VÁLIDOS</text>
+<text x="450" y="88" class="t t-s" text-anchor="middle">verdaderos en unas, falsos en otras</text>
+<text x="760" y="68" class="t t-xs t-b" text-anchor="middle" style="fill:var(--c-enl)">VÁLIDOS</text>
+<text x="760" y="88" class="t t-s" text-anchor="middle">verdaderos en toda estructura</text>
+<text x="140" y="150" class="t t-s t-mono" text-anchor="middle">P(alma) ∧ ¬P(alma)</text>
+<text x="450" y="140" class="t t-s t-mono" text-anchor="middle">∀x ∃y Acusa(x, y)</text>
+<text x="450" y="165" class="t t-s t-mono" text-anchor="middle">∃x ¬Cab(x)</text>
+<text x="760" y="150" class="t t-s t-mono" text-anchor="middle">∀x P(x) → P(alma)</text>
+<path d="M640.0 200.0L262.0 200.0" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c5d3-a)"/>
+<path d="M262.0 212.0L640.0 212.0" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c5d3-a)"/>
+<text x="450" y="196" class="t t-b k-red" text-anchor="middle">¬</text>
+<text x="450" y="260" class="t t-s t-m" text-anchor="middle">la negación lleva cada válido a un insatisfacible, y viceversa; el medio queda en el medio</text>
+</svg></div><figcaption><b>El mapa de los enunciados.</b> Un rectángulo con todos los enunciados de una signatura, partido en tres franjas: a la izquierda, los insatisfacibles (falsos en toda estructura); a la derecha, los válidos (verdaderos en toda estructura); en el medio, ancha, la franja de los satisfacibles pero no válidos. Ejemplos en cada una: <span class="math">P(\mathsf{alma})\wedge\neg P(\mathsf{alma})</span>; <span class="math">\forall x\,\exists y\,\mathrm{Acusa}(x,y)</span>; <span class="math">\forall x\,P(x)\to P(\mathsf{alma})</span>. Una flecha doble marcada «<span class="math">\neg</span>» lleva cada válido a un insatisfacible y deja el medio en el medio.</figcaption></figure></section>
+<section><h2>Contramodelos: mostrar que algo no se sigue</h2><div class="prose"><p>Para afirmar <span class="math">\Gamma\models\varphi</span> hay que hablar de <b>todas</b> las estructuras, y eso exige una demostración. Para negarlo basta <b>una</b>: un modelo de <span class="math">\Gamma</span> en el que <span class="math">\varphi</span> sea falsa. Ese modelo es un <b>contramodelo</b> (<i>countermodel</i>). Esta asimetría es el patrón del capítulo.</p></div><div class="enunciado enunciado-ejemplo" id="mo-ej-ae"><p class="enunciado-t"><b>Ejemplo 5.8</b> <span class="nombre">(∀∃ no implica ∃∀)</span></p><p><span class="math">\forall x\,\exists y\,R(x,y)\not\models\exists y\,\forall x\,R(x,y)</span>. Contramodelo: dominio <span class="math">\{0,1\}</span> y <span class="math">R=\{(0,1),(1,0)\}</span>. Cada elemento tiene un <span class="math">R</span>-sucesor, pero ninguno es sucesor de los dos: <span class="math">0</span> no es sucesor de <span class="math">0</span> y <span class="math">1</span> no lo es de <span class="math">1</span>. Es la ronda de la junta del capítulo 4, con dos vecinos.</p></div><div class="enunciado enunciado-ejemplo" id="mo-ej-pq"><p class="enunciado-t"><b>Ejemplo 5.9</b> <span class="nombre">(dos existenciales no hacen uno)</span></p><p><span class="math">\exists x\,P(x),\ \exists x\,Q(x)\not\models\exists x\,(P(x)\wedge Q(x))</span>. Contramodelo: dominio <span class="math">\{0,1\}</span>, <span class="math">P=\{1\}</span> y <span class="math">Q=\{0\}</span>. Hay un caballero y hay alguien en la estación, pero el caballero no está en la estación. Este error, unir dos testigos que pueden ser distintos, es el que la condición de <span class="math">\exists\mathrm{E}</span> del capítulo 4 impide.</p></div><figure class="fig fig-comparacion" id="05-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 290" style="min-width:700px" role="img" aria-label="Dos contramodelos mínimos. A la izquierda, dos puntos 0 y 1 con flechas de ida y de vuelta: para todo x existe y R es verdadera y existe y para todo x R es falsa. A la derecha, dos puntos: 1 dentro del óvalo P y 0 dentro del óvalo Q, sin intersección: existe un P y existe un Q, pero nadie está en los dos">
+<defs><marker id="c5d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c5d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c5d4-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c5d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker></defs>
+<rect x="15" y="15" width="425" height="260" rx="10" class="caja"/>
+<text x="30" y="42" class="t t-s t-b t-mono" text-anchor="start">∀x ∃y R(x, y)  ⊭  ∃y ∀x R(x, y)</text>
+<path d="M168.0 140.0Q223.5 118.0 279.0 140.0" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c5d4-a)"/>
+<path d="M282.0 140.0Q226.5 162.0 171.0 140.0" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c5d4-a)"/>
+<circle cx="140" cy="140" r="28" class="caja" style="stroke-width:1.6"/><text x="140" y="145" class="t t-b" text-anchor="middle">0</text>
+<circle cx="310" cy="140" r="28" class="caja" style="stroke-width:1.6"/><text x="310" y="145" class="t t-b" text-anchor="middle">1</text>
+<text x="227" y="225" class="t t-s" text-anchor="middle">premisa ✓: 0 → 1 y 1 → 0</text>
+<text x="227" y="248" class="t t-s k-apl" text-anchor="middle">conclusión ✗: nadie recibe flecha de los dos</text>
+<rect x="460" y="15" width="425" height="260" rx="10" class="caja"/>
+<text x="475" y="42" class="t t-s t-b t-mono" text-anchor="start">∃x P(x), ∃x Q(x)  ⊭  ∃x (P(x) ∧ Q(x))</text>
+<ellipse cx="590" cy="140" rx="85" ry="60" class="c-red" style="fill-opacity:.5"/><ellipse cx="760" cy="140" rx="85" ry="60" class="c-tra" style="fill-opacity:.5"/><text x="540" y="100" class="t t-b k-red" text-anchor="middle">P</text>
+<text x="810" y="100" class="t t-b" text-anchor="middle" style="fill:var(--c-tra)">Q</text>
+<circle cx="600" cy="145" r="24" class="caja" style="stroke-width:1.6"/><text x="600" y="150" class="t t-b" text-anchor="middle">1</text>
+<circle cx="750" cy="145" r="24" class="caja" style="stroke-width:1.6"/><text x="750" y="150" class="t t-b" text-anchor="middle">0</text>
+<text x="672" y="225" class="t t-s" text-anchor="middle">premisas ✓: 1 está en P, 0 está en Q</text>
+<text x="672" y="248" class="t t-s k-apl" text-anchor="middle">conclusión ✗: nadie está en los dos</text>
+</svg></div><figcaption><b>Dos contramodelos mínimos.</b> A la izquierda, el de <span class="math">\forall x\,\exists y\,R(x,y)\not\models\exists y\,\forall x\,R(x,y)</span>: dos puntos, 0 y 1, con una flecha de ida y otra de vuelta; debajo, «premisa ✓, conclusión ✗». A la derecha, el de <span class="math">\exists x\,P(x),\exists x\,Q(x)\not\models\exists x\,(P(x)\wedge Q(x))</span>: dos puntos, uno dentro del óvalo <span class="math">P</span> y el otro dentro del óvalo <span class="math">Q</span>, sin intersección. Cada contramodelo es un dibujo que se revisa a ojo.</figcaption></figure><div class="prose"><p>¿Cómo se encuentra un contramodelo? Para signaturas pequeñas y dominios chicos, por fuerza bruta: con un predicado binario sobre un dominio de <span class="math">n</span> elementos hay <span class="math">2^{n^2}</span> interpretaciones, 16 con <span class="math">n=2</span> y 512 con <span class="math">n=3</span>. Los <b>buscadores de modelos finitos</b> (<i>finite model finders</i>), como Mace4, de William McCune, o el analizador de Alloy, del grupo de Daniel Jackson en el MIT, traducen la búsqueda a un problema SAT de los del capítulo 9 y prueban dominios cada vez más grandes. Alloy se usa para encontrar errores en el diseño de protocolos y de modelos de datos: el contramodelo es un escenario concreto que viola la especificación.</p><p>La búsqueda tiene dos límites, y los dos vienen del capítulo 6. Si no encuentra contramodelo hasta tamaño <span class="math">n</span>, puede que exista uno más grande: la ausencia de contramodelos chicos no prueba nada. Y hay razonamientos inválidos cuyos únicos contramodelos son infinitos, como el de la última sección de este capítulo; para esos, ninguna búsqueda finita termina.</p></div><div class="lab" id="05-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Busca el contramodelo</h3></div><p class="hint">Elige un razonamiento de la lista: unas premisas y una conclusión con un predicado binario <span class="math">R</span> y uno unario <span class="math">P</span>. Arma una estructura: el tamaño del dominio (de 1 a 4), la matriz de <span class="math">R</span> y los elementos que cumplen <span class="math">P</span>. Cada premisa y la conclusión se evalúan en vivo; ganas cuando todas las premisas son verdaderas y la conclusión, falsa. Si te rindes, el botón «Buscar» revisa todas las estructuras hasta el tamaño elegido y te muestra la primera que sirve, o te dice que no hay ninguna.</p><style>
+[id="05-lab-2"] .l52-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:640px){[id="05-lab-2"] .l52-dos{grid-template-columns:minmax(0,1fr)}}
+[id="05-lab-2"] .l52-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:6px 0}
+[id="05-lab-2"] table.l52-m{width:auto;border-collapse:collapse;font:600 .9rem var(--f-mono);margin:0 auto}
+[id="05-lab-2"] table.l52-m th{padding:3px 6px;color:var(--muted);font:700 .8rem var(--f-mono)}
+[id="05-lab-2"] table.l52-m td{padding:0}
+[id="05-lab-2"] table.l52-m button{width:38px;height:38px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:700 .95rem var(--f-mono);cursor:pointer;border-radius:4px;margin:1px}
+[id="05-lab-2"] table.l52-m button[aria-pressed="true"]{background:var(--c-red-s);color:var(--c-red);border-color:var(--c-red)}
+[id="05-lab-2"] table.l52-m button.p[aria-pressed="true"]{background:var(--c-enl-s);color:var(--c-enl);border-color:var(--c-enl)}
+[id="05-lab-2"] svg{width:100%;height:auto;display:block}
+[id="05-lab-2"] ul.l52-v{list-style:none;padding:0;margin:0;display:grid;gap:4px;font:500 .88rem var(--f-mono)}
+[id="05-lab-2"] ul.l52-v li{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--card);overflow-wrap:anywhere}
+[id="05-lab-2"] ul.l52-v li b.si{color:var(--good)} [id="05-lab-2"] ul.l52-v li b.no{color:var(--warm)}
+[id="05-lab-2"] ul.l52-v li.conc{border-style:dashed}
+</style>
+<div class="opciones">
+  <label>Razonamiento<select id="l52-r"></select></label>
+  <label>Elementos del dominio<select id="l52-n"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+</div>
+<div class="btns" style="margin:8px 0"><button type="button" class="primary" id="l52-bus">Buscar</button><button type="button" id="l52-lim">Limpiar</button></div>
+<div class="l52-dos">
+  <div>
+    <span class="l52-rot">R(fila, columna) y P: toca para cambiar</span>
+    <div style="overflow-x:auto"><table class="l52-m" id="l52-m"></table></div>
+    <span class="l52-rot" style="margin-top:8px">La estructura</span>
+    <svg id="l52-g" viewBox="0 0 300 250" role="img" aria-label="Dígrafo de la estructura"></svg>
+  </div>
+  <div>
+    <span class="l52-rot">Premisas y conclusión en esta estructura</span>
+    <ul class="l52-v" id="l52-v" aria-live="polite"></ul>
+  </div>
+</div>
+<div class="readout texto" id="l52-out" aria-live="polite"></div></div></section>
+<section><h2>Teorías y axiomas: órdenes, grupos y la aritmética de Peano</h2><div class="prose"><p>Hasta aquí, la estructura venía primero y la fórmula después. La matemática suele hacerlo al revés: se escriben axiomas y se estudia todo lo que los cumple.</p></div><div class="enunciado enunciado-definicion" id="mo-teoria"><p class="enunciado-t"><b>Definición 5.10</b> <span class="nombre">(teoría)</span></p><p>Una <b>teoría</b> (<i>theory</i>) es un conjunto de enunciados <span class="math">T</span>. Sus <b>modelos</b> son las estructuras <span class="math">\mathcal M</span> con <span class="math">\mathcal M\models T</span>. La <b>teoría de una estructura</b> <span class="math">\mathcal M</span> es <span class="math">\mathrm{Th}(\mathcal M)=\{\varphi:\mathcal M\models\varphi\}</span>, el conjunto de todos los enunciados verdaderos en ella. Una teoría es <b>completa</b> (<i>complete</i>) si para cada enunciado <span class="math">\varphi</span> contiene <span class="math">\varphi</span> o es consecuencia de ella <span class="math">\neg\varphi</span>.</p></div><div class="prose"><p>Tres teorías aparecen en todas partes.</p><p><b>Órdenes.</b> Con un predicado binario <span class="math">&lt;</span>, la teoría de los <b>órdenes estrictos lineales</b> tiene tres axiomas:</p><div class="math-display">\forall x\,\neg(x&lt;x),\qquad \forall x\,\forall y\,\forall z\,(x&lt;y\wedge y&lt;z\to x&lt;z),\qquad \forall x\,\forall y\,(x&lt;y\vee x=y\vee y&lt;x).</div><p>Sus modelos son <span class="math">\mathbb N</span>, <span class="math">\mathbb Z</span>, <span class="math">\mathbb Q</span>, <span class="math">\mathbb R</span> con su orden usual, la Línea 1 del metro de Ciudad Ejemplo con «va antes que» y cualquier lista ordenada. Agregando <span class="math">\forall x\,\forall y\,(x&lt;y\to\exists z\,(x&lt;z\wedge z&lt;y))</span>, la <b>densidad</b> (<i>density</i>), quedan fuera <span class="math">\mathbb N</span>, <span class="math">\mathbb Z</span> y los órdenes finitos de más de un elemento, y siguen <span class="math">\mathbb Q</span> y <span class="math">\mathbb R</span>. Ningún enunciado de primer orden en el lenguaje de <span class="math">&lt;</span> distingue <span class="math">\mathbb Q</span> de <span class="math">\mathbb R</span>, aunque uno sea numerable y el otro no; el capítulo 6 explica por qué.</p><p><b>Grupos.</b> Con una constante <span class="math">e</span>, una función binaria <span class="math">\cdot</span> y una unaria <span class="math">{}^{-1}</span>:</p><div class="math-display">\forall x\,\forall y\,\forall z\,((x\cdot y)\cdot z=x\cdot(y\cdot z)),\qquad \forall x\,(x\cdot e=x\wedge e\cdot x=x),\qquad \forall x\,(x\cdot x^{-1}=e\wedge x^{-1}\cdot x=e).</div><p>Sus modelos son los grupos: los enteros con la suma, los giros de un cuadrado, las permutaciones de un mazo, los restos módulo 8 de la lanzadera de la Línea 1. La teoría de grupos no es completa: <span class="math">\forall x\,\forall y\,(x\cdot y=y\cdot x)</span> es verdadero en unos grupos y falso en otros, así que ni ella ni su negación son consecuencia de los axiomas.</p><p><b>Aritmética de Peano.</b> Giuseppe Peano publicó en 1889 sus axiomas de los naturales, siguiendo ideas de Richard Dedekind de 1888. En primer orden, con <span class="math">0</span>, el sucesor <span class="math">S</span>, <span class="math">+</span> y <span class="math">\cdot</span>, la <b>aritmética de Peano</b> (<i>Peano arithmetic</i>, PA) tiene seis axiomas y un esquema:</p><div class="math-display">\begin{aligned}
+&amp;\forall x\,\neg(S(x)=0) &amp;&amp; \forall x\,\forall y\,(S(x)=S(y)\to x=y)\\
+&amp;\forall x\,(x+0=x) &amp;&amp; \forall x\,\forall y\,(x+S(y)=S(x+y))\\
+&amp;\forall x\,(x\cdot 0=0) &amp;&amp; \forall x\,\forall y\,(x\cdot S(y)=x\cdot y+x)\\
+&amp;\big(\varphi(0)\wedge\forall x\,(\varphi(x)\to\varphi(S(x)))\big)\to\forall x\,\varphi(x) &amp;&amp; \text{para cada fórmula }\varphi .
+\end{aligned}</div><p>El último renglón no es un axioma sino infinitos, uno por cada fórmula: es el <b>esquema de inducción</b> (<i>induction schema</i>). El principio de inducción de Peano habla de <i>todo subconjunto</i> de los naturales, y eso es segundo orden; en primer orden solo se puede hablar de los subconjuntos que alguna fórmula define. Esa diferencia, que parece técnica, deja entrar en el capítulo 6 modelos de PA con números «infinitos» más grandes que todo natural.</p></div><figure class="fig fig-comparacion" id="05-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 345" style="min-width:700px" role="img" aria-label="Tabla con cuatro estructuras ordenadas en columnas, el conjunto 1, 2, 3, los naturales, los enteros y los racionales, y cinco axiomas en filas: irreflexiva, transitiva, lineal, sin máximo y densa. Las tres primeras filas valen en todas; sin máximo elimina el conjunto finito; densa elimina además los naturales y los enteros y solo la cumplen los racionales">
+<defs><marker id="c5d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c5d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c5d5-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c5d5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker></defs>
+<rect x="260" y="15" width="140" height="70" rx="8" class="caja"/>
+<text x="330" y="36" class="t t-b" text-anchor="middle">{1, 2, 3}</text>
+<path d="M272 62L388 62" class="ln"/><circle cx="290" cy="62" r="4" class="k-red"/><circle cx="330" cy="62" r="4" class="k-red"/><circle cx="370" cy="62" r="4" class="k-red"/><rect x="420" y="15" width="140" height="70" rx="8" class="caja"/>
+<text x="490" y="36" class="t t-b" text-anchor="middle">ℕ</text>
+<path d="M432 62L548 62" class="ln"/><circle cx="435" cy="62" r="3.5" class="k-red"/><circle cx="451" cy="62" r="3.5" class="k-red"/><circle cx="467" cy="62" r="3.5" class="k-red"/><circle cx="483" cy="62" r="3.5" class="k-red"/><circle cx="499" cy="62" r="3.5" class="k-red"/><circle cx="515" cy="62" r="3.5" class="k-red"/><circle cx="531" cy="62" r="3.5" class="k-red"/><text x="548" y="66" class="t t-s" text-anchor="end">…</text>
+<rect x="580" y="15" width="140" height="70" rx="8" class="caja"/>
+<text x="650" y="36" class="t t-b" text-anchor="middle">ℤ</text>
+<path d="M592 62L708 62" class="ln"/><circle cx="608" cy="62" r="3.5" class="k-red"/><circle cx="622" cy="62" r="3.5" class="k-red"/><circle cx="636" cy="62" r="3.5" class="k-red"/><circle cx="650" cy="62" r="3.5" class="k-red"/><circle cx="664" cy="62" r="3.5" class="k-red"/><circle cx="678" cy="62" r="3.5" class="k-red"/><circle cx="692" cy="62" r="3.5" class="k-red"/><text x="598" y="66" class="t t-s" text-anchor="end">…</text>
+<text x="702" y="66" class="t t-s" text-anchor="start">…</text>
+<rect x="740" y="15" width="140" height="70" rx="8" class="caja"/>
+<text x="810" y="36" class="t t-b" text-anchor="middle">ℚ</text>
+<path d="M752 62L868 62" class="ln"/><path d="M755 62L865 62" class="ln s-red" style="stroke-width:4;stroke-dasharray:1 2"/><rect x="25" y="102" width="190" height="32" rx="6" class="caja"/>
+<text x="120" y="123" class="t t-s t-b" text-anchor="middle">irreflexiva</text>
+<rect x="295" y="104" width="70" height="28" rx="6" class="c-enl"/>
+<text x="330" y="123" class="t t-b " text-anchor="middle">✓</text>
+<rect x="455" y="104" width="70" height="28" rx="6" class="c-enl"/>
+<text x="490" y="123" class="t t-b " text-anchor="middle">✓</text>
+<rect x="615" y="104" width="70" height="28" rx="6" class="c-enl"/>
+<text x="650" y="123" class="t t-b " text-anchor="middle">✓</text>
+<rect x="775" y="104" width="70" height="28" rx="6" class="c-enl"/>
+<text x="810" y="123" class="t t-b " text-anchor="middle">✓</text>
+<rect x="25" y="142" width="190" height="32" rx="6" class="caja"/>
+<text x="120" y="163" class="t t-s t-b" text-anchor="middle">transitiva</text>
+<rect x="295" y="144" width="70" height="28" rx="6" class="c-enl"/>
+<text x="330" y="163" class="t t-b " text-anchor="middle">✓</text>
+<rect x="455" y="144" width="70" height="28" rx="6" class="c-enl"/>
+<text x="490" y="163" class="t t-b " text-anchor="middle">✓</text>
+<rect x="615" y="144" width="70" height="28" rx="6" class="c-enl"/>
+<text x="650" y="163" class="t t-b " text-anchor="middle">✓</text>
+<rect x="775" y="144" width="70" height="28" rx="6" class="c-enl"/>
+<text x="810" y="163" class="t t-b " text-anchor="middle">✓</text>
+<rect x="25" y="182" width="190" height="32" rx="6" class="caja"/>
+<text x="120" y="203" class="t t-s t-b" text-anchor="middle">lineal</text>
+<rect x="295" y="184" width="70" height="28" rx="6" class="c-enl"/>
+<text x="330" y="203" class="t t-b " text-anchor="middle">✓</text>
+<rect x="455" y="184" width="70" height="28" rx="6" class="c-enl"/>
+<text x="490" y="203" class="t t-b " text-anchor="middle">✓</text>
+<rect x="615" y="184" width="70" height="28" rx="6" class="c-enl"/>
+<text x="650" y="203" class="t t-b " text-anchor="middle">✓</text>
+<rect x="775" y="184" width="70" height="28" rx="6" class="c-enl"/>
+<text x="810" y="203" class="t t-b " text-anchor="middle">✓</text>
+<rect x="25" y="222" width="190" height="32" rx="6" class="caja"/>
+<text x="120" y="243" class="t t-s t-b" text-anchor="middle">sin máximo</text>
+<rect x="295" y="224" width="70" height="28" rx="6" class="c-apl"/>
+<text x="330" y="243" class="t t-b k-apl" text-anchor="middle">✗</text>
+<rect x="455" y="224" width="70" height="28" rx="6" class="c-enl"/>
+<text x="490" y="243" class="t t-b " text-anchor="middle">✓</text>
+<rect x="615" y="224" width="70" height="28" rx="6" class="c-enl"/>
+<text x="650" y="243" class="t t-b " text-anchor="middle">✓</text>
+<rect x="775" y="224" width="70" height="28" rx="6" class="c-enl"/>
+<text x="810" y="243" class="t t-b " text-anchor="middle">✓</text>
+<rect x="25" y="262" width="190" height="32" rx="6" class="caja"/>
+<text x="120" y="283" class="t t-s t-b" text-anchor="middle">densa</text>
+<rect x="295" y="264" width="70" height="28" rx="6" class="c-apl"/>
+<text x="330" y="283" class="t t-b k-apl" text-anchor="middle">✗</text>
+<rect x="455" y="264" width="70" height="28" rx="6" class="c-apl"/>
+<text x="490" y="283" class="t t-b k-apl" text-anchor="middle">✗</text>
+<rect x="615" y="264" width="70" height="28" rx="6" class="c-apl"/>
+<text x="650" y="283" class="t t-b k-apl" text-anchor="middle">✗</text>
+<rect x="775" y="264" width="70" height="28" rx="6" class="c-enl"/>
+<text x="810" y="283" class="t t-b " text-anchor="middle">✓</text>
+<text x="450" y="330" class="t t-s t-m" text-anchor="middle">cada axioma agregado achica el conjunto de modelos</text>
+</svg></div><figcaption><b>Una teoría, muchos modelos.</b> Una tabla con cuatro estructuras en columnas, <span class="math">\{1,2,3\}</span>, <span class="math">\mathbb N</span>, <span class="math">\mathbb Z</span> y <span class="math">\mathbb Q</span>, todas con su orden, dibujadas como puntos sobre una recta. En filas, cinco axiomas: irreflexiva, transitiva, lineal, sin máximo y densa. Cada casilla lleva ✓ o ✗. Las tres primeras filas son ✓ en todas; «sin máximo» elimina <span class="math">\{1,2,3\}</span>; «densa» elimina además <span class="math">\mathbb N</span> y <span class="math">\mathbb Z</span>. Cada axioma agregado achica el conjunto de modelos.</figcaption></figure></section>
+<section><h2>La igualdad y los modelos finitos</h2><div class="prose"><p>En este curso la igualdad es un símbolo lógico: <span class="math">t_1=t_2</span> siempre se interpreta como la identidad, «son el mismo objeto». No se elige, a diferencia de los demás predicados. Con ella el primer orden puede contar.</p><div class="math-display">\lambda_n=\exists x_1\cdots\exists x_n\bigwedge_{1\le i&lt;j\le n}x_i\neq x_j</div><p>dice «hay al menos <span class="math">n</span> elementos», y <span class="math">\neg\lambda_{n+1}</span>, «hay a lo más <span class="math">n</span>». Su conjunción fija el tamaño exacto. En el acertijo, <span class="math">\mathsf{alma}\neq\mathsf{benito}\wedge\mathsf{alma}\neq\mathsf{celia}\wedge\mathsf{benito}\neq\mathsf{celia}</span> es la hipótesis, escondida en el capítulo 4, de que los tres nombres son de tres personas distintas. Sin ella hay estructuras raras: una con un solo vecino que se llama a la vez Alma, Benito y Celia. En ese mundo, ¿se cumplen los dichos? Benito acusaría a Alma, es decir, a sí mismo, y la regla (A) exigiría <span class="math">\mathrm{Cab}\leftrightarrow\neg\mathrm{Cab}</span> para ese único vecino: imposible. Las bases de datos y Prolog evitan esta clase de sorpresas suponiendo que nombres distintos son objetos distintos, la <b>hipótesis de nombres únicos</b> (<i>unique names assumption</i>), que el capítulo 8 vuelve a encontrar.</p><p>Si se prefiere tratar <span class="math">=</span> como un predicado cualquiera, hay que agregar axiomas: reflexividad, simetría, transitividad y que sea una <b>congruencia</b> (<i>congruence</i>), es decir, que se pueda reemplazar iguales por iguales dentro de funciones y predicados, como <span class="math">\forall x\,\forall y\,(x=y\to(\mathrm{Cab}(x)\to\mathrm{Cab}(y)))</span>. Así lo hacen algunos demostradores automáticos; otros tienen reglas especiales, como la <b>paramodulación</b> (<i>paramodulation</i>), porque los axiomas de igualdad multiplican las búsquedas.</p><p>Con la igualdad aparece la pregunta de qué tamaños de modelo admite una teoría. Algunas tienen solo modelos finitos de ciertos tamaños: los axiomas de grupo junto con <span class="math">\forall x\,(x\cdot x=e)</span> y <span class="math">\lambda_2\wedge\neg\lambda_5</span> tienen modelos con 2 y 4 elementos, pero no con 3. Otras no tienen ningún modelo finito.</p></div><div class="enunciado enunciado-proposicion" id="mo-solo-infinitos"><p class="enunciado-t"><b>Proposición 5.11</b> <span class="nombre">(un orden sin máximo)</span></p><p>La teoría <span class="math">T_\infty</span> con los axiomas</p><div class="math-display">\forall x\,\neg R(x,x),\qquad \forall x\,\forall y\,\forall z\,(R(x,y)\wedge R(y,z)\to R(x,z)),\qquad \forall x\,\exists y\,R(x,y)</div><p>es satisfacible, pero no tiene ningún modelo finito.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#mo-solo-infinitos">Proposición 5.11</a></summary><p><span class="math">\mathbb N</span> con <span class="math">R</span> interpretada como <span class="math">&lt;</span> es un modelo: <span class="math">&lt;</span> es irreflexiva y transitiva, y cada <span class="math">n</span> cumple <span class="math">n&lt;n+1</span>. Supongamos ahora un modelo <span class="math">\mathcal M</span> con dominio finito de <span class="math">k</span> elementos. Partiendo de cualquier <span class="math">d_0</span>, el tercer axioma da <span class="math">d_1</span> con <span class="math">R(d_0,d_1)</span>, luego <span class="math">d_2</span> con <span class="math">R(d_1,d_2)</span>, y así hasta <span class="math">d_k</span>. Son <span class="math">k+1</span> elementos en un dominio de <span class="math">k</span>, así que por el principio del palomar hay <span class="math">i&lt;j</span> con <span class="math">d_i=d_j</span>. Por transitividad, aplicada a la cadena <span class="math">d_i,d_{i+1},\dots,d_j</span>, vale <span class="math">R(d_i,d_j)</span>, es decir, <span class="math">R(d_i,d_i)</span>, contra el primer axioma. <span class="math">\square</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Por eso un buscador de modelos finitos no termina con <span class="math">T_\infty</span>: se queda probando tamaños para siempre. Y por eso «no tiene modelos finitos» es una propiedad que hay que demostrar, no comprobar.</p><p>Para terminar, una pregunta natural: ¿cuándo dos estructuras son «la misma»? Si una biyección entre los dominios respeta cada constante, función y predicado, las estructuras son <b>isomorfas</b> (<i>isomorphic</i>), y por inducción sobre las fórmulas se demuestra que satisfacen exactamente los mismos enunciados. Al revés no vale: estructuras que satisfacen los mismos enunciados, las <b>elementalmente equivalentes</b> (<i>elementarily equivalent</i>), pueden no ser isomorfas, como <span class="math">\mathbb Q</span> y <span class="math">\mathbb R</span> con su orden. Lo que el primer orden ve de una estructura infinita es menos que la estructura.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>La definición de Tarski en cincuenta líneas</h3></div><p>Vas a programar la definición de verdad como una función recursiva, evaluar el acertijo en la estructura de la estación, buscar por fuerza bruta los contramodelos de este capítulo y comprobar que el orden sin máximo no tiene modelos chicos. Entra a la carpeta <code>logica</code> del curso y activa el entorno, como en el capítulo 1 (<code>cd</code> y <code>activate</code>).</p><ol class="steps"><li><span>Guarda este programa como <code>modelos.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Estructuras finitas y la definición de verdad de Tarski: evaluar fórmulas y buscar contramodelos.</span>
+<span class="ln"></span>
+<span class="ln">Una fórmula es una tupla: ("R", "x", "y"), ("no", f), ("y", f, g), ("o", f, g), ("si", f, g),</span>
+<span class="ln">("todo", "x", f), ("existe", "x", f). Sin bibliotecas. Uso: python modelos.py</span>
+<span class="ln">"""</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def verdad(M, f, s):</span>
+<span class="ln">    """¿M ⊨ f[s]? M = (dominio, interpretación); s asigna objetos a variables."""</span>
+<span class="ln">    D, I = M</span>
+<span class="ln">    op = f[0]</span>
+<span class="ln">    if op == "no":</span>
+<span class="ln">        return not verdad(M, f[1], s)</span>
+<span class="ln">    if op == "y":</span>
+<span class="ln">        return verdad(M, f[1], s) and verdad(M, f[2], s)</span>
+<span class="ln">    if op == "o":</span>
+<span class="ln">        return verdad(M, f[1], s) or verdad(M, f[2], s)</span>
+<span class="ln">    if op == "si":</span>
+<span class="ln">        return (not verdad(M, f[1], s)) or verdad(M, f[2], s)</span>
+<span class="ln">    if op == "todo":</span>
+<span class="ln">        return all(verdad(M, f[2], {**s, f[1]: d}) for d in D)</span>
+<span class="ln">    if op == "existe":</span>
+<span class="ln">        return any(verdad(M, f[2], {**s, f[1]: d}) for d in D)</span>
+<span class="ln">    if op == "=":</span>
+<span class="ln">        return s.get(f[1], f[1]) == s.get(f[2], f[2])</span>
+<span class="ln">    args = tuple(s.get(t, I.get(t, t)) for t in f[1:])   # variable, constante u objeto</span>
+<span class="ln">    return args in I[op]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def estructuras(n, binarios=("R",), unarios=()):</span>
+<span class="ln">    """Todas las estructuras con dominio {0, ..., n-1} para los predicados dados."""</span>
+<span class="ln">    D = range(n)</span>
+<span class="ln">    pares = [(a, b) for a in D for b in D]</span>
+<span class="ln">    for bits_b in product([0, 1], repeat=len(pares) * len(binarios)):</span>
+<span class="ln">        I = {}</span>
+<span class="ln">        for k, R in enumerate(binarios):</span>
+<span class="ln">            I[R] = {p for p, b in zip(pares, bits_b[k * len(pares):]) if b}</span>
+<span class="ln">        for bits_u in product([0, 1], repeat=n * len(unarios)):</span>
+<span class="ln">            J = dict(I)</span>
+<span class="ln">            for k, P in enumerate(unarios):</span>
+<span class="ln">                J[P] = {(d,) for d, b in zip(D, bits_u[k * n:]) if b}</span>
+<span class="ln">            yield (list(D), J)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def contramodelo(premisas, conclusion, hasta=3, **firma):</span>
+<span class="ln">    for n in range(1, hasta + 1):</span>
+<span class="ln">        for M in estructuras(n, **firma):</span>
+<span class="ln">            if all(verdad(M, p, {}) for p in premisas) and not verdad(M, conclusion, {}):</span>
+<span class="ln">                return M</span>
+<span class="ln">    return None</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 1. La estructura del acertijo de Mirador</span>
+<span class="ln">MIRADOR = (["Alma", "Benito", "Celia"],</span>
+<span class="ln">           {"Cab": {("Alma",), ("Celia",)}, "Est": {("Alma",), ("Benito",), ("Celia",)},</span>
+<span class="ln">            "Acusa": {("Benito", "Alma"), ("Celia", "Benito")},</span>
+<span class="ln">            "alma": "Alma", "benito": "Benito", "celia": "Celia"})</span>
+<span class="ln">dicho_alma = ("existe", "x", ("y", ("Est", "x"), ("no", ("Cab", "x"))))</span>
+<span class="ln">regla_A = ("todo", "x", ("todo", "y", ("si", ("Acusa", "x", "y"),</span>
+<span class="ln">           ("y", ("si", ("Cab", "x"), ("no", ("Cab", "y"))), ("si", ("no", ("Cab", "y")), ("Cab", "x"))))))</span>
+<span class="ln">print("Mirador cumple el dicho de Alma:", verdad(MIRADOR, dicho_alma, {}))</span>
+<span class="ln">print("Mirador cumple la regla A:", verdad(MIRADOR, regla_A, {}))</span>
+<span class="ln"></span>
+<span class="ln"># 2. ∀x∃y R(x,y) no implica ∃y∀x R(x,y): el contramodelo más chico</span>
+<span class="ln">TE = ("todo", "x", ("existe", "y", ("R", "x", "y")))</span>
+<span class="ln">ET = ("existe", "y", ("todo", "x", ("R", "x", "y")))</span>
+<span class="ln">M = contramodelo([TE], ET, binarios=("R",))</span>
+<span class="ln">print("Contramodelo de TE |= ET:", M[0], sorted(M[1]["R"]))</span>
+<span class="ln">print("Contramodelo de ET |= TE:", contramodelo([ET], TE, binarios=("R",)))</span>
+<span class="ln"></span>
+<span class="ln"># 3. ∃x P(x), ∃x Q(x) no implican ∃x (P(x) ∧ Q(x))</span>
+<span class="ln">M = contramodelo([("existe", "x", ("P", "x")), ("existe", "x", ("Q", "x"))],</span>
+<span class="ln">                 ("existe", "x", ("y", ("P", "x"), ("Q", "x"))), binarios=(), unarios=("P", "Q"))</span>
+<span class="ln">print("Contramodelo de P y Q por separado:", M[0], sorted(M[1]["P"]), sorted(M[1]["Q"]))</span>
+<span class="ln"></span>
+<span class="ln"># 4. Un orden estricto sin máximo: ¿tiene modelos finitos?</span>
+<span class="ln">irreflexiva = ("todo", "x", ("no", ("R", "x", "x")))</span>
+<span class="ln">transitiva = ("todo", "x", ("todo", "y", ("todo", "z", ("si", ("y", ("R", "x", "y"), ("R", "y", "z")), ("R", "x", "z")))))</span>
+<span class="ln">for n in range(1, 5):</span>
+<span class="ln">    hay = any(all(verdad(N, f, {}) for f in (irreflexiva, transitiva, TE)) for N in estructuras(n))</span>
+<span class="ln">    print(f"Orden estricto sin máximo con {n} elementos:", "sí" if hay else "no")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 82 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python modelos.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 modelos.py</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Agrega al dominio de <code>MIRADOR</code> un cuarto vecino, <code>"Vecino 4"</code>, que no está en la estación ni acusa a nadie, y comprueba que las dos fórmulas siguen siendo verdaderas.</span></li></ol><p><b>Qué observar:</b> la estructura de la estación cumple el dicho de Alma y la regla (A). El contramodelo de <span class="math">\forall\exists\models\exists\forall</span> que encuentra la búsqueda es el del <a class="ref" href="#mo-ej-ae">Ejemplo 5.8</a>, <code>[(0, 1), (1, 0)]</code>, y para la dirección válida la búsqueda devuelve <code>None</code>. Para el orden sin máximo, la respuesta es «no» con 1, 2, 3 y 4 elementos, como dice la <a class="ref" href="#mo-solo-infinitos">Proposición 5.11</a>; la búsqueda con 4 elementos ya revisa <span class="math">2^{16}=65.536</span> estructuras. En <code>verdad</code>, el caso <code>"todo"</code> es literalmente la línea del <span class="math">\forall</span> de la definición de Tarski: <code>{**s, f[1]: d}</code> es <span class="math">s[x\mapsto d]</span>.</p></div><div class="ml"><b>En la práctica</b><p><b>Una base de datos es una estructura finita.</b> Las tablas de una base de datos relacional son las interpretaciones de los predicados, y sus filas, los elementos del dominio. Una consulta SQL es una fórmula, y ejecutarla es aplicar la definición de Tarski: el motor recorre los dominios como el árbol de evaluación de este capítulo, aunque con índices y planes de ejecución para no revisar los <span class="math">n^k</span> casos. Las restricciones de integridad (<code>CHECK</code>, claves foráneas) son axiomas de una teoría, y una base de datos válida es un modelo de esa teoría. Del lado del diseño, Alloy y TLA+ (capítulo 12) buscan contramodelos de especificaciones, y Nitpick, en el asistente Isabelle, busca contramodelos de conjeturas antes de que alguien pierda una tarde tratando de demostrar algo falso.</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="mo-ej-1"><p class="enunciado-t"><b>Ejercicio 5.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>En la estructura <span class="math">\mathcal E</span> de la estación, evalúa: (a) <span class="math">\exists x\,\exists y\,(\mathrm{Acusa}(x,y)\wedge\mathrm{Cab}(y))</span>; (b) <span class="math">\forall x\,(\mathrm{Cab}(x)\to\neg\exists y\,\mathrm{Acusa}(y,x))</span>; (c) <span class="math">\mathrm{Cab}(\mathrm{der}(\mathsf{alma}))</span>.</p></div><details class="pista"><summary>Pista</summary><p>Para (b), busca un caballero al que alguien acuse.</p></details><details class="solucion"><summary>Solución</summary><p>(a) Verdadera: testigos <span class="math">x=</span> Benito, <span class="math">y=</span> Alma. (b) Falsa: Alma es caballero y Benito la acusa. (c) <span class="math">\mathrm{der}^{\mathcal E}(\text{Alma})=\text{Benito}</span>, que no es caballero: falsa.</p></details><div class="ejercicio" id="mo-ej-2"><p class="enunciado-t"><b>Ejercicio 5.2</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Da un contramodelo de <span class="math">\forall x\,(P(x)\vee Q(x))\models\forall x\,P(x)\vee\forall x\,Q(x)</span>.</p></div><details class="pista"><summary>Pista</summary><p>Dos elementos bastan, uno en cada predicado.</p></details><details class="solucion"><summary>Solución</summary><p>Dominio <span class="math">\{0,1\}</span>, <span class="math">P=\{0\}</span>, <span class="math">Q=\{1\}</span>. Cada elemento está en <span class="math">P</span> o en <span class="math">Q</span>, pero ni todos están en <span class="math">P</span> ni todos en <span class="math">Q</span>.</p></details><div class="ejercicio" id="mo-ej-3"><p class="enunciado-t"><b>Ejercicio 5.3</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra que <span class="math">\exists x\,(P(x)\to\forall y\,P(y))</span> es válida, la llamada «paradoja del bebedor»: en todo bar no vacío hay alguien tal que, si él bebe, todos beben.</p></div><details class="pista"><summary>Pista</summary><p>Separa dos casos en una estructura cualquiera: todos cumplen <span class="math">P</span>, o alguno no.</p></details><details class="solucion"><summary>Solución</summary><p>Sea <span class="math">\mathcal M</span> una estructura. Si <span class="math">P^{\mathcal M}=M</span>, cualquier <span class="math">d</span> (el dominio no es vacío) sirve de testigo, porque el consecuente <span class="math">\forall y\,P(y)</span> es verdadero. Si algún <span class="math">d</span> no está en <span class="math">P^{\mathcal M}</span>, ese <span class="math">d</span> es testigo, porque el antecedente <span class="math">P(d)</span> es falso. En ambos casos <span class="math">\mathcal M\models\exists x\,(P(x)\to\forall y\,P(y))</span>. Observa que la demostración usa que el dominio no es vacío y el tercero excluido.</p></details><div class="ejercicio" id="mo-ej-4"><p class="enunciado-t"><b>Ejercicio 5.4</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Escribe un enunciado con solo la igualdad que sea verdadero exactamente en las estructuras con un número par de elementos, o explica por qué no lo intentarías con lo que sabes hasta ahora.</p></div><details class="pista"><summary>Pista</summary><p>Con <span class="math">\lambda_n</span> se puede decir «al menos <span class="math">n</span>» y «exactamente <span class="math">n</span>». ¿Alcanza una fórmula finita para todos los pares?</p></details><details class="solucion"><summary>Solución</summary><p>No existe. Para dominios de tamaño acotado se puede escribir la disyunción de «exactamente 2», «exactamente 4», etc., pero un solo enunciado no distingue todos los pares de todos los impares: un enunciado con solo la igualdad tiene el mismo valor en todos los dominios de tamaño mayor que su número de cuantificadores. La demostración usa juegos de Ehrenfeucht-Fraïssé, que no están en este curso; el capítulo 6 muestra una consecuencia parecida con la compacidad: ningún enunciado dice «el dominio es finito».</p></details><div class="ejercicio" id="mo-ej-5"><p class="enunciado-t"><b>Ejercicio 5.5</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Sea <span class="math">\pi:M\to N</span> un isomorfismo entre <span class="math">\mathcal M</span> y <span class="math">\mathcal N</span>. Demuestra por inducción que, para toda fórmula <span class="math">\varphi</span> y toda asignación <span class="math">s</span>, <span class="math">\mathcal M\models\varphi[s]</span> si y solo si <span class="math">\mathcal N\models\varphi[\pi\circ s]</span>.</p></div><details class="pista"><summary>Pista</summary><p>Primero prueba <span class="math">\pi(t^{\mathcal M}[s])=t^{\mathcal N}[\pi\circ s]</span> para términos. En el caso de <span class="math">\forall</span>, usa que <span class="math">\pi</span> es sobreyectiva.</p></details><details class="solucion"><summary>Solución</summary><p>Para términos, por inducción, usando <span class="math">\pi(c^{\mathcal M})=c^{\mathcal N}</span> y <span class="math">\pi(f^{\mathcal M}(\bar a))=f^{\mathcal N}(\pi\bar a)</span>. Para atómicas, <span class="math">(\bar a)\in P^{\mathcal M}</span> si y solo si <span class="math">(\pi\bar a)\in P^{\mathcal N}</span>, y la igualdad se conserva porque <span class="math">\pi</span> es inyectiva. Los conectivos son directos. Para <span class="math">\forall x\,\varphi</span>: <span class="math">\mathcal M\models\forall x\,\varphi[s]</span> si y solo si para todo <span class="math">d\in M</span>, <span class="math">\mathcal M\models\varphi[s[x\mapsto d]]</span>, si y solo si (hipótesis inductiva) para todo <span class="math">d</span>, <span class="math">\mathcal N\models\varphi[\pi\circ s[x\mapsto\pi(d)]]</span>. Como <span class="math">\pi</span> es sobreyectiva, <span class="math">\pi(d)</span> recorre todo <span class="math">N</span>, y eso es <span class="math">\mathcal N\models\forall x\,\varphi[\pi\circ s]</span>.</p></details></section>
+<section><h2>Con la IA</h2><div class="prompt"><div class="prompt-title"><span class="tag">Prompt para la IA</span><h3>Pedir contramodelos</h3></div><div class="code-copia"><pre><code>Te doy un razonamiento en primer orden con premisas y conclusión. Si no es válido, dame el contramodelo más chico que encuentres, con el dominio y la interpretación de cada símbolo, y muéstrame cómo se evalúan las premisas y la conclusión con la definición de Tarski. Si crees que es válido, dímelo y no inventes un contramodelo.</code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div><div class="prompt"><div class="prompt-title"><span class="tag">Prompt para la IA</span><h3>Revisar un modelo</h3></div><div class="code-copia"><pre><code>Te paso una estructura finita y una fórmula con tres cuantificadores anidados. Evalúala paso a paso, diciendo en cada cuantificador qué elemento es el testigo o el contraejemplo. Después yo cambio un par de la interpretación y tú me dices qué rama del árbol de evaluación cambió.</code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Una estructura da un dominio no vacío y un significado a cada símbolo, y la definición de Tarski dice, por recursión sobre la fórmula, cuándo un enunciado es verdadero en ella. Con eso se definen los modelos de una teoría, la validez (verdad en todas las estructuras) y la consecuencia lógica (verdad en todos los modelos de las premisas), y todo se reduce a la satisfacibilidad. La asimetría es el corazón del capítulo: para afirmar que algo es válido hay que hablar de todos los modelos, finitos e infinitos, pero para refutarlo basta uno.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué tiene una estructura que no tiene una valuación proposicional?</summary><p>Un dominio de objetos y una interpretación para cada constante, función y predicado; la valuación solo da verdadero o falso a cada letra.</p></details><details><summary>¿Por qué hace falta una asignación para evaluar <span class="math">\exists y\,\mathrm{Acusa}(x,y)</span>?</summary><p>Porque <span class="math">x</span> es libre: su valor depende de a quién se refiera <span class="math">x</span>. Para enunciados, por el lema de coincidencia, la asignación no importa.</p></details><details><summary>¿Qué diferencia hay entre un testigo y un contraejemplo?</summary><p>Un testigo es un elemento que hace verdadero un <span class="math">\exists</span>; un contraejemplo es uno que hace falso un <span class="math">\forall</span>.</p></details><details><summary>¿Cómo se reduce <span class="math">\Gamma\models\varphi</span> a la satisfacibilidad?</summary><p><span class="math">\Gamma\models\varphi</span> si y solo si <span class="math">\Gamma\cup\{\neg\varphi\}</span> no tiene modelos.</p></details><details><summary>¿Por qué el esquema de inducción de Peano tiene infinitos axiomas?</summary><p>Porque en primer orden no se puede cuantificar sobre subconjuntos; se escribe un axioma por cada fórmula <span class="math">\varphi</span>.</p></details><details><summary>¿Por qué un buscador de modelos finitos no termina con un orden estricto sin máximo?</summary><p>Porque esa teoría es satisfacible pero solo tiene modelos infinitos: ningún tamaño finito funciona.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la paradoja del mentiroso y cómo la usa Tarski para mostrar que un lenguaje no puede definir su propia verdad?<small>Pista: busca «Tarski undefinability theorem liar paradox».</small></li><li>¿Qué son los juegos de Ehrenfeucht-Fraïssé y para qué sirven en teoría de bases de datos?<small>Pista: busca «Ehrenfeucht-Fraïssé games finite model theory».</small></li><li>¿Qué es el espectro de un enunciado y qué dice el problema del espectro de Scholz?<small>Pista: busca «spectrum problem Scholz 1952 NE».</small></li><li>¿Qué es la «semántica de juegos» de Hintikka, en la que un verificador y un refutador eligen testigos?<small>Pista: busca «game-theoretical semantics Hintikka».</small></li><li>¿Por qué Alloy busca contramodelos en «ámbitos pequeños» y qué es la hipótesis del ámbito pequeño?<small>Pista: busca «small scope hypothesis Alloy Jackson».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://plato.stanford.edu/entries/tarski-truth/" target="_blank" rel="noopener">Tarski's Truth Definitions <small>la entrada de la Enciclopedia de Filosofía de Stanford sobre la definición de verdad, en inglés</small></a><a class="vid" href="https://plato.stanford.edu/entries/model-theory/" target="_blank" rel="noopener">Model Theory <small>la entrada de la misma enciclopedia sobre la teoría de modelos, en inglés</small></a><a class="vid" href="https://alloytools.org/" target="_blank" rel="noopener">Alloy <small>el lenguaje y analizador de Daniel Jackson para buscar contramodelos de especificaciones, en inglés</small></a><a class="vid" href="https://builds.openlogicproject.org/" target="_blank" rel="noopener">Sets, Logic, Computation <small>libro abierto del Open Logic Project con estructuras, satisfacción y teorías, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="05-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const EST=[null,['cubo',0],['cubo',1],['tetra',0],['tetra',1],['dodec',0],['dodec',1]];
+  const EJ=[[2,0,3,5,0,4],[1,2,0,1,2,0],[6,1,0,3,2,4],[0,0,0,0,0,0]];
+  const NOM={cubo:'cubo',tetra:'tetraedro',dodec:'dodecaedro'};
+  let tab=EJ[0].slice(),elegido=0;
+  // Fórmulas como árboles: ['all',x,f] ['ex',x,f] ['not',f] ['and',f,g] ['or',f,g] ['imp',f,g] ['P',nombre,x] ['Izq',x,y] ['eq',x,y]
+  const S=[
+    {t:'∃x Cubo(x)',d:'Hay un cubo.',f:['ex','x',['P','cubo','x']]},
+    {t:'∀x (Cubo(x) → Grande(x))',d:'Todo cubo es grande.',f:['all','x',['imp',['P','cubo','x'],['P','grande','x']]]},
+    {t:'∀x (Tetra(x) → ∃y (Cubo(y) ∧ Izq(x, y)))',d:'Todo tetraedro tiene algún cubo a su derecha.',f:['all','x',['imp',['P','tetra','x'],['ex','y',['and',['P','cubo','y'],['Izq','x','y']]]]]},
+    {t:'∃x (Dodec(x) ∧ ∀y (y ≠ x → Izq(x, y)))',d:'El bloque de más a la izquierda es un dodecaedro.',f:['ex','x',['and',['P','dodec','x'],['all','y',['imp',['not',['eq','y','x']],['Izq','x','y']]]]]},
+    {t:'∀x (Grande(x) ∨ ∃y (Grande(y) ∧ Izq(x, y)))',d:'Todo bloque es grande o tiene uno grande a su derecha.',f:['all','x',['or',['P','grande','x'],['ex','y',['and',['P','grande','y'],['Izq','x','y']]]]]},
+    {t:'¬∃x ∃y (Cubo(x) ∧ Cubo(y) ∧ x ≠ y)',d:'Hay a lo más un cubo.',f:['not',['ex','x',['ex','y',['and',['and',['P','cubo','x'],['P','cubo','y']],['not',['eq','x','y']]]]]]},
+    {t:'∀x ∀y (Izq(x, y) → ¬(Cubo(x) ∧ Tetra(y)))',d:'Ningún cubo está a la izquierda de un tetraedro.',f:['all','x',['all','y',['imp',['Izq','x','y'],['not',['and',['P','cubo','x'],['P','tetra','y']]]]]]},
+    {t:'∃x ∃y (Tetra(x) ∧ Dodec(y) ∧ Izq(y, x))',d:'Algún dodecaedro está a la izquierda de algún tetraedro.',f:['ex','x',['ex','y',['and',['and',['P','tetra','x'],['P','dodec','y']],['Izq','y','x']]]]}
+  ];
+  const dom=()=>tab.map((v,i)=>v?i:-1).filter(i=>i>=0);
+  function atom(n,d){const e=EST[tab[d]];return n==='grande'?e[1]===1:e[0]===n;}
+  function ev(f,s){const D=dom();switch(f[0]){
+    case 'P':return atom(f[1],s[f[2]]);case 'Izq':return s[f[1]]<s[f[2]];case 'eq':return s[f[1]]===s[f[2]];
+    case 'not':return !ev(f[1],s);case 'and':return ev(f[1],s)&&ev(f[2],s);case 'or':return ev(f[1],s)||ev(f[2],s);case 'imp':return !ev(f[1],s)||ev(f[2],s);
+    case 'all':return D.every(d=>ev(f[2],{...s,[f[1]]:d}));case 'ex':return D.some(d=>ev(f[2],{...s,[f[1]]:d}));}}
+  const nombre=d=>'abcdef'[d];
+  function desc(d){const e=EST[tab[d]];return `${nombre(d)} (${NOM[e[0]]} ${e[1]?'grande':'chico'})`;}
+  // explica el cuantificador exterior, y uno interior si lo hay
+  function explicar(f,s,neg){const D=dom();let marcas={tes:[],con:[]},txt=[];
+    let g=f,pol=true;while(g[0]==='not'){g=g[1];pol=!pol;}
+    if(g[0]!=='all'&&g[0]!=='ex')return {marcas,txt:['No empieza con un cuantificador.']};
+    const v=ev(g,s);const x=g[1];
+    if(g[0]==='ex'){
+      if(v){const w=D.find(d=>ev(g[2],{...s,[x]:d}));marcas.tes.push(w);txt.push(`∃${x}: el testigo es ${desc(w)}.`);
+        const sub=interior(g[2],{...s,[x]:w});if(sub){marcas.tes.push(...sub.tes);txt.push(sub.t);}}
+      else txt.push(`∃${x}: ningún bloque sirve de testigo; se revisaron los ${D.length}.`);}
+    else{
+      if(!v){const c=D.find(d=>!ev(g[2],{...s,[x]:d}));marcas.con.push(c);txt.push(`∀${x}: el contraejemplo es ${desc(c)}.`);
+        const sub=interior(g[2],{...s,[x]:c},true);if(sub){marcas.con.push(...sub.tes);txt.push(sub.t);}}
+      else txt.push(`∀${x}: los ${D.length} bloques cumplen la condición.`);}
+    if(!pol)txt.push(`La negación de afuera invierte el valor: el enunciado es ${v?'falso':'verdadero'}.`);
+    return {marcas,txt};}
+  function interior(f,s,falla){// busca un ∃ o ∀ interior y explica su testigo o su contraejemplo
+    const D=dom();let g=f;
+    const buscar=h=>{if(h[0]==='ex'||h[0]==='all')return h;if(['and','or','imp'].includes(h[0]))return buscar(h[2])||buscar(h[1]);if(h[0]==='not')return buscar(h[1]);return null;};
+    g=buscar(f);if(!g)return null;const x=g[1];
+    if(g[0]==='ex'){const w=D.find(d=>ev(g[2],{...s,[x]:d}));if(w===undefined)return {tes:[],t:`Dentro, ∃${x} no encuentra testigo para ${desc(s[Object.keys(s).pop()])}.`};return {tes:[w],t:`Dentro, ∃${x} tiene testigo ${desc(w)}.`};}
+    const c=D.find(d=>!ev(g[2],{...s,[x]:d}));if(c===undefined)return {tes:[],t:`Dentro, ∀${x} se cumple para todos.`};return {tes:[c],t:`Dentro, ∀${x} falla en ${desc(c)}.`};}
+  function bloque(v){const e=EST[v];if(!e)return '';const r=e[1]?30:18,c=50,cy=55;
+    if(e[0]==='cubo')return `<rect x="${c-r}" y="${cy-r}" width="${2*r}" height="${2*r}" rx="3" style="fill:var(--c-red-s);stroke:var(--c-red);stroke-width:2.5"/>`;
+    if(e[0]==='tetra')return `<polygon points="${c},${cy-r*1.15} ${c+r*1.15},${cy+r*.85} ${c-r*1.15},${cy+r*.85}" style="fill:var(--c-apl-s);stroke:var(--c-apl);stroke-width:2.5"/>`;
+    const p=[];for(let k=0;k<5;k++){const a=-Math.PI/2+k*2*Math.PI/5;p.push((c+r*1.1*Math.cos(a)).toFixed(1)+','+(cy+r*1.1*Math.sin(a)).toFixed(1));}
+    return `<polygon points="${p.join(' ')}" style="fill:var(--c-enl-s);stroke:var(--c-enl);stroke-width:2.5"/>`;}
+  function pintar(){
+    const T=q('#l51-tab');T.innerHTML='';const D=dom();
+    let ex=D.length?explicar(S[elegido].f,{}):{marcas:{tes:[],con:[]},txt:[]};
+    tab.forEach((v,i)=>{const b=document.createElement('button');b.type='button';
+      b.setAttribute('aria-label',`Casilla ${i+1}: ${v?NOM[EST[v][0]]+' '+(EST[v][1]?'grande':'chico'):'vacía'}`);
+      b.innerHTML=`<span>${v?nombre(i):''}</span><svg viewBox="0 0 100 100">${bloque(v)}</svg>`;
+      if(ex.marcas.tes.includes(i))b.classList.add('tes');if(ex.marcas.con.includes(i))b.classList.add('con');
+      b.addEventListener('click',()=>{tab[i]=(tab[i]+1)%EST.length;pintar();});T.appendChild(b);});
+    const L=q('#l51-lista');L.innerHTML='';
+    S.forEach((s,k)=>{const v=D.length?ev(s.f,{}):null;const l=document.createElement('label');
+      l.innerHTML=`<input type="radio" name="l51-s" ${k===elegido?'checked':''}><b class="${v?'si':'no'}">${v===null?'·':v?'✓':'✗'}</b><span>${s.t}<small>${s.d}</small></span>`;
+      l.querySelector('input').addEventListener('change',()=>{elegido=k;pintar();});L.appendChild(l);});
+    if(!D.length){q('#l51-out').innerHTML='<div><span class="warn">El dominio está vacío.</span> Una estructura necesita al menos un elemento: pon un bloque.</div>';return;}
+    const v=ev(S[elegido].f,{});
+    q('#l51-out').innerHTML=`<div>Dominio: ${D.map(nombre).join(', ')} (${D.length} bloques). «${S[elegido].d}» es <b>${v?'verdadero':'falso'}</b>.</div>`+ex.txt.map(t=>`<div>${t}</div>`).join('')+'<div style="color:var(--muted)">Borde verde: testigo. Borde naranja: contraejemplo.</div>';}
+  q('#l51-ej').addEventListener('change',e=>{tab=EJ[+e.target.value].slice();pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="05-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  const R=(a,b)=>['R',a,b],Pp=a=>['P',a],no=f=>['not',f],y=(a,b)=>['and',a,b],si=(a,b)=>['imp',a,b],A=(v,f)=>['all',v,f],E=(v,f)=>['ex',v,f];
+  const RZ=[
+    {n:'∀∃ no da ∃∀',pre:[['∀x ∃y R(x, y)',A('x',E('y',R('x','y')))]],con:['∃y ∀x R(x, y)',E('y',A('x',R('x','y')))],
+     nota:'Es la ronda de la junta: con dos elementos que se acusan mutuamente basta.'},
+    {n:'Dos testigos no son uno',pre:[['∃x P(x)',E('x',Pp('x'))],['∃x R(x, x)',E('x',R('x','x'))]],con:['∃x (P(x) ∧ R(x, x))',E('x',y(Pp('x'),R('x','x')))],
+     nota:'El error de unir dos testigos que pueden ser distintos.'},
+    {n:'Del caso P a todos',pre:[['∀x (P(x) → ∃y R(x, y))',A('x',si(Pp('x'),E('y',R('x','y'))))],['∃x P(x)',E('x',Pp('x'))]],con:['∀x ∃y R(x, y)',A('x',E('y',R('x','y')))],
+     nota:'Las premisas solo hablan de los elementos con P.'},
+    {n:'Simétrica no es reflexiva',pre:[['∀x ∀y (R(x, y) → R(y, x))',A('x',A('y',si(R('x','y'),R('y','x'))))]],con:['∀x R(x, x)',A('x',R('x','x'))],
+     nota:'La relación vacía ya es simétrica.'},
+    {n:'∃∀ sí da ∀∃',pre:[['∃y ∀x R(x, y)',E('y',A('x',R('x','y')))]],con:['∀x ∃y R(x, y)',A('x',E('y',R('x','y')))],valido:true,
+     nota:'Este razonamiento es válido (capítulo 4): no existe contramodelo de ningún tamaño.'},
+    {n:'Un orden sin máximo',pre:[['∀x ∀y ∀z (R(x, y) ∧ R(y, z) → R(x, z))',A('x',A('y',A('z',si(y(R('x','y'),R('y','z')),R('x','z')))))],['∀x ∃y R(x, y)',A('x',E('y',R('x','y')))]],con:['∃x R(x, x)',E('x',R('x','x'))],infinito:true,
+     nota:'No es válido: ℕ con < es un contramodelo. Pero ningún contramodelo es finito (capítulo 5), así que la búsqueda nunca lo encuentra.'}
+  ];
+  const sel=q('#l52-r');RZ.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=r.n;sel.appendChild(o);});
+  let n=2,M,Pm;
+  function vacio(k){n=k;M=Array.from({length:n},()=>Array(n).fill(0));Pm=Array(n).fill(0);}
+  function ev(f,s,Mm,Pv,nn){switch(f[0]){case 'R':return !!Mm[s[f[1]]][s[f[2]]];case 'P':return !!Pv[s[f[1]]];
+    case 'not':return !ev(f[1],s,Mm,Pv,nn);case 'and':return ev(f[1],s,Mm,Pv,nn)&&ev(f[2],s,Mm,Pv,nn);case 'imp':return !ev(f[1],s,Mm,Pv,nn)||ev(f[2],s,Mm,Pv,nn);
+    case 'all':for(let d=0;d<nn;d++)if(!ev(f[2],{...s,[f[1]]:d},Mm,Pv,nn))return false;return true;
+    case 'ex':for(let d=0;d<nn;d++)if(ev(f[2],{...s,[f[1]]:d},Mm,Pv,nn))return true;return false;}}
+  function dibujar(){const cx=150,cy=125,Rr=n===1?0:80,r=20;const P=Array.from({length:n},(_,i)=>{const a=-Math.PI/2+2*Math.PI*i/n;return [cx+Rr*Math.cos(a),cy+Rr*Math.sin(a),a];});let h='';
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(!M[i][j])continue;
+      if(i===j){const [x,yy,a]=P[i];const lx=x+Math.cos(n===1?-Math.PI/2:a)*(r+9),ly=yy+Math.sin(n===1?-Math.PI/2:a)*(r+9);h+=`<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="10" style="fill:none;stroke:var(--c-red);stroke-width:1.7"/>`;continue;}
+      const [x1,y1]=P[i],[x2,y2]=P[j],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),c=M[j][i]?14:0,nx=-dy/L*c,ny=dx/L*c;
+      const sx=x1+dx/L*r,sy=y1+dy/L*r,ex=x2-dx/L*(r+2),ey=y2-dy/L*(r+2),qx=(sx+ex)/2+nx,qy=(sy+ey)/2+ny,an=Math.atan2(ey-qy,ex-qx);
+      h+=`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)}Q${qx.toFixed(1)} ${qy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" style="fill:none;stroke:var(--c-red);stroke-width:1.7"/><polygon points="${ex.toFixed(1)},${ey.toFixed(1)} ${(ex-Math.cos(an-.45)*8).toFixed(1)},${(ey-Math.sin(an-.45)*8).toFixed(1)} ${(ex-Math.cos(an+.45)*8).toFixed(1)},${(ey-Math.sin(an+.45)*8).toFixed(1)}" style="fill:var(--c-red)"/>`;}
+    P.forEach(([x,yy],i)=>{h+=`<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${r}" style="fill:${Pm[i]?'var(--c-enl-s)':'var(--card)'};stroke:${Pm[i]?'var(--c-enl)':'var(--ink)'};stroke-width:${Pm[i]?2.4:1.4}"/><text x="${x.toFixed(1)}" y="${(yy+5).toFixed(1)}" text-anchor="middle" style="fill:var(--ink);font:700 14px var(--f-mono)">${i}</text>`;});
+    h+=`<text x="8" y="244" style="fill:var(--muted);font:500 11px var(--f-display)">verde: cumple P · flecha de i a j: R(i, j)</text>`;
+    q('#l52-g').innerHTML=h;}
+  function tabla(){let h='<tr><th></th>'+[...Array(n).keys()].map(j=>`<th>${j}</th>`).join('')+'<th>P</th></tr>';
+    for(let i=0;i<n;i++){h+=`<tr><th>${i}</th>`;for(let j=0;j<n;j++)h+=`<td><button type="button" data-i="${i}" data-j="${j}" aria-pressed="${M[i][j]?'true':'false'}" aria-label="R(${i}, ${j})">${M[i][j]}</button></td>`;
+      h+=`<td><button type="button" class="p" data-p="${i}" aria-pressed="${Pm[i]?'true':'false'}" aria-label="P(${i})">${Pm[i]}</button></td></tr>`;}
+    const t=q('#l52-m');t.innerHTML=h;
+    t.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.p!==undefined)Pm[+b.dataset.p]^=1;else M[+b.dataset.i][+b.dataset.j]^=1;pintar();}));}
+  function pintar(extra){tabla();dibujar();const Z=RZ[+sel.value],ul=q('#l52-v');ul.innerHTML='';
+    const vp=Z.pre.map(([t,f])=>ev(f,{},M,Pm,n)),vc=ev(Z.con[1],{},M,Pm,n);
+    Z.pre.forEach(([t],k)=>{const li=document.createElement('li');li.innerHTML=`<b class="${vp[k]?'si':'no'}">${vp[k]?'✓':'✗'}</b> premisa: ${t}`;ul.appendChild(li);});
+    const li=document.createElement('li');li.className='conc';li.innerHTML=`<b class="${vc?'si':'no'}">${vc?'✓':'✗'}</b> conclusión: ${Z.con[0]}`;ul.appendChild(li);
+    let m;if(vp.every(Boolean)&&!vc)m='<div><span class="ok">¡Contramodelo!</span> Todas las premisas son verdaderas y la conclusión es falsa: el razonamiento no es válido.</div>';
+    else if(!vp.every(Boolean))m='<div>Falta que todas las premisas sean verdaderas.</div>';
+    else m='<div>Las premisas son verdaderas, pero la conclusión también. Cambia la estructura.</div>';
+    q('#l52-out').innerHTML=m+(extra||'')+`<div style="color:var(--muted)">${Z.nota}</div>`;}
+  const usaP=f=>Array.isArray(f)&&(f[0]==='P'||f.some(usaP));
+  function buscar(){const Z=RZ[+sel.value],tope=+q('#l52-n').value;let revisadas=0;
+    const conP=Z.pre.some(([t,f])=>usaP(f))||usaP(Z.con[1]);
+    for(let k=1;k<=tope;k++){const pares=k*k;
+      for(let mr=0;mr<(1<<pares);mr++){const Mm=Array.from({length:k},(_,i)=>Array.from({length:k},(_,j)=>(mr>>(i*k+j))&1));
+        for(let mp=0;mp<(conP?(1<<k):1);mp++){revisadas++;const Pv=Array.from({length:k},(_,i)=>(mp>>i)&1);
+          if(Z.pre.every(([t,f])=>ev(f,{},Mm,Pv,k))&&!ev(Z.con[1],{},Mm,Pv,k)){n=k;M=Mm;Pm=Pv;q('#l52-n').value=String(k);
+            pintar(`<div>La búsqueda revisó ${revisadas.toLocaleString('es')} estructuras y encontró esta, con ${k} elemento${k>1?'s':''}.</div>`);return;}}}}
+    pintar(`<div><span class="warn">No hay contramodelo con ${tope} elemento${tope>1?'s':''} o menos</span> (se revisaron ${revisadas.toLocaleString('es')} estructuras). Eso no prueba que el razonamiento sea válido: podría haber uno más grande, o solo infinitos.</div>`);}
+  sel.addEventListener('change',()=>{vacio(+q('#l52-n').value);pintar();});
+  q('#l52-n').addEventListener('change',e=>{vacio(+e.target.value);pintar();});
+  q('#l52-lim').addEventListener('click',()=>{vacio(n);pintar();});
+  q('#l52-bus').addEventListener('click',()=>{q('#l52-out').innerHTML='<div>Buscando…</div>';setTimeout(buscar,20);});
+  vacio(2);pintar();
+})();
+</script>
+</body>
+</html>

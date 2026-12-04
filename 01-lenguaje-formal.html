@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lenguaje formal · Lógica simbólica · Lógica simbólica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La lógica como sistema formal y como herramienta de cómputo: sintaxis y semántica, deducción natural, lógica de predicados, corrección y completitud, resolución y Prolog, SAT y SMT, lógica modal y temporal, verificación de modelos y asistentes de demostración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="lenguaje-formal">
+<header class="topbar"><a class="brand" href="index.html">Lógica <b>simbólica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 01 DE 13</span><h1>Un lenguaje formal: sintaxis y semántica</h1><p class="lede">El español es rico, pero ambiguo: «o» a veces incluye y a veces excluye, y «si» a veces es «si y solo si». Para que una máquina razone hace falta un lenguaje sin ambigüedades, con reglas precisas para escribir y reglas precisas para entender. Este capítulo construye ese lenguaje en dos pisos separados: la sintaxis, que dice qué se puede escribir, y la semántica, que dice qué significa.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Por qué formalizar: las ambigüedades del español y el sueño de Leibniz</h2><div class="prose"><p>En la estación Mirador del metro de Ciudad Ejemplo hay tres vecinos esperando el tren: Alma, Benito y Celia. En el barrio Mirador, cuenta la leyenda, cada vecino es <b>caballero</b>, que siempre dice la verdad, o <b>bribón</b>, que siempre miente. Alma dice: «Al menos uno de nosotros tres es bribón». Benito dice: «Alma es bribona». Celia dice: «Benito miente». ¿Quién es qué?</p><p>Es un acertijo de caballeros y bribones (<i>knights and knaves</i>), el género que popularizó el lógico Raymond Smullyan en <i>¿Cómo se llama este libro?</i> (1978). Lo llamaremos <b>el acertijo de Mirador</b> y nos acompañará todo el curso: en este capítulo lo escribimos con proposiciones, más adelante con cuantificadores, y luego lo resuelven la resolución, Prolog, un solucionador SAT, Z3 y, al final, Lean. Pero antes de resolverlo hay que poder escribirlo sin ambigüedades, y el español no ayuda.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una partitura. Antes de que nadie toque una nota, la partitura ya tiene reglas: cinco líneas, una clave, compases que suman lo mismo. Un pentagrama con siete líneas está <b>mal escrito</b>, aunque nadie lo haya tocado. Que la melodía sea bonita es otra cuestión, que solo se responde al tocarla. La lógica separa igual las dos cosas: primero, las reglas para escribir (la sintaxis); después, lo que lo escrito significa (la semántica).</p></div><div class="prose"><p>Mira algunas trampas del español:</p><ul><li><b>«O» inclusivo y exclusivo.</b> «Te llamo el lunes o el martes» suele excluir los dos días; «se pide título o experiencia» acepta a quien tenga ambos. La lógica elige uno, el inclusivo, y si hace falta el otro lo escribe aparte.</li><li><b>El alcance de la negación.</b> «Todos los vecinos no mienten» puede querer decir que ninguno miente o que no todos mienten.</li><li><b>La agrupación.</b> «Alma miente y Benito miente o Celia miente» admite dos lecturas: «(Alma miente y Benito miente) o Celia miente», y «Alma miente y (Benito miente o Celia miente)». Si Alma dice la verdad y Celia miente, la primera es verdadera y la segunda, falsa.</li></ul><p>La última trampa es la que más importa en este capítulo, porque no depende del vocabulario sino de la <b>estructura</b>: la misma sucesión de palabras admite dos árboles distintos, y cada árbol tiene su propio significado.</p><p>La idea de un lenguaje sin estas trampas es vieja. Hacia 1685, Gottfried Wilhelm Leibniz soñó con una <b>característica universal</b> (<i>characteristica universalis</i>), un idioma de símbolos donde cada concepto tuviera su signo, y con un <b>cálculo del raciocinio</b> (<i>calculus ratiocinator</i>) que operara sobre esos signos como la aritmética opera sobre los números. Si dos personas discutían, escribió, bastaría sentarse y decir: «Calculemos». El sueño completo no se cumplió (el capítulo 6 explica por qué no puede cumplirse), pero su mitad modesta sí: hoy tenemos lenguajes formales donde razonar es calcular, y máquinas que calculan por nosotros.</p><p>Un <b>lenguaje formal</b> (<i>formal language</i>) es un conjunto de cadenas de símbolos definido por reglas precisas, sin depender de la intuición de quien lo lee. Tiene dos pisos, que se definen por separado:</p><ul><li>La <b>sintaxis</b> (<i>syntax</i>): qué cadenas están bien escritas. Es pura forma; una máquina la comprueba sin saber qué significa nada.</li><li>La <b>semántica</b> (<i>semantics</i>): qué significa cada cadena bien escrita. En la lógica proposicional, el significado de una fórmula es un valor de verdad, que depende de los valores de sus variables.</li></ul></div><figure class="fig fig-flujo" id="01-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 300" style="min-width:700px" role="img" aria-label="Los dos pisos de un lenguaje formal: el texto b <-> ~a se corta en símbolos y se agrupa en un árbol (sintaxis); una valuación da valores a las variables y la semántica calcula el valor del árbol de las hojas a la raíz; un error de sintaxis detiene el camino antes de la semántica">
+<defs><marker id="l1d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="l1d1-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker></defs>
+<rect x="10" y="10" width="470" height="200" rx="12" class="c-tra" style="fill-opacity:.35"/>
+<text x="24" y="32" class="t t-xs t-b k-tra">PISO 1 · SINTAXIS: QUÉ SE PUEDE ESCRIBIR</text>
+<rect x="495" y="10" width="355" height="200" rx="12" class="c-enl" style="fill-opacity:.35"/>
+<text x="509" y="32" class="t t-xs t-b k-enl">PISO 2 · SEMÁNTICA: QUÉ SIGNIFICA</text>
+<rect x="24" y="80" width="110" height="46" rx="8" class="caja"/>
+<text x="79" y="70" class="t t-s t-m" text-anchor="middle">texto</text>
+<text x="79" y="108" class="t t-mono t-b" text-anchor="middle">b &lt;-&gt; ~a</text>
+<path d="M136 103L166 103" class="ln" marker-end="url(#l1d1-m)"/>
+<text x="151" y="94" class="t t-b k-tra" text-anchor="middle">①</text>
+<text x="226" y="70" class="t t-s t-m" text-anchor="middle">símbolos</text>
+<rect x="170" y="88" width="26" height="30" rx="5" class="caja"/><text x="183" y="108" class="t t-mono" text-anchor="middle">b</text>
+<rect x="200" y="88" width="26" height="30" rx="5" class="caja"/><text style="font-family:var(--f-body)" x="213" y="108" class="t" text-anchor="middle">↔</text>
+<rect x="230" y="88" width="26" height="30" rx="5" class="caja"/><text x="243" y="108" class="t t-mono" text-anchor="middle">¬</text>
+<rect x="260" y="88" width="26" height="30" rx="5" class="caja"/><text x="273" y="108" class="t t-mono" text-anchor="middle">a</text>
+<path d="M290 103L320 103" class="ln" marker-end="url(#l1d1-m)"/>
+<text x="305" y="94" class="t t-b k-tra" text-anchor="middle">②</text>
+<text x="395" y="58" class="t t-s t-m" text-anchor="middle">árbol sintáctico</text>
+<path d="M395 82L355 130M395 82L435 130M435 130L435 172" class="ln"/>
+<circle cx="395" cy="82" r="15" class="c-tra"/><text style="font-family:var(--f-body)" x="395" y="87" class="t t-b" text-anchor="middle">↔</text>
+<circle cx="355" cy="130" r="15" class="c-tra"/><text x="355" y="135" class="t t-b" text-anchor="middle">b</text>
+<circle cx="435" cy="130" r="15" class="c-tra"/><text x="435" y="135" class="t t-b" text-anchor="middle">¬</text>
+<circle cx="435" cy="176" r="15" class="c-tra"/><text x="435" y="181" class="t t-b" text-anchor="middle">a</text>
+<path d="M466 103L540 103" class="ln" marker-end="url(#l1d1-m)"/>
+<text x="503" y="94" class="t t-b k-enl" text-anchor="middle">③</text>
+<rect x="544" y="72" width="110" height="62" rx="8" class="caja"/>
+<text x="599" y="62" class="t t-s t-m" text-anchor="middle">valuación v</text>
+<text x="599" y="98" class="t t-mono" text-anchor="middle">v(a) = V</text>
+<text x="599" y="120" class="t t-mono" text-anchor="middle">v(b) = F</text>
+<path d="M656 103L684 103" class="ln" marker-end="url(#l1d1-m)"/>
+<text x="670" y="94" class="t t-b k-enl" text-anchor="middle">④</text>
+<text x="765" y="58" class="t t-s t-m" text-anchor="middle">valor, de abajo arriba</text>
+<path d="M765 82L725 130M765 82L805 130M805 130L805 172" class="ln"/>
+<circle cx="765" cy="82" r="15" class="c-enl"/><text x="765" y="87" class="t t-b" text-anchor="middle">V</text>
+<circle cx="725" cy="130" r="15" class="caja"/><text x="725" y="135" class="t t-b t-m" text-anchor="middle">F</text>
+<circle cx="805" cy="130" r="15" class="caja"/><text x="805" y="135" class="t t-b t-m" text-anchor="middle">F</text>
+<circle cx="805" cy="176" r="15" class="c-enl"/><text x="805" y="181" class="t t-b" text-anchor="middle">V</text>
+<text style="font-family:var(--f-body)" x="728" y="160" class="t t-s t-m" text-anchor="middle">F ↔ F</text>
+<rect x="24" y="230" width="110" height="46" rx="8" class="caja"/>
+<text x="79" y="258" class="t t-mono t-b" text-anchor="middle">b &lt;-&gt; ~</text>
+<path d="M136 253L180 253" class="ln ln-d s-warm" marker-end="url(#l1d1-w)"/>
+<rect x="184" y="230" width="290" height="46" rx="8" class="c-fis"/>
+<text x="198" y="250" class="t t-s t-b k-fis">error de sintaxis: falta una fórmula después de ¬</text>
+<text x="198" y="267" class="t t-s">el camino se detiene: no hay árbol, no hay valor</text>
+</svg></div><figcaption><b>Los dos pisos de un lenguaje formal.</b> De izquierda a derecha, el camino de una frase del acertijo. El texto «b &lt;-&gt; ~a» se corta en símbolos (①, el análisis léxico) y los símbolos se agrupan en un árbol según las reglas de formación (②, el análisis sintáctico): hasta aquí, el piso de la sintaxis, en morado, que no sabe nada de verdad ni de mentira. Después, una valuación da un valor a cada variable (③) y la semántica calcula el valor del árbol de las hojas a la raíz (④): el piso de la semántica, en verde. Un error de sintaxis detiene el camino antes de llegar al segundo piso.</figcaption></figure><div class="prose"><p>Así trabaja también un compilador: Python primero comprueba que el programa esté bien escrito (si falta un paréntesis, da un <code>SyntaxError</code> sin ejecutar nada) y solo después lo ejecuta.</p></div></section>
+<section><h2>De Boole y Frege a Russell, Hilbert y la crisis de los fundamentos</h2><div class="prose"><p>La lógica que estudia este curso nació en el siglo XIX, cuando unos pocos matemáticos decidieron tratar el razonamiento con la misma precisión que el álgebra.</p><p><b>George Boole</b> publicó <i>The Mathematical Analysis of Logic</i> en 1847 y <i>An Investigation of the Laws of Thought</i> en 1854. Su idea fue escribir las proposiciones como variables que valen 0 o 1 y operar con ellas como en el álgebra: <span class="math">x \cdot y</span> para «x y y», <span class="math">1 - x</span> para «no x». Nacía el <b>álgebra de Boole</b> (<i>Boolean algebra</i>), que un siglo después sería la base de los circuitos digitales.</p><p><b>Gottlob Frege</b> dio el paso decisivo en 1879 con su <i>Begriffsschrift</i> («escritura conceptual»): un lenguaje formal completo, con cuantificadores, y un sistema de reglas para deducir. Fue la primera vez que una demostración podía comprobarse mecánicamente, sin apelar a la intuición. Frege quería algo más: deducir toda la aritmética de la lógica pura, el <b>logicismo</b>, y en 1893 publicó el primer tomo de sus <i>Leyes fundamentales de la aritmética</i>.</p><p>En junio de 1902, mientras el segundo tomo estaba en la imprenta, <b>Bertrand Russell</b> le escribió una carta. El sistema de Frege permitía formar el conjunto de todos los conjuntos que no se pertenecen a sí mismos, y ese conjunto se pertenece a sí mismo si y solo si no se pertenece: una contradicción, la <b>paradoja de Russell</b>. Frege agregó un apéndice reconociendo que el fundamento de su obra se tambaleaba. Russell y Alfred North Whitehead intentaron reparar el logicismo en los tres tomos de <i>Principia Mathematica</i> (1910-1913), con una teoría de tipos que prohibía esas construcciones.</p><p><b>David Hilbert</b> propuso en los años veinte otro camino: formalizar la matemática en sistemas de axiomas y demostrar, con métodos finitos e indiscutibles, que esos sistemas eran consistentes y completos. Con Wilhelm Ackermann planteó en 1928 el <b>problema de la decisión</b> (<i>Entscheidungsproblem</i>): ¿existe un procedimiento mecánico que decida si una fórmula es válida?</p><p>Las respuestas llegaron rápido, y no fueron las que Hilbert esperaba. En 1930, Kurt Gödel demostró la completitud de la lógica de primer orden, una buena noticia; en 1931, sus teoremas de incompletitud mostraron que ningún sistema consistente que contenga la aritmética puede demostrar todas sus verdades ni su propia consistencia. En 1936, Alonzo Church y Alan Turing, cada uno por su lado, demostraron que el problema de la decisión no tiene solución. Para responderlo, Turing tuvo que definir qué es un «procedimiento mecánico», y así inventó la máquina que lleva su nombre. La computadora nació, en parte, de una pregunta de lógica.</p></div><figure class="fig fig-esquema" id="01-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:760px" role="img" aria-label="Línea de tiempo: arriba, la lógica de Leibniz hacia 1685 a Church y Turing en 1936, pasando por Boole, Frege, la paradoja de Russell, Principia Mathematica, el problema de la decisión y los teoremas de Gödel; abajo, la tecnología que tomó esas ideas, de los circuitos de Shannon en 1937 a los solucionadores SAT y SMT y los asistentes de demostración de hoy">
+<defs><marker id="l1d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b k-tra">LA LÓGICA SE VUELVE MATEMÁTICA</text>
+<path d="M30 150L880 150" class="ln" style="stroke-width:2" marker-end="url(#l1d2-m)"/>
+<g class="t t-s" text-anchor="middle">
+<circle cx="60" cy="150" r="6" class="c-tra"/><text x="60" y="172" class="t t-s t-b">1685</text>
+<text x="60" y="78" class="t t-s t-b">Leibniz</text><text x="60" y="94" class="t t-s">característica</text><text x="60" y="110" class="t t-s">universal</text>
+<circle cx="155" cy="150" r="6" class="c-tra"/><text x="155" y="172" class="t t-s t-b">1847 · 1854</text>
+<text x="155" y="44" class="t t-s t-b">Boole</text><text x="155" y="60" class="t t-s">álgebra de</text><text x="155" y="76" class="t t-s">la lógica</text><path d="M155 84L155 142" class="ln ln-d"/>
+<circle cx="250" cy="150" r="6" class="c-tra"/><text x="250" y="172" class="t t-s t-b">1879</text>
+<text x="250" y="78" class="t t-s t-b">Frege</text><text x="250" y="94" class="t t-s">Begriffsschrift</text><text x="250" y="110" class="t t-s k-tra">[caps. 1 y 4]</text>
+<circle cx="345" cy="150" r="6" class="c-fis"/><text x="345" y="172" class="t t-s t-b">1902</text>
+<text x="345" y="44" class="t t-s t-b">Russell</text><text x="345" y="60" class="t t-s">la paradoja</text><text x="345" y="76" class="t t-s">de los conjuntos</text><path d="M345 84L345 142" class="ln ln-d"/>
+<circle cx="440" cy="150" r="6" class="c-tra"/><text x="440" y="172" class="t t-s t-b">1910-1913</text>
+<text x="440" y="78" class="t t-s t-b">Principia</text><text x="440" y="94" class="t t-s">Mathematica</text><text x="440" y="110" class="t t-s">tipos</text>
+<circle cx="535" cy="150" r="6" class="c-tra"/><text x="535" y="172" class="t t-s t-b">1928</text>
+<text x="535" y="44" class="t t-s t-b">Hilbert y</text><text x="535" y="60" class="t t-s">Ackermann: el</text><text x="535" y="76" class="t t-s">problema de la</text><text x="535" y="92" class="t t-s">decisión</text><path d="M535 100L535 142" class="ln ln-d"/>
+<circle cx="630" cy="150" r="6" class="c-tra"/><text x="630" y="172" class="t t-s t-b">1930</text>
+<text x="630" y="94" class="t t-s t-b">Gödel</text><text x="630" y="110" class="t t-s">completitud</text><text x="630" y="126" class="t t-s k-tra">[cap. 6]</text>
+<circle cx="725" cy="150" r="6" class="c-fis"/><text x="725" y="172" class="t t-s t-b">1931</text>
+<text x="725" y="44" class="t t-s t-b">Gödel</text><text x="725" y="60" class="t t-s">incompletitud</text><text x="725" y="76" class="t t-s k-tra">[cap. 6]</text><path d="M725 84L725 142" class="ln ln-d"/>
+<circle cx="820" cy="150" r="6" class="c-fis"/><text x="820" y="172" class="t t-s t-b">1936</text>
+<text x="820" y="78" class="t t-s t-b">Church y Turing</text><text x="820" y="94" class="t t-s">la decisión es</text><text x="820" y="110" class="t t-s">imposible</text>
+</g>
+<text x="20" y="214" class="t t-xs t-b k-enl">LA TECNOLOGÍA LA HEREDA</text>
+<path d="M30 290L880 290" class="ln s-enl" style="stroke-width:2" marker-end="url(#l1d2-m)"/>
+<g text-anchor="middle">
+<circle cx="120" cy="290" r="6" class="c-enl"/><text x="120" y="312" class="t t-s t-b">1937</text>
+<text x="120" y="248" class="t t-s t-b">Shannon</text><text x="120" y="264" class="t t-s">circuitos de relés</text>
+<circle cx="270" cy="290" r="6" class="c-enl"/><text x="270" y="312" class="t t-s t-b">1945</text>
+<text x="270" y="332" class="t t-s">computadoras de</text><text x="270" y="348" class="t t-s">programa almacenado</text>
+<circle cx="420" cy="290" r="6" class="c-enl"/><text x="420" y="312" class="t t-s t-b">1971</text>
+<text x="420" y="264" class="t t-s">Cook: SAT <tspan class="k-enl">[caps. 2 y 9]</tspan></text>
+<circle cx="570" cy="290" r="6" class="c-enl"/><text x="570" y="312" class="t t-s t-b">1972</text>
+<text x="570" y="332" class="t t-s">Prolog <tspan class="k-enl">[cap. 8]</tspan></text>
+<circle cx="740" cy="290" r="6" class="c-enl"/><text x="740" y="312" class="t t-s t-b">hoy</text>
+<text x="740" y="248" class="t t-s">SAT, SMT, verificación</text><text x="740" y="264" class="t t-s">y Lean <tspan class="k-enl">[caps. 9 a 13]</tspan></text>
+</g>
+</svg></div><figcaption><b>De Leibniz a la computadora, en una línea de tiempo.</b> Arriba, los hitos de la lógica: la característica universal de Leibniz (hacia 1685), el álgebra de Boole (1847 y 1854), la <i>Begriffsschrift</i> de Frege (1879), la carta de Russell (1902), <i>Principia Mathematica</i> (1910-1913), el programa de Hilbert y el problema de la decisión (1928), la completitud de Gödel (1930), la incompletitud (1931) y Church y Turing (1936). Abajo, en verde, lo que la tecnología heredó: los circuitos de relés de Shannon (1937), las computadoras de programa almacenado (1945), el problema SAT de Cook (1971), Prolog (1972) y, hoy, los solucionadores SAT y SMT y los asistentes de demostración. En ámbar, los tres golpes a los fundamentos: la paradoja de Russell, la incompletitud y la indecidibilidad. Los capítulos del curso que retoman cada hito van entre corchetes.</figcaption></figure><div class="prose"><p>El capítulo 6 vuelve sobre Gödel, Church y Turing; este se queda con la parte más sencilla de la historia, la <b>lógica proposicional</b> (<i>propositional logic</i>), donde los átomos son afirmaciones enteras que son verdaderas o falsas.</p></div></section>
+<section><h2>Alfabeto, conectivos y fórmulas bien formadas</h2><div class="prose"><p>El lenguaje de la lógica proposicional se construye como se construye un lenguaje de programación: primero el alfabeto, después las reglas de formación.</p></div><div class="enunciado enunciado-definicion" id="c1-alfabeto"><p class="enunciado-t"><b>Definición 1.1</b> <span class="nombre">(alfabeto de la lógica proposicional)</span></p><p>El <b>alfabeto</b> (<i>alphabet</i>) tiene tres clases de símbolos:</p><ol class="steps"><li><span>un conjunto infinito numerable <span class="math">\mathrm{Var}</span> de <b>variables proposicionales</b> (<i>propositional variables</i>): <span class="math">p, q, r, a, b, c, p_1, p_2, \dots</span>;</span></li><li><span>la <b>constante</b> <span class="math">\bot</span> (lo falso) y los <b>conectivos</b> (<i>connectives</i>): <span class="math">\neg</span> (no), <span class="math">\wedge</span> (y), <span class="math">\vee</span> (o), <span class="math">\to</span> (si… entonces) y <span class="math">\leftrightarrow</span> (si y solo si);</span></li><li><span>los <b>paréntesis</b> <span class="math">(</span> y <span class="math">)</span>.</span></li></ol></div><div class="prose"><p>Una variable proposicional representa una afirmación entera que puede ser verdadera o falsa, sin mirar su estructura interna: en el acertijo, <span class="math">a</span> es «Alma es caballero», <span class="math">b</span> es «Benito es caballero» y <span class="math">c</span> es «Celia es caballero». El conectivo <span class="math">\neg</span> es <b>unario</b> (toma una fórmula) y los otros cuatro son <b>binarios</b> (toman dos).</p></div><div class="enunciado enunciado-definicion" id="c1-fbf"><p class="enunciado-t"><b>Definición 1.2</b> <span class="nombre">(fórmulas bien formadas)</span></p><p>El conjunto <span class="math">\mathrm{Form}</span> de las <b>fórmulas bien formadas</b> (<i>well-formed formulas</i>, abreviado fbf) es el menor conjunto de cadenas del alfabeto tal que:</p><ol class="steps"><li><span>cada variable <span class="math">p \in \mathrm{Var}</span> y la constante <span class="math">\bot</span> son fórmulas, llamadas <b>atómicas</b> (<i>atomic</i>);</span></li><li><span>si <span class="math">\varphi</span> es una fórmula, <span class="math">\neg\varphi</span> es una fórmula;</span></li><li><span>si <span class="math">\varphi</span> y <span class="math">\psi</span> son fórmulas y <span class="math">\circ</span> es uno de <span class="math">\wedge, \vee, \to, \leftrightarrow</span>, entonces <span class="math">(\varphi \circ \psi)</span> es una fórmula.</span></li></ol></div><div class="prose"><p>Las letras griegas <span class="math">\varphi</span>, <span class="math">\psi</span>, <span class="math">\chi</span> no son símbolos del lenguaje: son <b>metavariables</b>, nombres que usamos al hablar del lenguaje para referirnos a cualquier fórmula. «El menor conjunto» es la cláusula de cierre: nada es fórmula si no se obtiene aplicando las reglas un número finito de veces. Es una definición recursiva de un conjunto, como las de las cadenas y los árboles de <a href="https://aaramirez.github.io/matematicas-discretas/01-induccion-y-recursion.html" target="_blank" rel="noopener">Matemáticas discretas</a>, y por eso sus propiedades se demuestran por <b>inducción estructural</b> (<i>structural induction</i>): se comprueban en las fórmulas atómicas y se muestra que cada regla las conserva. Esa técnica está desarrollada allí; aquí la usamos.</p><p>Por ejemplo, <span class="math">((p \wedge q) \to \neg r)</span> es una fórmula: <span class="math">p</span>, <span class="math">q</span> y <span class="math">r</span> lo son por la regla 1; <span class="math">(p \wedge q)</span> y <span class="math">\neg r</span>, por las reglas 3 y 2; y la cadena completa, por la regla 3. En cambio, <span class="math">p \wedge \wedge q</span>, <span class="math">(p \neg q)</span> y <span class="math">(p \wedge q</span> no lo son: ninguna sucesión de reglas las produce.</p><p>En notación <b>BNF</b> (<i>Backus-Naur form</i>, la forma de Backus y Naur con que se escriben las gramáticas de los lenguajes de programación desde ALGOL 60), la definición entera cabe en una línea:</p><div class="math-display">\varphi \;::=\; p \;\mid\; \bot \;\mid\; \neg\varphi \;\mid\; (\varphi \wedge \varphi) \;\mid\; (\varphi \vee \varphi) \;\mid\; (\varphi \to \varphi) \;\mid\; (\varphi \leftrightarrow \varphi)</div><p>La pregunta delicada es si cada fórmula se puede leer <b>de una sola manera</b>. Si una misma cadena pudiera construirse de dos formas distintas, como la frase «Alma miente y Benito miente o Celia miente», no sabríamos qué significa. Los paréntesis de la regla 3 están ahí para evitarlo, y hay que demostrar que bastan. Para eso contamos paréntesis: el <b>peso</b> de una cadena es su número de paréntesis que abren menos su número de paréntesis que cierran.</p></div><div class="enunciado enunciado-lema" id="c1-peso"><p class="enunciado-t"><b>Lema 1.3</b> <span class="nombre">(peso de las fórmulas y de sus prefijos)</span></p><p>(a) Toda fórmula tiene peso 0. (b) Todo prefijo propio y no vacío de una fórmula tiene peso positivo, o está formado solo por símbolos <span class="math">\neg</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c1-peso">Lema 1.3</a></summary><p>Por inducción estructural.</p><p>(a) Una fórmula atómica no tiene paréntesis. Si <span class="math">\varphi</span> tiene peso 0, <span class="math">\neg\varphi</span> también. Si <span class="math">\varphi</span> y <span class="math">\psi</span> tienen peso 0, <span class="math">(\varphi \circ \psi)</span> tiene peso <span class="math">1 + 0 + 0 + 0 - 1 = 0</span>.</p><p>(b) Una fórmula atómica tiene un solo símbolo, así que no tiene prefijos propios no vacíos. Los prefijos propios no vacíos de <span class="math">\neg\varphi</span> son <span class="math">\neg</span>, que está formado solo por <span class="math">\neg</span>, y <span class="math">\neg\pi</span> con <span class="math">\pi</span> un prefijo propio no vacío de <span class="math">\varphi</span>; por la hipótesis inductiva, <span class="math">\pi</span> tiene peso positivo o solo tiene <span class="math">\neg</span>, y lo mismo vale para <span class="math">\neg\pi</span>. Los prefijos propios de <span class="math">(\varphi \circ \psi)</span> son de cuatro tipos: <span class="math">(</span>, de peso 1; <span class="math">(\pi</span> con <span class="math">\pi</span> prefijo no vacío de <span class="math">\varphi</span> (propio o el propio <span class="math">\varphi</span>), de peso <span class="math">1 + w(\pi) \ge 1</span>, porque por la hipótesis o por (a) <span class="math">w(\pi) \ge 0</span>; <span class="math">(\varphi\circ</span>, de peso 1; y <span class="math">(\varphi \circ \pi</span> con <span class="math">\pi</span> prefijo no vacío de <span class="math">\psi</span>, de peso <span class="math">1 + 0 + w(\pi) \ge 1</span>. El único prefijo que vuelve a peso 0 es la fórmula entera, que no es propio. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-corolario" id="c1-prefijo"><p class="enunciado-t"><b>Corolario 1.4</b> <span class="nombre">(ningún prefijo propio es fórmula)</span></p><p>Si <span class="math">\varphi</span> es una fórmula, ningún prefijo propio y no vacío de <span class="math">\varphi</span> es una fórmula.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c1-prefijo">Corolario 1.4</a></summary><p>Si un prefijo propio <span class="math">\pi</span> de <span class="math">\varphi</span> fuera fórmula, por el lema tendría peso 0 (por la parte a) y, a la vez, peso positivo o solo símbolos <span class="math">\neg</span> (por la parte b). Lo primero descarta el peso positivo, así que <span class="math">\pi</span> estaría formada solo por <span class="math">\neg</span>. Pero toda fórmula contiene al menos un símbolo atómico (es inmediato por inducción estructural), así que <span class="math">\pi</span> no es fórmula. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-teorema" id="c1-lectura-unica"><p class="enunciado-t"><b>Teorema 1.5</b> <span class="nombre">(lectura única)</span></p><p>Toda fórmula <span class="math">\varphi</span> cumple exactamente uno de estos casos: es atómica; es <span class="math">\neg\psi</span> para una única fórmula <span class="math">\psi</span>; o es <span class="math">(\psi \circ \chi)</span> para un único conectivo binario <span class="math">\circ</span> y únicas fórmulas <span class="math">\psi</span> y <span class="math">\chi</span>.</p></div><div class="prose"><p>La idea de la demostración: el primer símbolo dice en qué caso estamos, y si una fórmula se pudiera partir de dos maneras, una de las dos partes izquierdas sería un prefijo propio de la otra, lo que el corolario prohíbe.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c1-lectura-unica">Teorema 1.5</a></summary><p>Por la definición, toda fórmula está en alguno de los tres casos. Son excluyentes porque empiezan con símbolos distintos: un símbolo atómico, <span class="math">\neg</span> o <span class="math">(</span>. En el caso <span class="math">\neg\psi</span>, la fórmula <span class="math">\psi</span> es la cadena que sigue al primer símbolo, así que es única. En el tercer caso, supongamos que <span class="math">(\psi \circ \chi) = (\psi' \circ' \chi')</span>. Quitando el primer paréntesis, las cadenas <span class="math">\psi \circ \chi)</span> y <span class="math">\psi' \circ' \chi')</span> son iguales, así que <span class="math">\psi</span> y <span class="math">\psi'</span> son prefijos de la misma cadena y uno es prefijo del otro. Si fueran distintas, una sería prefijo propio y no vacío de la otra, y las dos son fórmulas: contradice el corolario <a class="ref" href="#c1-prefijo">Corolario 1.4</a>. Luego <span class="math">\psi = \psi'</span>; el símbolo siguiente da <span class="math">\circ = \circ'</span>, y lo que queda antes del último paréntesis da <span class="math">\chi = \chi'</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El teorema de lectura única (<i>unique readability</i>) es lo que permite definir funciones sobre las fórmulas por recursión: el número de conectivos, la profundidad, el conjunto de variables y, sobre todo, el valor de verdad. Si una fórmula pudiera leerse de dos maneras, una definición recursiva podría darle dos valores. Todos los analizadores de lenguajes de programación dependen de una propiedad análoga de su gramática.</p></div></section>
+<section><h2>Árboles sintácticos y precedencia de los conectivos</h2><div class="prose"><p>Por el teorema de lectura única, cada fórmula tiene una descomposición única, y esa descomposición se dibuja como un <b>árbol sintáctico</b> (<i>syntax tree</i>, o <i>parse tree</i>): la raíz es el <b>conectivo principal</b> (<i>main connective</i>), el último que se aplicó; sus hijos son los árboles de las subfórmulas; las hojas son las fórmulas atómicas. Las <b>subfórmulas</b> (<i>subformulas</i>) de <span class="math">\varphi</span> son las fórmulas que aparecen como nodos de su árbol, incluida la propia <span class="math">\varphi</span>.</p><p>Con todos los paréntesis, las fórmulas se vuelven ilegibles: el dicho de Alma, escrito con la regla 3 al pie de la letra, es <span class="math">(a \leftrightarrow ((\neg a \vee \neg b) \vee \neg c))</span>. Por eso se adoptan <b>convenciones de precedencia</b> (<i>precedence</i>), como en la aritmética, donde <span class="math">2 + 3 \cdot 4</span> es <span class="math">2 + (3 \cdot 4)</span>:</p><ol class="steps"><li><span>Se omiten los paréntesis externos.</span></li><li><span>Los conectivos ligan con esta fuerza, de mayor a menor: <span class="math">\neg</span>, <span class="math">\wedge</span>, <span class="math">\vee</span>, <span class="math">\to</span>, <span class="math">\leftrightarrow</span>.</span></li><li><span><span class="math">\wedge</span> y <span class="math">\vee</span> asocian a la izquierda: <span class="math">p \vee q \vee r</span> es <span class="math">((p \vee q) \vee r)</span>.</span></li><li><span><span class="math">\to</span> asocia a la derecha: <span class="math">p \to q \to r</span> es <span class="math">(p \to (q \to r))</span>.</span></li></ol><p>Con estas reglas, el dicho de Alma se escribe <span class="math">a \leftrightarrow \neg a \vee \neg b \vee \neg c</span>, aunque aquí preferimos dejar un par de paréntesis para que se lea sin esfuerzo: <span class="math">a \leftrightarrow (\neg a \vee \neg b \vee \neg c)</span>. Las convenciones son abreviaturas: la fórmula «oficial» sigue siendo la de todos los paréntesis, y no todos los libros usan el mismo orden (algunos ponen <span class="math">\wedge</span> y <span class="math">\vee</span> al mismo nivel y exigen paréntesis entre ellos). Cuando hay duda, se ponen paréntesis.</p></div><figure class="fig fig-esquema" id="01-diagrama-3"><div class="lienzo"><svg viewBox="0 0 820 410" style="min-width:660px" role="img" aria-label="Árbol sintáctico del dicho de Alma, a ↔ (¬a ∨ ¬b ∨ ¬c): la raíz es el bicondicional, con la hoja a a la izquierda y a la derecha una disyunción cuyo primer hijo es otra disyunción, porque ∨ asocia a la izquierda; debajo de cada negación cuelga una variable. Tiene 10 nodos, 4 hojas, profundidad 4 y 9 subfórmulas distintas">
+<rect x="14" y="14" width="250" height="196" rx="12" class="caja"/>
+<text x="28" y="38" class="t t-xs t-b k-tra">EL DICHO DE ALMA</text>
+<text style="font-family:var(--f-body)" x="28" y="62" class="t">a ↔ (¬a ∨ ¬b ∨ ¬c)</text>
+<text x="28" y="88" class="t t-s t-m">con todos los paréntesis:</text>
+<text style="font-family:var(--f-body)" x="28" y="106" class="t t-s">(a ↔ ((¬a ∨ ¬b) ∨ ¬c))</text>
+<text x="28" y="136" class="t t-s">nodos: <tspan class="t-b">10</tspan>   hojas: <tspan class="t-b">4</tspan></text>
+<text x="28" y="156" class="t t-s">profundidad: <tspan class="t-b">4</tspan></text>
+<text x="28" y="176" class="t t-s">subfórmulas distintas: <tspan class="t-b">9</tspan></text>
+<text style="font-family:var(--f-body)" x="28" y="196" class="t t-s t-m">conectivo principal: ↔</text>
+<g class="ln">
+<path d="M480 50L330 130M480 50L610 130M610 130L510 210M610 130L720 210M510 210L430 290M510 210L590 290M720 210L720 290M430 290L430 370M590 290L590 370"/>
+</g>
+<circle cx="480" cy="50" r="18" class="c-tra"/><text style="font-family:var(--f-body)" x="480" y="55" class="t t-b" text-anchor="middle">↔</text>
+<circle cx="330" cy="130" r="18" class="c-enl"/><text x="330" y="135" class="t t-b" text-anchor="middle">a</text>
+<circle cx="610" cy="130" r="18" class="c-tra"/><text x="610" y="135" class="t t-b" text-anchor="middle">∨</text>
+<circle cx="510" cy="210" r="18" class="c-tra"/><text x="510" y="215" class="t t-b" text-anchor="middle">∨</text>
+<circle cx="720" cy="210" r="18" class="c-tra"/><text x="720" y="215" class="t t-b" text-anchor="middle">¬</text>
+<circle cx="430" cy="290" r="18" class="c-tra"/><text x="430" y="295" class="t t-b" text-anchor="middle">¬</text>
+<circle cx="590" cy="290" r="18" class="c-tra"/><text x="590" y="295" class="t t-b" text-anchor="middle">¬</text>
+<circle cx="720" cy="290" r="18" class="c-enl"/><text x="720" y="295" class="t t-b" text-anchor="middle">c</text>
+<circle cx="430" cy="370" r="18" class="c-enl"/><text x="430" y="375" class="t t-b" text-anchor="middle">a</text>
+<circle cx="590" cy="370" r="18" class="c-enl"/><text x="590" y="375" class="t t-b" text-anchor="middle">b</text>
+<g class="t t-s t-m" text-anchor="end">
+<text x="800" y="54">profundidad 0</text><text x="800" y="134">1</text><text x="800" y="214">2</text><text x="800" y="294">3</text><text x="800" y="374">4</text>
+</g>
+<text x="634" y="102" class="t t-s k-tra">(¬a ∨ ¬b) ∨ ¬c</text>
+<text x="400" y="200" class="t t-s k-tra" text-anchor="end">¬a ∨ ¬b</text>
+<text x="200" y="250" class="t t-s t-m">∨ asocia a la izquierda:</text>
+<text x="200" y="266" class="t t-s t-m">el ∨ de abajo se aplicó primero</text>
+</svg></div><figcaption><b>El árbol sintáctico del dicho de Alma.</b> La fórmula <span class="math">a \leftrightarrow (\neg a \vee \neg b \vee \neg c)</span> tiene como conectivo principal el <span class="math">\leftrightarrow</span> de la raíz. Su hijo izquierdo es la hoja <span class="math">a</span>; el derecho es un <span class="math">\vee</span> cuyo primer hijo es otro <span class="math">\vee</span>, porque <span class="math">\vee</span> asocia a la izquierda. Debajo de cada <span class="math">\neg</span> cuelga una variable. Los números junto a cada nodo indican la profundidad: el árbol tiene 10 nodos, 4 hojas y profundidad 4. Tiene 9 subfórmulas distintas, porque la hoja <span class="math">a</span> aparece dos veces.</figcaption></figure><figure class="fig fig-comparacion" id="01-diagrama-4"><div class="lienzo"><svg viewBox="0 0 760 330" style="min-width:600px" role="img" aria-label="Una cadena, dos árboles: p ∧ q ∨ r leído como (p ∧ q) ∨ r, que dicta la convención, y como p ∧ (q ∨ r); con p falso y r verdadero el primero vale verdadero y el segundo, falso">
+<text x="20" y="28" class="t t-xs t-b k-tra">LA CADENA</text>
+<text x="380" y="30" class="t t-mono t-b" text-anchor="middle">p ∧ q ∨ r</text>
+<rect x="14" y="44" width="356" height="212" rx="12" class="caja"/>
+<rect x="390" y="44" width="356" height="212" rx="12" class="caja"/>
+<text x="28" y="66" class="t t-xs t-b k-enl">LA CONVENCIÓN: (p ∧ q) ∨ r</text>
+<text x="404" y="66" class="t t-xs t-b k-fis">LA OTRA LECTURA: p ∧ (q ∨ r)</text>
+<path d="M192 90L132 150M192 90L252 150M132 150L92 210M132 150L172 210" class="ln"/>
+<circle cx="192" cy="90" r="17" class="c-enl"/><text x="192" y="95" class="t t-b" text-anchor="middle">∨</text>
+<circle cx="132" cy="150" r="17" class="c-tra"/><text x="132" y="155" class="t t-b" text-anchor="middle">∧</text>
+<circle cx="252" cy="150" r="17" class="c-tra"/><text x="252" y="155" class="t t-b" text-anchor="middle">r</text>
+<circle cx="92" cy="210" r="17" class="c-tra"/><text x="92" y="215" class="t t-b" text-anchor="middle">p</text>
+<circle cx="172" cy="210" r="17" class="c-tra"/><text x="172" y="215" class="t t-b" text-anchor="middle">q</text>
+<text x="220" y="90" class="t t-s k-enl t-b">V</text><text x="104" y="146" class="t t-s t-m t-b" text-anchor="end">F</text><text x="280" y="155" class="t t-s k-enl t-b">V</text><text x="64" y="215" class="t t-s t-m t-b" text-anchor="end">F</text><text x="200" y="215" class="t t-s t-m">?</text>
+<path d="M568 90L508 150M568 90L628 150M628 150L588 210M628 150L668 210" class="ln"/>
+<circle cx="568" cy="90" r="17" class="c-fis"/><text x="568" y="95" class="t t-b" text-anchor="middle">∧</text>
+<circle cx="508" cy="150" r="17" class="c-tra"/><text x="508" y="155" class="t t-b" text-anchor="middle">p</text>
+<circle cx="628" cy="150" r="17" class="c-tra"/><text x="628" y="155" class="t t-b" text-anchor="middle">∨</text>
+<circle cx="588" cy="210" r="17" class="c-tra"/><text x="588" y="215" class="t t-b" text-anchor="middle">q</text>
+<circle cx="668" cy="210" r="17" class="c-tra"/><text x="668" y="215" class="t t-b" text-anchor="middle">r</text>
+<text x="596" y="90" class="t t-s t-m t-b">F</text><text x="480" y="155" class="t t-s t-m t-b" text-anchor="end">F</text><text x="656" y="146" class="t t-s k-enl t-b">V</text><text x="560" y="215" class="t t-s t-m" text-anchor="end">?</text><text x="696" y="215" class="t t-s k-enl t-b">V</text>
+<text x="192" y="244" class="t t-s" text-anchor="middle">vale <tspan class="t-b k-enl">V</tspan>: basta con r</text>
+<text x="568" y="244" class="t t-s" text-anchor="middle">vale <tspan class="t-b">F</tspan>: p es falsa</text>
+<rect x="14" y="272" width="732" height="44" rx="10" class="c-red"/>
+<text x="380" y="292" class="t t-s t-b" text-anchor="middle">La valuación p = F, r = V (q cualquiera) separa los dos árboles.</text>
+<text x="380" y="308" class="t t-s" text-anchor="middle">Sin lectura única, «el valor de la fórmula» no estaría definido.</text>
+</svg></div><figcaption><b>Una cadena, dos árboles.</b> Sin paréntesis ni precedencia, «p ∧ q ∨ r» admite dos árboles. A la izquierda, el que dicta la convención (el <span class="math">\wedge</span> liga más): <span class="math">(p \wedge q) \vee r</span>. A la derecha, el otro: <span class="math">p \wedge (q \vee r)</span>. Abajo, la valuación <span class="math">p = \mathsf{F}</span>, <span class="math">r = \mathsf{V}</span> (con <span class="math">q</span> cualquiera) los separa: el árbol de la izquierda vale <span class="math">\mathsf{V}</span> y el de la derecha, <span class="math">\mathsf{F}</span>. Por eso la lectura única es necesaria antes de hablar de significado.</figcaption></figure><div class="prose"><p>Las mismas reglas rigen en los lenguajes de programación, y no siempre coinciden con las de la lógica. En Python, <code>not</code> liga más que <code>and</code>, que liga más que <code>or</code>, igual que <span class="math">\neg</span>, <span class="math">\wedge</span> y <span class="math">\vee</span>. En C y en JavaScript, <code>&amp;&amp;</code> liga más que <code>||</code>. Pero en C el <code>&amp;</code> de bits liga <b>menos</b> que la comparación <code>==</code>, así que <code>x &amp; 1 == 0</code> se lee como <code>x &amp; (1 == 0)</code>, un error clásico que los compiladores modernos señalan con una advertencia.</p><p>Un programa que convierte una cadena de símbolos en su árbol sintáctico se llama <b>analizador sintáctico</b> (<i>parser</i>). El más sencillo de escribir a mano es el <b>descendente recursivo</b> (<i>recursive descent</i>): una función por regla de la gramática, que se llaman entre sí. Así funcionan los analizadores de GCC y de Clang para C y C++, y Python usa desde la versión 3.9 un analizador de gramáticas PEG (<i>parsing expression grammar</i>). Los compiladores e intérpretes se estudian a fondo en <a href="https://aaramirez.github.io/compiladores/temario.html" target="_blank" rel="noopener">Compiladores</a>; aquí basta un analizador de veinte líneas.</p></div><div class="lab" id="01-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El analizador de fórmulas: escribe una fórmula y mira su árbol sintáctico, o el error si no está bien formada</h3></div><p class="hint">Escribe una fórmula con los botones de los conectivos o con su versión de teclado (<code>~</code> para ¬, <code>&amp;</code> para ∧, <code>|</code> para ∨, <code>-&gt;</code> para →, <code>&lt;-&gt;</code> para ↔). El laboratorio la analiza con las reglas de precedencia del capítulo y dibuja su árbol; la lectura da la fórmula con todos los paréntesis, el conectivo principal, el número de subfórmulas y la profundidad. Si la cadena no está bien formada, marca el símbolo donde falla. Prueba los ejemplos de la lista, y luego escribe «p ∧ q ∨ r» y «p ∧ (q ∨ r)» y compara los árboles.</p><style>
+[id="01-lab-1"] .ls11-entrada{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+[id="01-lab-1"] .ls11-entrada input{flex:1 1 240px;min-width:0;font:500 1.05rem var(--f-body);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="01-lab-1"] .ls11-sim button{font-family:var(--f-body);font-size:1rem;min-width:2.4em}
+[id="01-lab-1"] .ls11-arbol{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:120px}
+[id="01-lab-1"] .ls11-arbol svg{display:block;margin:0 auto;max-width:100%;height:auto}
+[id="01-lab-1"] .ls11-err{font-family:var(--f-display);background:var(--warm-soft);color:var(--ink);padding:1px 3px;border-radius:3px;outline:2px solid var(--warm)}
+</style>
+<div class="opciones">
+  <label>Ejemplos
+    <select id="ls11-ej">
+      <option value="a <-> (~a | ~b | ~c)">El dicho de Alma</option>
+      <option value="b <-> ~a">El dicho de Benito</option>
+      <option value="p & q | r" selected>p ∧ q ∨ r (la precedencia decide)</option>
+      <option value="p & (q | r)">p ∧ (q ∨ r)</option>
+      <option value="p -> q -> r">p → q → r (asocia a la derecha)</option>
+      <option value="~~p <-> p">¬¬p ↔ p</option>
+      <option value="(p -> q) & (q -> r) -> (p -> r)">La transitividad</option>
+      <option value="p & & q">Mal formada: p ∧ ∧ q</option>
+      <option value="(p | q">Mal formada: falta un paréntesis</option>
+      <option value="p q -> r">Mal formada: dos variables seguidas</option>
+    </select></label>
+</div>
+<div class="ls11-entrada">
+  <input id="ls11-in" type="text" spellcheck="false" autocomplete="off" aria-label="Fórmula" value="p & q | r">
+</div>
+<div class="btns ls11-sim" id="ls11-sim">
+  <button type="button" data-s="¬">¬</button><button type="button" data-s="∧">∧</button><button type="button" data-s="∨">∨</button><button type="button" data-s="→">→</button><button type="button" data-s="↔">↔</button><button type="button" data-s="(">(</button><button type="button" data-s=")">)</button><button type="button" data-s="⊥">⊥</button><button type="button" id="ls11-borrar">Borrar</button>
+</div>
+<div class="ls11-arbol" id="ls11-arbol" role="img" aria-label="Árbol sintáctico de la fórmula escrita"></div>
+<div class="legend"><span><i style="background:var(--c-tra)"></i>conectivo</span><span><i style="background:var(--c-enl)"></i>fórmula atómica (hoja)</span><span><i style="background:var(--accent)"></i>conectivo principal (raíz)</span></div>
+<div class="readout texto" id="ls11-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Crea la carpeta del curso y escribe un analizador descendente recursivo</h3></div><p>Vas a crear la carpeta <code>logica</code>, con un entorno virtual de Python, que usan las prácticas de todo el curso. Esta práctica no necesita bibliotecas externas; la del capítulo 2 agrega SymPy. Necesitas Python 3.10 o más reciente.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>mkdir $HOME\logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd $HOME\logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p ~/logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ~/logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>formulas.py</code> dentro de <code>logica</code>. La función <code>binaria</code> implementa la precedencia: solo acepta conectivos de un nivel igual o mayor que el que recibe.</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Un analizador de fórmulas proposicionales: del texto al árbol sintáctico.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python formulas.py</span>
+<span class="ln">"""</span>
+<span class="ln">import re</span>
+<span class="ln"></span>
+<span class="ln"># Precedencia: ¬ liga más que ∧, que liga más que ∨, luego → y al final ↔</span>
+<span class="ln">BINARIOS = {"↔": 1, "→": 2, "∨": 3, "∧": 4}</span>
+<span class="ln">ASCII = {"&lt;-&gt;": "↔", "-&gt;": "→", "|": "∨", "&amp;": "∧", "~": "¬"}</span>
+<span class="ln">TOKEN = re.compile(r"\s*(&lt;-&gt;|-&gt;|[|&amp;~()¬∧∨→↔⊥]|[a-z][0-9]*)")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def tokens(texto):</span>
+<span class="ln">    pos, salida = 0, []</span>
+<span class="ln">    texto = texto.rstrip()</span>
+<span class="ln">    while pos &lt; len(texto):</span>
+<span class="ln">        m = TOKEN.match(texto, pos)</span>
+<span class="ln">        if not m:</span>
+<span class="ln">            raise SyntaxError(f"símbolo desconocido en la posición {pos}: {texto[pos:]!r}")</span>
+<span class="ln">        salida.append(ASCII.get(m.group(1), m.group(1)))</span>
+<span class="ln">        pos = m.end()</span>
+<span class="ln">    return salida</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def analizar(texto):</span>
+<span class="ln">    """Devuelve el árbol como tuplas: ('p',), ('¬', A) o ('∧', A, B)."""</span>
+<span class="ln">    t = tokens(texto)</span>
+<span class="ln">    i = 0</span>
+<span class="ln"></span>
+<span class="ln">    def ver():</span>
+<span class="ln">        return t[i] if i &lt; len(t) else None</span>
+<span class="ln"></span>
+<span class="ln">    def binaria(nivel_min):</span>
+<span class="ln">        nonlocal i</span>
+<span class="ln">        izq = unaria()</span>
+<span class="ln">        while ver() in BINARIOS and BINARIOS[ver()] &gt;= nivel_min:</span>
+<span class="ln">            op = t[i]</span>
+<span class="ln">            i += 1</span>
+<span class="ln">            # → es asociativa a la derecha; ∧, ∨ y ↔, a la izquierda</span>
+<span class="ln">            der = binaria(BINARIOS[op] if op == "→" else BINARIOS[op] + 1)</span>
+<span class="ln">            izq = (op, izq, der)</span>
+<span class="ln">        return izq</span>
+<span class="ln"></span>
+<span class="ln">    def unaria():</span>
+<span class="ln">        nonlocal i</span>
+<span class="ln">        s = ver()</span>
+<span class="ln">        if s == "¬":</span>
+<span class="ln">            i += 1</span>
+<span class="ln">            return ("¬", unaria())</span>
+<span class="ln">        if s == "(":</span>
+<span class="ln">            i += 1</span>
+<span class="ln">            dentro = binaria(1)</span>
+<span class="ln">            if ver() != ")":</span>
+<span class="ln">                raise SyntaxError(f"falta ')' en el símbolo {i + 1}")</span>
+<span class="ln">            i += 1</span>
+<span class="ln">            return dentro</span>
+<span class="ln">        if s is not None and (s == "⊥" or s[0].isalpha()):</span>
+<span class="ln">            i += 1</span>
+<span class="ln">            return (s,)</span>
+<span class="ln">        raise SyntaxError(f"se esperaba una variable, '¬' o '(' en el símbolo {i + 1}, y llegó {s!r}")</span>
+<span class="ln"></span>
+<span class="ln">    arbol = binaria(1)</span>
+<span class="ln">    if i != len(t):</span>
+<span class="ln">        raise SyntaxError(f"sobra {t[i]!r} en el símbolo {i + 1}")</span>
+<span class="ln">    return arbol</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def con_parentesis(a):</span>
+<span class="ln">    if len(a) == 1:</span>
+<span class="ln">        return a[0]</span>
+<span class="ln">    if a[0] == "¬":</span>
+<span class="ln">        return "¬" + con_parentesis(a[1])</span>
+<span class="ln">    return f"({con_parentesis(a[1])} {a[0]} {con_parentesis(a[2])})"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def dibujar(a, sangria=""):</span>
+<span class="ln">    print(sangria + a[0])</span>
+<span class="ln">    for hijo in a[1:]:</span>
+<span class="ln">        dibujar(hijo, sangria + "   ")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == "__main__":   # al importarlo desde otro programa, no corre los ejemplos</span>
+<span class="ln">    for f in ["p &amp; q | r", "p -&gt; q -&gt; r", "a &lt;-&gt; ~a | ~b | ~c", "~(p | q", "p q"]:</span>
+<span class="ln">        try:</span>
+<span class="ln">            arbol = analizar(f)</span>
+<span class="ln">            print(f"{f}  =&gt;  {con_parentesis(arbol)}")</span>
+<span class="ln">            dibujar(arbol, "   ")</span>
+<span class="ln">        except SyntaxError as e:</span>
+<span class="ln">            print(f"{f}  =&gt;  error: {e}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 89 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python formulas.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 formulas.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> <code>p &amp; q | r</code> sale como <code>((p ∧ q) ∨ r)</code>, porque ∧ liga más; <code>p -&gt; q -&gt; r</code> agrupa a la derecha, <code>(p → (q → r))</code>, y el dicho de Alma agrupa los ∨ a la izquierda, como en la figura del árbol. Los dos últimos casos no llegan a tener árbol: falta un paréntesis y sobra una variable, y el error dice en qué símbolo. Cada función del programa corresponde a una regla de la gramática, y la recursión de <code>unaria</code> y <code>binaria</code> sigue la recursión de la definición de fórmula. El capítulo 3 reusa este analizador para un demostrador automático. Si la consola de Windows muestra mal los símbolos, ejecuta antes <code>chcp 65001</code>.</p></div></section>
+<section><h2>Valuaciones y la semántica de cada conectivo</h2><div class="prose"><p>Hasta aquí, las fórmulas son dibujos sin significado. La semántica empieza con una decisión: cada variable vale <b>verdadero</b> o <b>falso</b>, y nada más. Es el principio de <b>bivalencia</b> (<i>bivalence</i>). Escribimos los valores de verdad como <span class="math">1</span> (verdadero, <span class="math">\mathsf{V}</span>) y <span class="math">0</span> (falso, <span class="math">\mathsf{F}</span>), como Boole.</p></div><div class="enunciado enunciado-definicion" id="c1-valuacion"><p class="enunciado-t"><b>Definición 1.6</b> <span class="nombre">(valuación)</span></p><p>Una <b>valuación</b> (<i>valuation</i>, también <i>truth assignment</i>) es una función <span class="math">v : \mathrm{Var} \to \{0, 1\}</span>. Su <b>extensión</b> a todas las fórmulas, <span class="math">\bar v : \mathrm{Form} \to \{0, 1\}</span>, se define por recursión:</p><div class="math-display">\begin{aligned}
+\bar v(p) &amp;= v(p), &amp; \bar v(\bot) &amp;= 0, &amp; \bar v(\neg\varphi) &amp;= 1 - \bar v(\varphi),\\
+\bar v(\varphi \wedge \psi) &amp;= \min\big(\bar v(\varphi), \bar v(\psi)\big), &amp; \bar v(\varphi \vee \psi) &amp;= \max\big(\bar v(\varphi), \bar v(\psi)\big), \\
+\bar v(\varphi \to \psi) &amp;= \max\big(1 - \bar v(\varphi), \bar v(\psi)\big), &amp; \bar v(\varphi \leftrightarrow \psi) &amp;= 1 \text{ si y solo si } \bar v(\varphi) = \bar v(\psi).
+\end{aligned}</div><p>Si <span class="math">\bar v(\varphi) = 1</span> decimos que <span class="math">v</span> <b>satisface</b> <span class="math">\varphi</span>, o que es un <b>modelo</b> de <span class="math">\varphi</span>, y escribimos <span class="math">v \models \varphi</span>.</p></div><div class="enunciado enunciado-teorema" id="c1-extension"><p class="enunciado-t"><b>Teorema 1.7</b> <span class="nombre">(la extensión existe y es única)</span></p><p>Para cada valuación <span class="math">v</span> existe una y solo una función <span class="math">\bar v : \mathrm{Form} \to \{0,1\}</span> que cumple las igualdades de la definición.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c1-extension">Teorema 1.7</a></summary><p><b>Unicidad.</b> Si <span class="math">\bar v</span> y <span class="math">\bar v'</span> cumplen las igualdades, se demuestra <span class="math">\bar v(\varphi) = \bar v'(\varphi)</span> por inducción estructural: en las atómicas las dos valen <span class="math">v(p)</span> o <span class="math">0</span>, y en <span class="math">\neg\varphi</span> o en <span class="math">\varphi \circ \psi</span> las dos se calculan con la misma operación a partir de valores que, por la hipótesis inductiva, coinciden.</p><p><b>Existencia.</b> Se define <span class="math">\bar v(\varphi)</span> por recursión sobre el número de conectivos de <span class="math">\varphi</span>. Si <span class="math">\varphi</span> es atómica, el valor está dado. Si no, por el teorema de lectura única <a class="ref" href="#c1-lectura-unica">Teorema 1.5</a> <span class="math">\varphi</span> es <span class="math">\neg\psi</span> o <span class="math">(\psi \circ \chi)</span> de una sola manera, con <span class="math">\psi</span> y <span class="math">\chi</span> de menos conectivos, cuyos valores ya están definidos; se aplica la igualdad correspondiente. Como la descomposición es única, a cada fórmula le toca exactamente una igualdad y el valor queda bien definido. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Fíjate dónde se usó la lectura única: sin ella, la cadena «p ∧ q ∨ r» tendría dos descomposiciones y dos valores posibles, como en la figura de los dos árboles. La segunda propiedad básica dice que el valor de una fórmula solo depende de sus propias variables, lo que justifica las tablas de verdad del capítulo siguiente.</p></div><div class="enunciado enunciado-lema" id="c1-coincidencia"><p class="enunciado-t"><b>Lema 1.8</b> <span class="nombre">(coincidencia)</span></p><p>Si dos valuaciones <span class="math">v</span> y <span class="math">w</span> coinciden en las variables que aparecen en <span class="math">\varphi</span>, entonces <span class="math">\bar v(\varphi) = \bar w(\varphi)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c1-coincidencia">Lema 1.8</a></summary><p>Por inducción estructural. Si <span class="math">\varphi</span> es una variable <span class="math">p</span>, por hipótesis <span class="math">v(p) = w(p)</span>; si es <span class="math">\bot</span>, las dos valen 0. Si <span class="math">\varphi = \neg\psi</span>, las variables de <span class="math">\psi</span> son las de <span class="math">\varphi</span>, así que <span class="math">\bar v(\psi) = \bar w(\psi)</span> por la hipótesis inductiva y <span class="math">\bar v(\varphi) = 1 - \bar v(\psi) = 1 - \bar w(\psi) = \bar w(\varphi)</span>. Si <span class="math">\varphi = (\psi \circ \chi)</span>, las variables de <span class="math">\psi</span> y de <span class="math">\chi</span> están entre las de <span class="math">\varphi</span>; por la hipótesis inductiva sus valores coinciden, y el de <span class="math">\varphi</span> se calcula con la misma operación. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Las igualdades de la definición son las <b>tablas de verdad</b> de los conectivos, que conviene ver de una vez.</p></div><figure class="fig fig-comparacion" id="01-diagrama-5"><div class="lienzo"><svg viewBox="0 0 760 330" style="min-width:620px" role="img" aria-label="Tabla de verdad de los conectivos: para las cuatro combinaciones de φ y ψ, la negación invierte el valor, la conjunción es verdadera solo si las dos lo son, la disyunción si al menos una lo es, la implicación es falsa solo cuando φ es verdadera y ψ falsa, y el bicondicional cuando los dos valores coinciden">
+<text x="75.0" y="36" class="t t-b t-mono t-m" text-anchor="middle">φ</text>
+<rect x="34" y="50" width="82" height="32" rx="6" class="c-enl"/>
+<text x="75.0" y="71" class="t t-b" text-anchor="middle">V</text>
+<rect x="34" y="88" width="82" height="32" rx="6" class="c-enl"/>
+<text x="75.0" y="109" class="t t-b" text-anchor="middle">V</text>
+<rect x="34" y="126" width="82" height="32" rx="6" class="caja"/>
+<text x="75.0" y="147" class="t t-b t-m" text-anchor="middle">F</text>
+<rect x="34" y="164" width="82" height="32" rx="6" class="caja"/>
+<text x="75.0" y="185" class="t t-b t-m" text-anchor="middle">F</text>
+<text x="175.0" y="36" class="t t-b t-mono t-m" text-anchor="middle">ψ</text>
+<rect x="134" y="50" width="82" height="32" rx="6" class="c-enl"/>
+<text x="175.0" y="71" class="t t-b" text-anchor="middle">V</text>
+<rect x="134" y="88" width="82" height="32" rx="6" class="caja"/>
+<text x="175.0" y="109" class="t t-b t-m" text-anchor="middle">F</text>
+<rect x="134" y="126" width="82" height="32" rx="6" class="c-enl"/>
+<text x="175.0" y="147" class="t t-b" text-anchor="middle">V</text>
+<rect x="134" y="164" width="82" height="32" rx="6" class="caja"/>
+<text x="175.0" y="185" class="t t-b t-m" text-anchor="middle">F</text>
+<text x="275.0" y="36" class="t t-b t-mono k-tra" text-anchor="middle">¬φ</text>
+<rect x="234" y="50" width="82" height="32" rx="6" class="caja"/>
+<text x="275.0" y="71" class="t t-b t-m" text-anchor="middle">F</text>
+<rect x="234" y="88" width="82" height="32" rx="6" class="caja"/>
+<text x="275.0" y="109" class="t t-b t-m" text-anchor="middle">F</text>
+<rect x="234" y="126" width="82" height="32" rx="6" class="c-enl"/>
+<text x="275.0" y="147" class="t t-b" text-anchor="middle">V</text>
+<rect x="234" y="164" width="82" height="32" rx="6" class="c-enl"/>
+<text x="275.0" y="185" class="t t-b" text-anchor="middle">V</text>
+<text x="375.0" y="36" class="t t-b t-mono k-tra" text-anchor="middle">φ ∧ ψ</text>
+<rect x="334" y="50" width="82" height="32" rx="6" class="c-enl"/>
+<text x="375.0" y="71" class="t t-b" text-anchor="middle">V</text>
+<rect x="334" y="88" width="82" height="32" rx="6" class="caja"/>
+<text x="375.0" y="109" class="t t-b t-m" text-anchor="middle">F</text>
+<rect x="334" y="126" width="82" height="32" rx="6" class="caja"/>
+<text x="375.0" y="147" class="t t-b t-m" text-anchor="middle">F</text>
+<rect x="334" y="164" width="82" height="32" rx="6" class="caja"/>
+<text x="375.0" y="185" class="t t-b t-m" text-anchor="middle">F</text>
+<text x="475.0" y="36" class="t t-b t-mono k-tra" text-anchor="middle">φ ∨ ψ</text>
+<rect x="434" y="50" width="82" height="32" rx="6" class="c-enl"/>
+<text x="475.0" y="71" class="t t-b" text-anchor="middle">V</text>
+<rect x="434" y="88" width="82" height="32" rx="6" class="c-enl"/>
+<text x="475.0" y="109" class="t t-b" text-anchor="middle">V</text>
+<rect x="434" y="126" width="82" height="32" rx="6" class="c-enl"/>
+<text x="475.0" y="147" class="t t-b" text-anchor="middle">V</text>
+<rect x="434" y="164" width="82" height="32" rx="6" class="caja"/>
+<text x="475.0" y="185" class="t t-b t-m" text-anchor="middle">F</text>
+<text style="font-family:var(--f-body)" x="575.0" y="36" class="t t-b k-tra" text-anchor="middle">φ → ψ</text>
+<rect x="534" y="50" width="82" height="32" rx="6" class="c-enl"/>
+<text x="575.0" y="71" class="t t-b" text-anchor="middle">V</text>
+<rect x="534" y="88" width="82" height="32" rx="6" class="caja"/>
+<text x="575.0" y="109" class="t t-b t-m" text-anchor="middle">F</text>
+<rect x="534" y="126" width="82" height="32" rx="6" class="c-enl"/>
+<text x="575.0" y="147" class="t t-b" text-anchor="middle">V</text>
+<rect x="534" y="164" width="82" height="32" rx="6" class="c-enl"/>
+<text x="575.0" y="185" class="t t-b" text-anchor="middle">V</text>
+<text style="font-family:var(--f-body)" x="675.0" y="36" class="t t-b k-tra" text-anchor="middle">φ ↔ ψ</text>
+<rect x="634" y="50" width="82" height="32" rx="6" class="c-enl"/>
+<text x="675.0" y="71" class="t t-b" text-anchor="middle">V</text>
+<rect x="634" y="88" width="82" height="32" rx="6" class="caja"/>
+<text x="675.0" y="109" class="t t-b t-m" text-anchor="middle">F</text>
+<rect x="634" y="126" width="82" height="32" rx="6" class="caja"/>
+<text x="675.0" y="147" class="t t-b t-m" text-anchor="middle">F</text>
+<rect x="634" y="164" width="82" height="32" rx="6" class="c-enl"/>
+<text x="675.0" y="185" class="t t-b" text-anchor="middle">V</text>
+<rect x="530" y="84" width="90" height="40" rx="8" style="fill:none;stroke:var(--warm);stroke-width:2.5"/>
+<path d="M222 20L222 202" class="ln ln-d"/>
+<text x="275.0" y="226" class="t t-s" text-anchor="middle">invierte</text>
+<text x="275.0" y="242" class="t t-s" text-anchor="middle">el valor</text>
+<text x="375.0" y="226" class="t t-s" text-anchor="middle">verdadera si</text>
+<text x="375.0" y="242" class="t t-s" text-anchor="middle">lo son las dos</text>
+<text x="475.0" y="226" class="t t-s" text-anchor="middle">verdadera si</text>
+<text x="475.0" y="242" class="t t-s" text-anchor="middle">lo es una</text>
+<text x="575.0" y="226" class="t t-s" text-anchor="middle">falsa solo</text>
+<text style="font-family:var(--f-body)" x="575.0" y="242" class="t t-s" text-anchor="middle">en V → F</text>
+<text x="675.0" y="226" class="t t-s" text-anchor="middle">verdadera si</text>
+<text x="675.0" y="242" class="t t-s" text-anchor="middle">coinciden</text>
+<text x="125" y="226" class="t t-s t-m" text-anchor="middle">las cuatro</text>
+<text x="125" y="242" class="t t-s t-m" text-anchor="middle">combinaciones</text>
+<text x="575" y="272" class="t t-s k-warm t-b" text-anchor="middle">el único caso falso</text>
+<text x="575" y="288" class="t t-s k-warm" text-anchor="middle">de la implicación</text>
+</svg></div><figcaption><b>La semántica de cada conectivo.</b> Una tabla con las cuatro combinaciones de valores de <span class="math">\varphi</span> y <span class="math">\psi</span> en las filas y, en las columnas, <span class="math">\neg\varphi</span>, <span class="math">\varphi \wedge \psi</span>, <span class="math">\varphi \vee \psi</span>, <span class="math">\varphi \to \psi</span> y <span class="math">\varphi \leftrightarrow \psi</span>. Las celdas verdes son <span class="math">\mathsf{V}</span> y las de fondo neutro, <span class="math">\mathsf{F}</span>. Debajo de cada columna, la frase que la resume: la conjunción es verdadera solo si las dos lo son; la disyunción, si al menos una lo es; la implicación es falsa en un único caso, antecedente verdadero y consecuente falso, recuadrado en ámbar; el bicondicional, cuando los dos valores coinciden.</figcaption></figure><div class="prose"><p>La <b>conjunción</b> (<i>conjunction</i>) y la <b>disyunción</b> (<i>disjunction</i>) inclusiva no sorprenden. La que sí sorprende es la <b>implicación material</b> (<i>material implication</i>): <span class="math">\varphi \to \psi</span> solo es falsa cuando <span class="math">\varphi</span> es verdadera y <span class="math">\psi</span> falsa. Así, «si <span class="math">2 + 2 = 5</span>, entonces la Luna es de queso» es verdadera, porque su antecedente es falso. El español usa «si… entonces» para relaciones de causa, de tiempo o de razón; la lógica se queda solo con la parte que interesa para razonar: <b>una implicación verdadera nunca lleva de una verdad a una falsedad</b>. Es lo que se necesita para que una cadena de implicaciones verdaderas, aplicada a premisas verdaderas, dé conclusiones verdaderas. En <span class="math">\varphi \to \psi</span>, <span class="math">\varphi</span> es el <b>antecedente</b> y <span class="math">\psi</span> el <b>consecuente</b>.</p><p>El <b>bicondicional</b> (<i>biconditional</i>) <span class="math">\varphi \leftrightarrow \psi</span> dice que las dos fórmulas tienen el mismo valor. Es el conectivo que necesita el acertijo, y <span class="math">\bot</span> es una fórmula que vale 0 en toda valuación; con ella, <span class="math">\neg\varphi</span> tiene el mismo valor que <span class="math">\varphi \to \bot</span>, un hecho que el capítulo 3 aprovecha.</p><p>El cálculo de <span class="math">\bar v</span> sigue el árbol: se conocen los valores de las hojas y cada nodo calcula el suyo a partir de los de sus hijos, de abajo arriba. Es un recorrido en <b>postorden</b> (<i>postorder</i>), el mismo que usa un intérprete para evaluar una expresión.</p></div><div class="lab" id="01-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Evalúa el árbol: cambia los valores de las variables y mira la verdad subir de las hojas a la raíz</h3></div><p class="hint">Elige una fórmula de la lista (los tres dichos del acertijo de Mirador están entre ellas) o escribe la tuya. Cada variable tiene un botón que alterna entre V y F. Pulsa «Paso» para evaluar un nodo a la vez, de las hojas a la raíz, o «Evaluar todo» para verlo de una vez: cada nodo se pinta de verde si vale V y de gris si vale F. La lectura dice qué regla se aplicó en cada paso y el valor final. Busca una valuación que haga verdaderos los tres dichos a la vez.</p><style>
+[id="01-lab-2"] .ls12-entrada input{width:100%;font:500 1.05rem var(--f-body);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="01-lab-2"] .ls12-vars{display:flex;flex-wrap:wrap;gap:6px}
+[id="01-lab-2"] .ls12-vars button{font-family:var(--f-mono);min-width:5.5em}
+[id="01-lab-2"] .ls12-vars button.ls12-v{background:var(--c-enl-s);border-color:var(--c-enl);color:var(--ink)}
+[id="01-lab-2"] .ls12-arbol{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:120px}
+[id="01-lab-2"] .ls12-arbol svg{display:block;margin:0 auto;max-width:100%;height:auto}
+</style>
+<div class="opciones">
+  <label>Fórmula
+    <select id="ls12-ej">
+      <option value="a <-> (~a | ~b | ~c)" selected>A: el dicho de Alma</option>
+      <option value="b <-> ~a">B: el dicho de Benito</option>
+      <option value="c <-> ~b">C: el dicho de Celia</option>
+      <option value="(a <-> (~a | ~b | ~c)) & (b <-> ~a) & (c <-> ~b)">A ∧ B ∧ C: el acertijo completo</option>
+      <option value="p & q | r">p ∧ q ∨ r</option>
+      <option value="(p -> q) -> p">(p → q) → p</option>
+      <option value="otra">Otra: escríbela abajo</option>
+    </select></label>
+</div>
+<div class="ls12-entrada"><input id="ls12-in" type="text" spellcheck="false" autocomplete="off" aria-label="Fórmula a evaluar" value="a <-> (~a | ~b | ~c)"></div>
+<div class="ls12-vars" id="ls12-vars" aria-label="Valores de las variables"></div>
+<div class="btns"><button type="button" class="primary" id="ls12-paso">Paso</button><button type="button" id="ls12-todo">Evaluar todo</button><button type="button" id="ls12-reset">Reiniciar</button></div>
+<div class="ls12-arbol" id="ls12-arbol" role="img" aria-label="Árbol de la fórmula con el valor de cada nodo"></div>
+<div class="legend"><span><i style="background:var(--c-enl)"></i>vale V</span><span><i style="background:var(--muted)"></i>vale F</span><span><i style="background:var(--warm)"></i>el nodo que se acaba de evaluar</span><span><i style="background:var(--line)"></i>sin evaluar</span></div>
+<div class="readout texto" id="ls12-out" aria-live="polite"></div></div></section>
+<section><h2>El acertijo de Mirador escrito con proposiciones</h2><div class="prose"><p>El acertijo más famoso de este género es el <b>acertijo de la cebra</b> (<i>zebra puzzle</i>), publicado en la revista <i>Life International</i> en 1962: cinco casas, cinco dueños de cinco nacionalidades, quince pistas y la pregunta de quién tiene la cebra. Es demasiado grande para el primer capítulo, aunque un solucionador lo resuelve en milisegundos, como verás en el capítulo 9. El curso usa una versión más chica con la misma idea, el acertijo de Mirador, que se puede resolver a mano, se puede agrandar y tiene una solución única.</p><p>Formalizar es elegir las variables y traducir. Las variables son tres: <span class="math">a</span> es «Alma es caballero», <span class="math">b</span> es «Benito es caballero» y <span class="math">c</span> es «Celia es caballero». Entonces <span class="math">\neg a</span> dice que Alma es bribona, y así con los otros. La clave está en cómo se traduce «X dice φ»: si X es caballero, φ es verdadera; si X es bribón, φ es falsa. Es decir, X es caballero <b>si y solo si</b> lo que dice es verdad. Cada dicho se vuelve un bicondicional:</p><div class="math-display">\begin{aligned}
+A &amp;:= a \leftrightarrow (\neg a \vee \neg b \vee \neg c) &amp;&amp; \text{Alma: «al menos uno de nosotros es bribón»},\\
+B &amp;:= b \leftrightarrow \neg a &amp;&amp; \text{Benito: «Alma es bribona»},\\
+C &amp;:= c \leftrightarrow \neg b &amp;&amp; \text{Celia: «Benito miente»}.
+\end{aligned}</div><p>«Benito miente» es «Benito es bribón», <span class="math">\neg b</span>. «Al menos uno de los tres es bribón» es la disyunción de las tres negaciones. Resolver el acertijo es encontrar las valuaciones que satisfacen <span class="math">A \wedge B \wedge C</span>.</p></div><figure class="fig fig-flujo" id="01-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:700px" role="img" aria-label="El acertijo de Mirador: Alma dice que al menos uno de los tres es bribón, Benito dice que Alma es bribona y Celia dice que Benito miente; cada dicho se escribe x ↔ φ; si Alma fuera bribona su frase sería verdadera, contradicción, así que Alma es caballero, Benito es bribón y Celia es caballero, y la frase de Alma se cumple">
+<defs><marker id="l1d6-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b k-red">EN EL ANDÉN DE LA ESTACIÓN MIRADOR</text>
+<rect x="20" y="36" width="270" height="96" rx="12" class="caja"/>
+<circle cx="45" cy="61" r="15" class="c-red"/><text x="45" y="66" class="t t-b" text-anchor="middle">A</text>
+<text x="68" y="66" class="t t-b">Alma</text>
+<text x="34" y="96" class="t t-s">«Al menos uno de nosotros</text>
+<text x="34" y="112" class="t t-s">tres es bribón»</text>
+<rect x="300" y="36" width="260" height="96" rx="12" class="caja"/>
+<circle cx="325" cy="61" r="15" class="c-red"/><text x="325" y="66" class="t t-b" text-anchor="middle">B</text>
+<text x="348" y="66" class="t t-b">Benito</text>
+<text x="314" y="96" class="t t-s">«Alma es bribona»</text>
+<rect x="570" y="36" width="270" height="96" rx="12" class="caja"/>
+<circle cx="595" cy="61" r="15" class="c-red"/><text x="595" y="66" class="t t-b" text-anchor="middle">C</text>
+<text x="618" y="66" class="t t-b">Celia</text>
+<text x="584" y="96" class="t t-s">«Benito miente»</text>
+<rect x="20" y="146" width="820" height="50" rx="10" class="c-tra"/>
+<text style="font-family:var(--f-body)" x="430" y="166" class="t t-s t-b" text-anchor="middle">Regla de traducción: «X dice φ» se escribe x ↔ φ (X es caballero si y solo si φ es verdad)</text>
+<text style="font-family:var(--f-body)" x="155" y="186" class="t t-s" text-anchor="middle">A: a ↔ (¬a ∨ ¬b ∨ ¬c)</text>
+<text style="font-family:var(--f-body)" x="430" y="186" class="t t-s" text-anchor="middle">B: b ↔ ¬a</text>
+<text style="font-family:var(--f-body)" x="705" y="186" class="t t-s" text-anchor="middle">C: c ↔ ¬b</text>
+<text x="20" y="226" class="t t-xs t-b k-enl">EL RAZONAMIENTO POR CASOS</text>
+<rect x="20" y="238" width="250" height="66" rx="10" class="c-fis"/>
+<text x="34" y="258" class="t t-s t-b">¿Y si a = F?</text>
+<text x="34" y="276" class="t t-s">¬a = V, la frase de Alma es</text>
+<text x="34" y="292" class="t t-s">verdad y A exige a = V</text>
+<path d="M30 300L260 244" class="ln s-warm" style="stroke-width:2"/>
+<text x="145" y="322" class="t t-s t-b k-fis" text-anchor="middle">contradicción: se descarta</text>
+<path d="M272 271L302 271" class="ln" marker-end="url(#l1d6-m)"/>
+<rect x="306" y="238" width="150" height="66" rx="10" class="c-enl"/>
+<text x="381" y="264" class="t t-b" text-anchor="middle">a = V</text>
+<text x="381" y="286" class="t t-s" text-anchor="middle">Alma: caballero</text>
+<path d="M458 271L486 271" class="ln" marker-end="url(#l1d6-m)"/>
+<rect x="490" y="238" width="160" height="66" rx="10" class="caja"/>
+<text x="570" y="258" class="t t-s t-mono" text-anchor="middle">B: b = ¬a = F</text>
+<text x="570" y="286" class="t t-s" text-anchor="middle">Benito: bribón</text>
+<path d="M652 271L680 271" class="ln" marker-end="url(#l1d6-m)"/>
+<rect x="684" y="238" width="156" height="66" rx="10" class="c-enl"/>
+<text x="762" y="258" class="t t-s t-mono" text-anchor="middle">C: c = ¬b = V</text>
+<text x="762" y="286" class="t t-s" text-anchor="middle">Celia: caballero</text>
+<path d="M762 306L762 340" class="ln" marker-end="url(#l1d6-m)"/>
+<rect x="306" y="344" width="534" height="56" rx="10" class="c-red"/>
+<text x="573" y="366" class="t t-s t-b" text-anchor="middle">Comprobación de A: ¬b = V, así que «al menos uno es bribón» es verdad</text>
+<text x="573" y="386" class="t t-s" text-anchor="middle">y Alma, caballero, dice la verdad. Solución única: a = V, b = F, c = V ✓</text>
+</svg></div><figcaption><b>El acertijo de Mirador, de la escena a las fórmulas.</b> Arriba, los tres vecinos en el andén de la estación Mirador, cada uno con su globo de diálogo. En el medio, la regla de traducción: «X dice φ» se escribe <span class="math">x \leftrightarrow \varphi</span>. Abajo, el razonamiento por casos: si Alma fuera bribona (<span class="math">a = \mathsf{F}</span>), su frase sería verdadera, porque ella misma sería la bribona del grupo, y un bribón no puede decir una verdad (rama tachada); luego Alma es caballero. Con <span class="math">a = \mathsf{V}</span>, el dicho de Benito lo hace bribón, y el de Celia la hace caballero. La última caja comprueba la frase de Alma: Benito es el bribón que ella anunció.</figcaption></figure><div class="enunciado enunciado-proposicion" id="c1-mirador"><p class="enunciado-t"><b>Proposición 1.9</b> <span class="nombre">(la solución del acertijo de Mirador)</span></p><p>La fórmula <span class="math">A \wedge B \wedge C</span> tiene un único modelo: <span class="math">a = 1</span>, <span class="math">b = 0</span>, <span class="math">c = 1</span>. Alma y Celia son caballeros y Benito es bribón.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c1-mirador">Proposición 1.9</a></summary><p>Sea <span class="math">v</span> una valuación que satisface <span class="math">A</span>, <span class="math">B</span> y <span class="math">C</span>. Supongamos <span class="math">v(a) = 0</span>. Entonces <span class="math">\bar v(\neg a) = 1</span>, así que <span class="math">\bar v(\neg a \vee \neg b \vee \neg c) = 1</span>; como <span class="math">v</span> satisface <span class="math">A</span>, los dos lados del bicondicional tienen el mismo valor y <span class="math">v(a) = 1</span>, una contradicción. Luego <span class="math">v(a) = 1</span>. Como <span class="math">v</span> satisface <span class="math">B</span>, <span class="math">v(b) = \bar v(\neg a) = 0</span>. Como satisface <span class="math">C</span>, <span class="math">v(c) = \bar v(\neg b) = 1</span>. Así que la única valuación posible en <span class="math">a, b, c</span> es <span class="math">(1, 0, 1)</span>. Falta ver que lo es: con esos valores, <span class="math">\bar v(\neg a \vee \neg b \vee \neg c) = 1</span> porque <span class="math">\neg b</span> vale 1, igual que <span class="math">a</span>, así que <span class="math">A</span> se cumple; <span class="math">B</span> y <span class="math">C</span> se cumplen por construcción. Por el lema de coincidencia, el resto de las variables no importa. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La demostración es un razonamiento por casos y por el absurdo, escrito en español con apoyo en la semántica. El capítulo 3 hace lo mismo dentro de un sistema formal, la deducción natural, donde cada paso es una regla que una máquina puede comprobar. La otra manera de resolverlo es la fuerza bruta: probar las <span class="math">2^3 = 8</span> valuaciones de <span class="math">a</span>, <span class="math">b</span> y <span class="math">c</span>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Resuelve el acertijo de Mirador por fuerza bruta</h3></div><p>Vas a recorrer las 8 valuaciones de <span class="math">a</span>, <span class="math">b</span> y <span class="math">c</span> con <code>itertools.product</code> y a evaluar los tres dichos. Entra a la carpeta <code>logica</code> y activa el entorno, como en la práctica anterior (<code>cd</code> y <code>activate</code>).</p><ol class="steps"><li><span>Guarda este programa como <code>acertijo.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""El acertijo de Mirador: probar las 8 valuaciones de a, b y c.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python acertijo.py</span>
+<span class="ln">"""</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def sii(x, y):</span>
+<span class="ln">    """El bicondicional: verdadero cuando x e y tienen el mismo valor."""</span>
+<span class="ln">    return x == y</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def dichos(a, b, c):</span>
+<span class="ln">    alma = sii(a, (not a) or (not b) or (not c))  # «al menos uno es bribón»</span>
+<span class="ln">    benito = sii(b, not a)                          # «Alma es bribona»</span>
+<span class="ln">    celia = sii(c, not b)                           # «Benito miente»</span>
+<span class="ln">    return alma, benito, celia</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">VF = {True: "V", False: "F"}</span>
+<span class="ln">papel = {True: "caballero", False: "bribón"}</span>
+<span class="ln">print("a b c | Alma Benito Celia | los tres")</span>
+<span class="ln">soluciones = []</span>
+<span class="ln">for a, b, c in product([True, False], repeat=3):</span>
+<span class="ln">    d = dichos(a, b, c)</span>
+<span class="ln">    fila = " ".join(VF[x] for x in (a, b, c))</span>
+<span class="ln">    print(f"{fila} |  {VF[d[0]]}     {VF[d[1]]}     {VF[d[2]]}   |    {VF[all(d)]}")</span>
+<span class="ln">    if all(d):</span>
+<span class="ln">        soluciones.append((a, b, c))</span>
+<span class="ln"></span>
+<span class="ln">print("Soluciones:", len(soluciones))</span>
+<span class="ln">for a, b, c in soluciones:</span>
+<span class="ln">    print(f"Alma: {papel[a]}. Benito: {papel[b]}. Celia: {papel[c]}.")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 33 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python acertijo.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 acertijo.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> de las 8 filas, solo <code>V F V</code> hace verdaderos los tres dichos: hay una única solución, la de la demostración. Fíjate en las cuatro filas que empiezan con <code>F</code>: en todas, el dicho de Alma es falso, que es el argumento de la demostración en forma de tabla. Cambia el dicho de Celia por «Benito dice la verdad» (<code>sii(c, b)</code>) y vuelve a correrlo: el acertijo se queda sin solución. En Python, <code>==</code> entre dos booleanos es exactamente el bicondicional.</p></div><div class="prose"><p>Con tres vecinos, la fuerza bruta revisa 8 filas. Con 30 vecinos serían más de mil millones, y con 300, más filas que átomos en el universo observable. El capítulo 2 mide ese límite y presenta las formas normales con las que trabajan los solucionadores, que en el capítulo 9 resuelven acertijos con miles de variables sin recorrer las filas una por una.</p></div><div class="caso"><b>Un caso real</b><p>En 1937, Claude Shannon, con 21 años, presentó en el MIT su tesis de maestría, <i>A Symbolic Analysis of Relay and Switching Circuits</i>, publicada en 1938. Mostró que un circuito de relés en serie se comporta como una conjunción y uno en paralelo, como una disyunción, así que diseñar un circuito de conmutación es escribir una fórmula proposicional, y simplificar el circuito es simplificar la fórmula. Hasta entonces, los ingenieros de las centrales telefónicas diseñaban esos circuitos a ojo. La idea pasó de los relés a las válvulas y de las válvulas a los transistores: cada compuerta de un procesador actual es un conectivo, y los programas de diseño electrónico (<i>EDA</i>, <i>electronic design automation</i>) manipulan fórmulas con millones de variables.</p></div><div class="ml"><b>En la práctica</b><p><b>Fórmulas proposicionales en el software de todos los días.</b> Una regla de un <i>firewall</i> («permitir si el puerto es 443 y el origen no está en la lista negra»), una consulta SQL (<code>WHERE activo AND NOT moroso OR vip</code>), la condición de una bandera de funcionalidad (<i>feature flag</i>) o un filtro de correo son fórmulas proposicionales con su propia sintaxis y sus propias reglas de precedencia. En SQL, como en la lógica, <code>AND</code> liga más que <code>OR</code>, y la consulta de ejemplo deja pasar a cualquier <code>vip</code>, aunque sea moroso y esté inactivo: un error frecuente que se evita poniendo paréntesis.</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c1-ejr-1"><p class="enunciado-t"><b>Ejercicio 1.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Escribe con todos los paréntesis y dibuja el árbol de <span class="math">\neg p \wedge q \to r \vee \neg s \leftrightarrow p</span>, según las convenciones del capítulo. ¿Cuál es el conectivo principal?</p></div><details class="pista"><summary>Pista</summary><p>Agrupa primero los <span class="math">\neg</span>, después los <span class="math">\wedge</span>, los <span class="math">\vee</span>, el <span class="math">\to</span> y, al final, el <span class="math">\leftrightarrow</span>.</p></details><details class="solucion"><summary>Solución</summary><p><span class="math">(((\neg p \wedge q) \to (r \vee \neg s)) \leftrightarrow p)</span>. El conectivo principal es <span class="math">\leftrightarrow</span>.</p></details><div class="ejercicio" id="c1-ejr-2"><p class="enunciado-t"><b>Ejercicio 1.2</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Formaliza, con variables que digan qué representan, «Benito sale de Mirador solo si llueve, y si no llueve, Celia toma el metro».</p></div><details class="pista"><summary>Pista</summary><p>«<span class="math">\varphi</span> solo si <span class="math">\psi</span>» es <span class="math">\varphi \to \psi</span>.</p></details><details class="solucion"><summary>Solución</summary><p>Con <span class="math">s</span>: «Benito sale de Mirador», <span class="math">\ell</span>: «llueve», <span class="math">m</span>: «Celia toma el metro», la fórmula es <span class="math">(s \to \ell) \wedge (\neg \ell \to m)</span>.</p></details><div class="ejercicio" id="c1-ejr-3"><p class="enunciado-t"><b>Ejercicio 1.3</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra por inducción estructural que en toda fórmula sin <span class="math">\neg</span> el número de símbolos atómicos (contados con repetición) es exactamente uno más que el número de conectivos binarios.</p></div><details class="pista"><summary>Pista</summary><p>Es el mismo argumento que el de las hojas y los vértices internos de un árbol binario lleno, en Matemáticas discretas.</p></details><details class="solucion"><summary>Solución</summary><p>Atómica: 1 símbolo atómico y 0 conectivos. Si <span class="math">\varphi</span> y <span class="math">\psi</span> cumplen <span class="math">\mathrm{at} = \mathrm{con} + 1</span>, entonces <span class="math">(\varphi \circ \psi)</span> tiene <span class="math">\mathrm{at}(\varphi) + \mathrm{at}(\psi) = \mathrm{con}(\varphi) + \mathrm{con}(\psi) + 2 = \mathrm{con}((\varphi \circ \psi)) + 1</span>.</p></details><div class="ejercicio" id="c1-ejr-4"><p class="enunciado-t"><b>Ejercicio 1.4</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Un cuarto vecino, Darío, llega a la estación y dice: «Alma y yo somos del mismo tipo». Escribe su dicho como fórmula y averigua si el acertijo agrandado sigue teniendo solución única.</p></div><details class="pista"><summary>Pista</summary><p>«Del mismo tipo» es <span class="math">a \leftrightarrow d</span>. Las tres primeras fórmulas ya fijan <span class="math">a</span>, <span class="math">b</span> y <span class="math">c</span>, pero el dicho de Alma ahora habla de cuatro vecinos.</p></details><details class="solucion"><summary>Solución</summary><p>Darío dice <span class="math">D := d \leftrightarrow (a \leftrightarrow d)</span>, que es equivalente a <span class="math">a</span> (compruébalo con las cuatro valuaciones de <span class="math">a</span> y <span class="math">d</span>). Los dichos de Alma, Benito y Celia no cambian (Alma habló de los tres que estaban), así que siguen fijando <span class="math">a = 1</span>, <span class="math">b = 0</span>, <span class="math">c = 1</span>, y <span class="math">D</span> se cumple tanto con <span class="math">d = 1</span> como con <span class="math">d = 0</span>: hay dos soluciones. Con Alma caballero, la frase de Darío es verdad si él es caballero y mentira si es bribón, así que no informa nada sobre él.</p></details><div class="ejercicio" id="c1-ejr-5"><p class="enunciado-t"><b>Ejercicio 1.5</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Sea <span class="math">\mathrm{Form}_{\neg,\wedge}</span> el conjunto de fórmulas que solo usan <span class="math">\neg</span> y <span class="math">\wedge</span>. Demuestra que si <span class="math">\varphi \in \mathrm{Form}_{\neg,\wedge}</span> y <span class="math">v</span>, <span class="math">w</span> son valuaciones con <span class="math">v(p) = 1 - w(p)</span> para toda variable, no tiene por qué cumplirse <span class="math">\bar v(\varphi) = 1 - \bar w(\varphi)</span>. Da un contraejemplo y explica qué propiedad sí se conserva si se cambia <span class="math">\wedge</span> por <span class="math">\leftrightarrow</span>.</p></div><details class="pista"><summary>Pista</summary><p>Prueba con <span class="math">p \wedge \neg p</span>. Para <span class="math">\leftrightarrow</span>, mira qué pasa con <span class="math">p \leftrightarrow q</span> si se invierten las dos variables.</p></details><details class="solucion"><summary>Solución</summary><p><span class="math">\varphi = p \wedge \neg p</span> vale 0 en toda valuación, así que <span class="math">\bar v(\varphi) = \bar w(\varphi) = 0</span>. Con solo <span class="math">\leftrightarrow</span> y variables, invertir todas las variables no cambia el valor de una fórmula con un número par de apariciones de variables y lo invierte con un número impar (inducción estructural: <span class="math">\bar v(\varphi \leftrightarrow \psi) = 1 \oplus \bar v(\varphi) \oplus \bar v(\psi)</span>, donde <span class="math">\oplus</span> es la suma módulo 2).</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Un lenguaje formal tiene dos pisos que se construyen por separado. La sintaxis define, por recursión, qué cadenas son fórmulas, y el teorema de lectura única garantiza que cada una se descompone en un solo árbol; las convenciones de precedencia solo abrevian paréntesis. La semántica da a cada variable un valor de verdad y extiende ese valor a todas las fórmulas por recursión sobre el árbol, conectivo por conectivo: lo puede hacer porque el árbol es único, y el resultado solo depende de las variables que aparecen. Con eso, el acertijo de Mirador se vuelve tres bicondicionales con un único modelo: Alma y Celia son caballeros y Benito es bribón. La sintaxis dice qué se puede escribir y la semántica dice qué significa: se definen por separado.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre la sintaxis y la semántica de un lenguaje formal?</summary><p>La sintaxis define qué cadenas están bien escritas, sin mirar su significado; la semántica asigna un significado (en la lógica proposicional, un valor de verdad) a cada cadena bien escrita.</p></details><details><summary>¿Por qué hace falta el teorema de lectura única antes de definir el valor de una fórmula?</summary><p>Porque el valor se define por recursión sobre la descomposición de la fórmula; si una cadena pudiera descomponerse de dos maneras, podría recibir dos valores distintos.</p></details><details><summary>¿Cómo se lee <span class="math">p \to q \to r</span> con las convenciones del capítulo?</summary><p>Como <span class="math">p \to (q \to r)</span>: la implicación asocia a la derecha.</p></details><details><summary>¿En qué único caso es falsa <span class="math">\varphi \to \psi</span>?</summary><p>Cuando <span class="math">\varphi</span> es verdadera y <span class="math">\psi</span> es falsa.</p></details><details><summary>¿Por qué el dicho «X dice φ» se traduce como <span class="math">x \leftrightarrow \varphi</span>?</summary><p>Porque un caballero dice solo verdades y un bribón solo mentiras: X es caballero exactamente cuando φ es verdadera.</p></details><details><summary>¿Por qué Alma no puede ser bribona en el acertijo de Mirador?</summary><p>Porque si lo fuera, su frase «al menos uno de nosotros es bribón» sería verdadera, y un bribón no puede decir una verdad.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la notación polaca de Łukasiewicz y por qué no necesita paréntesis?<small>Pista: busca «notación polaca Łukasiewicz paréntesis» y «notación polaca inversa calculadoras HP».</small></li><li>¿Qué es una gramática ambigua y por qué el problema de decidir si una gramática libre de contexto es ambigua no tiene algoritmo?<small>Pista: busca «ambigüedad gramáticas libres de contexto indecidible».</small></li><li>¿Qué lógicas usan tres o más valores de verdad, y para qué se usa el valor «desconocido» en SQL?<small>Pista: busca «lógica trivalente Kleene» y «SQL NULL three-valued logic».</small></li><li>¿Qué es la paradoja de la implicación material y qué propusieron C. I. Lewis y la lógica relevante para evitarla?<small>Pista: busca «paradojas de la implicación material lógica relevante».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://forallx.openlogicproject.org/" target="_blank" rel="noopener">forall x: Calgary <small>un libro de texto abierto de introducción a la lógica formal, con la sintaxis y las tablas de verdad, en inglés</small></a><a class="vid" href="https://builds.openlogicproject.org/" target="_blank" rel="noopener">Open Logic Project <small>textos abiertos de lógica para cursos universitarios, con la lectura única y la inducción sobre fórmulas, en inglés</small></a><a class="vid" href="https://plato.stanford.edu/entries/frege/" target="_blank" rel="noopener">Gottlob Frege, en la Stanford Encyclopedia of Philosophy <small>la <i>Begriffsschrift</i> y el proyecto logicista, en inglés</small></a><a class="vid" href="https://plato.stanford.edu/entries/russell-paradox/" target="_blank" rel="noopener">La paradoja de Russell, en la Stanford Encyclopedia of Philosophy <small>la carta de 1902 y sus consecuencias, en inglés</small></a><a class="vid" href="https://plato.stanford.edu/entries/hilbert-program/" target="_blank" rel="noopener">El programa de Hilbert, en la Stanford Encyclopedia of Philosophy <small>la crisis de los fundamentos y la respuesta de Hilbert, en inglés</small></a><a class="vid" href="https://aaramirez.github.io/matematicas-discretas/01-induccion-y-recursion.html" target="_blank" rel="noopener">Inducción y recursión, en Matemáticas discretas <small>la inducción estructural que este capítulo usa para las fórmulas</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const raiz=document.getElementById('01-lab-1');
+  const PREC={'↔':1,'→':2,'∨':3,'∧':4};
+  const ASC=[['<->','↔'],['->','→'],['/\\','∧'],['\\/','∨'],['&','∧'],['|','∨'],['~','¬'],['!','¬']];
+  function tokens(s){
+    const t=[];let i=0;
+    while(i<s.length){
+      const ch=s[i];
+      if(/\s/.test(ch)){i++;continue;}
+      let hecho=false;
+      for(const [a,b] of ASC){if(s.startsWith(a,i)){t.push({s:b,i,len:a.length});i+=a.length;hecho=true;break;}}
+      if(hecho)continue;
+      if('¬∧∨→↔()⊥'.includes(ch)){t.push({s:ch,i,len:1});i++;continue;}
+      const m=/^[a-z][0-9]*/.exec(s.slice(i));
+      if(m){t.push({s:m[0],i,len:m[0].length,v:true});i+=m[0].length;continue;}
+      throw {i,len:1,msg:'símbolo desconocido «'+ch+'»'};
+    }
+    return t;
+  }
+  function analizar(s){
+    const t=tokens(s);let k=0;
+    const ver=()=>t[k];
+    const fin=()=>({i:s.length,len:1});
+    function bin(min){
+      let izq=una();
+      while(ver()&&PREC[ver().s]&&PREC[ver().s]>=min){
+        const op=t[k++].s;
+        const der=bin(op==='→'?PREC[op]:PREC[op]+1);
+        izq={op,a:izq,b:der};
+      }
+      return izq;
+    }
+    function una(){
+      const x=ver();
+      if(!x){const f=fin();throw {i:f.i,len:0,msg:'la fórmula termina antes de tiempo: falta una fórmula'};}
+      if(x.s==='¬'){k++;return {op:'¬',a:una()};}
+      if(x.s==='('){k++;const d=bin(1);const y=ver();
+        if(!y||y.s!==')'){const p=y||fin();throw {i:p.i,len:y?y.len:0,msg:'falta el paréntesis que cierra el que abre en la posición '+(x.i+1)};}
+        k++;return d;}
+      if(x.v){k++;return {op:'var',n:x.s};}
+      if(x.s==='⊥'){k++;return {op:'⊥'};}
+      throw {i:x.i,len:x.len,msg:'se esperaba una variable, ¬ o «(», y llegó «'+x.s+'»'};
+    }
+    if(!t.length)throw {i:0,len:0,msg:'escribe una fórmula'};
+    const arbol=bin(1);
+    if(k<t.length){const x=t[k];throw {i:x.i,len:x.len,msg:(x.v?'falta un conectivo antes de «'+x.s+'»':'sobra «'+x.s+'»')};}
+    return arbol;
+  }
+  const txt=n=>n.op==='var'?n.n:n.op==='⊥'?'⊥':n.op==='¬'?'¬'+txt(n.a):'('+txt(n.a)+' '+n.op+' '+txt(n.b)+')';
+  const hijos=n=>n.op==='¬'?[n.a]:(n.a?[n.a,n.b]:[]);
+  const prof=n=>{const h=hijos(n);return h.length?1+Math.max(...h.map(prof)):0;};
+  const nodos=n=>1+hijos(n).reduce((s,h)=>s+nodos(h),0);
+  function subf(n,set){set.add(txt(n));hijos(n).forEach(h=>subf(h,set));return set;}
+  function vars(n,set){if(n.op==='var')set.add(n.n);hijos(n).forEach(h=>vars(h,set));return set;}
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function dibujar(a){
+    // posiciones: hojas de izquierda a derecha, cada interno sobre sus hijos
+    let hoja=0;const L=[];
+    (function pos(n,d){const h=hijos(n);n.d=d;
+      if(!h.length){n.x=hoja++;}else{h.forEach(c=>pos(c,d+1));n.x=h.reduce((s,c)=>s+c.x,0)/h.length;}
+      L.push(n);})(a,0);
+    const gx=58,gy=62,r=17,pad=30,D=prof(a);
+    const W=Math.max(1,hoja)*gx+pad*2-gx+2*r,H=D*gy+2*r+pad*2;
+    const X=n=>pad+r+n.x*gx,Y=n=>pad+r+n.d*gy;
+    let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="font-family:var(--f-body)">';
+    L.forEach(n=>hijos(n).forEach(c=>{s+='<line x1="'+X(n)+'" y1="'+Y(n)+'" x2="'+X(c)+'" y2="'+Y(c)+'" style="stroke:var(--muted);stroke-width:1.4"/>';}));
+    L.forEach(n=>{
+      const hojaQ=!hijos(n).length,esRaiz=n===a;
+      const col=esRaiz&&!hojaQ?'--accent':hojaQ?'--c-enl':'--c-tra';
+      const fondo=esRaiz&&!hojaQ?'--accent-soft':hojaQ?'--c-enl-s':'--c-tra-s';
+      const et=n.op==='var'?n.n:n.op;
+      s+='<circle cx="'+X(n)+'" cy="'+Y(n)+'" r="'+r+'" style="fill:var('+fondo+');stroke:var('+col+');stroke-width:'+(esRaiz?2.4:1.4)+'"><title>'+esc(txt(n))+'</title></circle>';
+      s+='<text x="'+X(n)+'" y="'+(Y(n)+5)+'" text-anchor="middle" style="fill:var(--ink);font-size:'+(et.length>2?11:14)+'px;font-weight:700">'+esc(et)+'</text>';
+    });
+    return s+'</svg>';
+  }
+  function actualizar(){
+    const s=$('#ls11-in').value,out=$('#ls11-out'),caja=$('#ls11-arbol');
+    try{
+      const a=analizar(s);
+      caja.innerHTML=dibujar(a);
+      caja.setAttribute('aria-label','Árbol sintáctico de '+txt(a));
+      const v=[...vars(a,new Set())].sort();
+      out.innerHTML='<span class="ok">Bien formada.</span>'+
+        '<span>Con todos los paréntesis: <b>'+esc(txt(a))+'</b></span>'+
+        '<span>Conectivo principal: <b>'+(a.op==='var'||a.op==='⊥'?'ninguno (es atómica)':a.op)+'</b> · nodos: <b>'+nodos(a)+'</b> · subfórmulas distintas: <b>'+subf(a,new Set()).size+'</b> · profundidad: <b>'+prof(a)+'</b></span>'+
+        '<span>Variables: '+(v.length?v.join(', '):'ninguna')+'. Pasa el puntero (o el dedo) sobre un nodo para ver su subfórmula.</span>';
+    }catch(e){
+      if(!e||e.i===undefined)throw e;
+      caja.innerHTML='';caja.setAttribute('aria-label','No hay árbol: la fórmula no está bien formada');
+      const antes=esc(s.slice(0,e.i)),marca=esc(s.slice(e.i,e.i+Math.max(e.len,0))||' '),despues=esc(s.slice(e.i+Math.max(e.len,0)));
+      out.innerHTML='<span class="warn">No está bien formada: '+esc(e.msg)+'.</span>'+
+        '<span style="font-family:var(--f-body)">'+antes+'<span class="ls11-err">'+marca+'</span>'+despues+'</span>'+
+        '<span>Ninguna sucesión de reglas de formación produce esta cadena, así que no tiene árbol ni valor de verdad.</span>';
+    }
+  }
+  $('#ls11-in').addEventListener('input',actualizar);
+  $('#ls11-ej').addEventListener('change',()=>{$('#ls11-in').value=$('#ls11-ej').value;actualizar();});
+  raiz.querySelectorAll('#ls11-sim button[data-s]').forEach(b=>b.addEventListener('click',()=>{
+    const inp=$('#ls11-in'),p=inp.selectionStart??inp.value.length,q=inp.selectionEnd??p;
+    inp.value=inp.value.slice(0,p)+b.dataset.s+inp.value.slice(q);inp.focus();inp.setSelectionRange(p+1,p+1);actualizar();}));
+  $('#ls11-borrar').addEventListener('click',()=>{$('#ls11-in').value='';actualizar();$('#ls11-in').focus();});
+  actualizar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const PREC={'↔':1,'→':2,'∨':3,'∧':4};
+  const ASC=[['<->','↔'],['->','→'],['/\\','∧'],['\\/','∨'],['&','∧'],['|','∨'],['~','¬'],['!','¬']];
+  function tokens(s){
+    const t=[];let i=0;
+    while(i<s.length){
+      const ch=s[i];if(/\s/.test(ch)){i++;continue;}
+      let ok=false;for(const [a,b] of ASC){if(s.startsWith(a,i)){t.push({s:b});i+=a.length;ok=true;break;}}
+      if(ok)continue;
+      if('¬∧∨→↔()⊥'.includes(ch)){t.push({s:ch});i++;continue;}
+      const m=/^[a-z][0-9]*/.exec(s.slice(i));
+      if(m){t.push({s:m[0],v:true});i+=m[0].length;continue;}
+      throw new Error('símbolo desconocido «'+ch+'»');
+    }
+    return t;
+  }
+  function analizar(s){
+    const t=tokens(s);let k=0;const ver=()=>t[k];
+    function bin(min){let izq=una();
+      while(ver()&&PREC[ver().s]&&PREC[ver().s]>=min){const op=t[k++].s;izq={op,a:izq,b:bin(op==='→'?PREC[op]:PREC[op]+1)};}
+      return izq;}
+    function una(){const x=ver();
+      if(!x)throw new Error('falta una fórmula al final');
+      if(x.s==='¬'){k++;return {op:'¬',a:una()};}
+      if(x.s==='('){k++;const d=bin(1);if(!ver()||ver().s!==')')throw new Error('falta un paréntesis que cierra');k++;return d;}
+      if(x.v){k++;return {op:'var',n:x.s};}
+      if(x.s==='⊥'){k++;return {op:'⊥'};}
+      throw new Error('se esperaba una variable, ¬ o «(», y llegó «'+x.s+'»');}
+    if(!t.length)throw new Error('escribe una fórmula');
+    const a=bin(1);if(k<t.length)throw new Error('sobra «'+t[k].s+'»');return a;
+  }
+  const hijos=n=>n.op==='¬'?[n.a]:(n.a?[n.a,n.b]:[]);
+  const txt=n=>n.op==='var'?n.n:n.op==='⊥'?'⊥':n.op==='¬'?'¬'+txt(n.a):'('+txt(n.a)+' '+n.op+' '+txt(n.b)+')';
+  const VF=x=>x?'V':'F';
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  let arbol=null,orden=[],k=0,val=new Map(),err='';
+  const valores={};
+  function vars(n,set){if(n.op==='var')set.add(n.n);hijos(n).forEach(h=>vars(h,set));return set;}
+  function calc(n){
+    const h=hijos(n).map(c=>val.get(c));
+    switch(n.op){
+      case 'var':return {v:!!valores[n.n],r:n.n+' es una hoja: toma su valor de la valuación, '+VF(valores[n.n])};
+      case '⊥':return {v:false,r:'⊥ vale F en toda valuación'};
+      case '¬':return {v:!h[0],r:'¬'+VF(h[0])+' = '+VF(!h[0])+': la negación invierte'};
+      case '∧':return {v:h[0]&&h[1],r:VF(h[0])+' ∧ '+VF(h[1])+' = '+VF(h[0]&&h[1])+(h[0]&&h[1]?': las dos son verdaderas':': basta una falsa')};
+      case '∨':return {v:h[0]||h[1],r:VF(h[0])+' ∨ '+VF(h[1])+' = '+VF(h[0]||h[1])+(h[0]||h[1]?': basta una verdadera':': las dos son falsas')};
+      case '→':return {v:!h[0]||h[1],r:VF(h[0])+' → '+VF(h[1])+' = '+VF(!h[0]||h[1])+(h[0]&&!h[1]?': el único caso falso, V → F':(!h[0]?': antecedente falso':': consecuente verdadero'))};
+      case '↔':return {v:h[0]===h[1],r:VF(h[0])+' ↔ '+VF(h[1])+' = '+VF(h[0]===h[1])+(h[0]===h[1]?': los valores coinciden':': los valores difieren')};
+    }
+  }
+  function dibujar(){
+    const caja=$('#ls12-arbol');
+    if(!arbol){caja.innerHTML='';return;}
+    let hoja=0;const L=[];
+    (function pos(n,d){const h=hijos(n);n.d=d;if(!h.length)n.x=hoja++;else{h.forEach(c=>pos(c,d+1));n.x=h.reduce((s,c)=>s+c.x,0)/h.length;}L.push(n);})(arbol,0);
+    const D=Math.max(...L.map(n=>n.d));
+    const gx=58,gy=62,r=17,pad=30,W=Math.max(1,hoja)*gx+pad*2-gx+2*r,H=D*gy+2*r+pad*2;
+    const X=n=>pad+r+n.x*gx,Y=n=>pad+r+n.d*gy;
+    const ult=k>0?orden[k-1]:null;
+    let s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="font-family:var(--f-body)">';
+    L.forEach(n=>hijos(n).forEach(c=>{s+='<line x1="'+X(n)+'" y1="'+Y(n)+'" x2="'+X(c)+'" y2="'+Y(c)+'" style="stroke:var(--muted);stroke-width:1.4"/>';}));
+    L.forEach(n=>{
+      const tiene=val.has(n),v=val.get(n);
+      const fondo=!tiene?'--card':v?'--c-enl-s':'--paper',borde=!tiene?'--line':v?'--c-enl':'--muted';
+      const et=n.op==='var'?n.n:n.op;
+      s+='<circle cx="'+X(n)+'" cy="'+Y(n)+'" r="'+r+'" style="fill:var('+fondo+');stroke:var('+(n===ult?'--warm':borde)+');stroke-width:'+(n===ult?3:1.6)+'"><title>'+esc(txt(n))+'</title></circle>';
+      s+='<text x="'+X(n)+'" y="'+(Y(n)+5)+'" text-anchor="middle" style="fill:var(--ink);font-size:14px;font-weight:700">'+esc(et)+'</text>';
+      if(tiene)s+='<text x="'+(X(n)+r+3)+'" y="'+(Y(n)-r+4)+'" style="fill:var('+(v?'--c-enl':'--muted')+');font-size:12px;font-weight:700">'+VF(v)+'</text>';
+    });
+    caja.innerHTML=s+'</svg>';
+  }
+  function leer(extra){
+    const out=$('#ls12-out');
+    if(err){out.innerHTML='<span class="warn">No está bien formada: '+esc(err)+'.</span><span>Sin árbol no hay valor que calcular: la semántica solo se define sobre fórmulas bien formadas.</span>';return;}
+    let h='<span>Nodos evaluados: <b>'+k+'</b> de '+orden.length+' (en postorden: primero los hijos, después el padre).</span>';
+    if(extra)h+='<span>Último paso: <b>'+esc(txt(orden[k-1]))+'</b> → '+esc(extra)+'.</span>';
+    if(k===orden.length){const v=val.get(arbol);
+      h+='<span class="'+(v?'ok':'warn')+'">La fórmula vale '+VF(v)+' en esta valuación.</span>';
+      const vs=[...vars(arbol,new Set())];
+      if(['a','b','c'].every(x=>vs.includes(x))&&vs.length===3&&txt(arbol).includes('(b ↔ ¬a)')&&txt(arbol).includes('(c ↔ ¬b)'))
+        h+='<span>'+(v?'Los tres dichos se cumplen: Alma y Celia son caballeros y Benito es bribón.':'Al menos un dicho falla. La única valuación que satisface el acertijo es a = V, b = F, c = V.')+'</span>';
+    }
+    $('#ls12-out').innerHTML=h;
+  }
+  function reiniciar(){k=0;val=new Map();dibujar();leer('');}
+  function cargar(){
+    const s=$('#ls12-in').value;
+    try{arbol=analizar(s);err='';}catch(e){arbol=null;err=e.message;}
+    orden=[];
+    if(arbol){(function po(n){hijos(n).forEach(po);orden.push(n);})(arbol);}
+    const cv=$('#ls12-vars');cv.innerHTML='';
+    if(arbol){[...vars(arbol,new Set())].sort().forEach(x=>{
+      if(!(x in valores))valores[x]=true;
+      const b=document.createElement('button');b.type='button';
+      const pinta=()=>{b.textContent=x+' = '+VF(valores[x]);b.classList.toggle('ls12-v',!!valores[x]);b.setAttribute('aria-pressed',valores[x]?'true':'false');};
+      pinta();b.addEventListener('click',()=>{valores[x]=!valores[x];pinta();const n=k;reiniciar();if(n===orden.length)todo();});
+      cv.appendChild(b);});}
+    reiniciar();
+  }
+  function paso(){if(!arbol||k>=orden.length)return;const n=orden[k];const c=calc(n);val.set(n,c.v);k++;dibujar();leer(c.r);}
+  function todo(){if(!arbol)return;let r='';while(k<orden.length){const n=orden[k];const c=calc(n);val.set(n,c.v);k++;r=c.r;}dibujar();leer(r);}
+  $('#ls12-ej').addEventListener('change',()=>{const v=$('#ls12-ej').value;if(v!=='otra'){$('#ls12-in').value=v;cargar();}else $('#ls12-in').focus();});
+  $('#ls12-in').addEventListener('input',()=>{$('#ls12-ej').value='otra';cargar();});
+  $('#ls12-paso').addEventListener('click',paso);
+  $('#ls12-todo').addEventListener('click',todo);
+  $('#ls12-reset').addEventListener('click',reiniciar);
+  cargar();
+})();
+</script>
+</body>
+</html>

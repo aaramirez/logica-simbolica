@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SMT · Lógica simbólica · Lógica simbólica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La lógica como sistema formal y como herramienta de cómputo: sintaxis y semántica, deducción natural, lógica de predicados, corrección y completitud, resolución y Prolog, SAT y SMT, lógica modal y temporal, verificación de modelos y asistentes de demostración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="smt">
+<header class="topbar"><a class="brand" href="index.html">Lógica <b>simbólica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 10 DE 13</span><h1>SMT y verificación de programas</h1><p class="lede">Un solucionador SAT solo sabe de verdadero y falso. Cuando el acertijo de Mirador empieza a contar vecinos, o cuando la pregunta es si un programa puede desbordar un entero, hace falta algo más: un solucionador que entienda números, arreglos y bits. Este capítulo arma ese solucionador, lo usa con Z3 y termina en la lógica de Hoare, que convierte «este programa es correcto» en fórmulas que el solucionador demuestra o refuta con un contraejemplo concreto.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Más allá de verdadero y falso: las teorías</h2><div class="prose"><p>En el capítulo 9 el acertijo de Mirador se resolvió con un solucionador SAT: tres variables, <code>a</code>, <code>b</code> y <code>c</code>, una por vecino, y cada dicho escrito como un bicondicional. Alma dice «al menos uno de nosotros tres es bribón», y eso se escribe <span class="math">a \leftrightarrow (\lnot a \lor \lnot b \lor \lnot c)</span>. Hasta ahí, todo es booleano.</p><p>Ahora llega Darío, un cuarto vecino, y dice: «Alma y yo somos del mismo tipo». Eso es <span class="math">d \leftrightarrow (a \leftrightarrow d)</span>, que equivale a <span class="math">a</span>: como Alma es caballero, la frase es coherente tanto si Darío es caballero (y dice la verdad) como si es bribón (y miente), así que el acertijo pasa a tener dos soluciones. Para decidir, quien plantea el acertijo agrega una pista: «entre los cuatro hay al menos tres caballeros». Con variables booleanas, «al menos tres de cuatro» se puede escribir, pero hay que enumerar los cuatro tríos posibles, y «al menos 20 de 50» ya es una fórmula enorme. Lo natural es contar: si cada vecino vale 1 cuando es caballero y 0 cuando es bribón, la pista es <span class="math">a + b + c + d \ge 3</span>. Esa fórmula mezcla lógica con aritmética, y un solucionador SAT no sabe sumar.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un juez que solo conoce la lógica puede decidir si un conjunto de declaraciones se contradice entre sí, pero no sabe si «el saldo es 300» contradice «el saldo es mayor que 500». Para eso llama a un contador. Si la pregunta es sobre fechas, llama a alguien que sepa de calendarios. El juez organiza el caso y los especialistas responden lo de su área. Un solucionador SMT es ese juez con su equipo de consultores.</p></div><div class="prose"><p>La idea se formaliza con la noción de teoría del capítulo 5. Una <b>teoría</b> (<i>theory</i>) fija el significado de algunos símbolos: en la aritmética de enteros, <code>+</code>, <code>≤</code> y los numerales significan lo de siempre; en la de arreglos, <code>select</code> y <code>store</code> leen y escriben posiciones.</p></div><div class="enunciado enunciado-definicion" id="def-tsat"><p class="enunciado-t"><b>Definición 10.1</b> <span class="nombre">(satisfacibilidad módulo una teoría)</span></p><p>Sea <span class="math">T</span> una teoría de primer orden sobre una signatura <span class="math">\Sigma</span>. Una fórmula <span class="math">\varphi</span> sobre <span class="math">\Sigma</span> es <b><span class="math">T</span>-satisfacible</b> si existe un modelo <span class="math">\mathcal{M}</span> de <span class="math">T</span> y una asignación de sus variables libres que la hace verdadera. Es <b><span class="math">T</span>-válida</b> si <span class="math">\lnot\varphi</span> no es <span class="math">T</span>-satisfacible. El problema de <b>satisfacibilidad módulo teorías</b> (<i>Satisfiability Modulo Theories</i>, SMT) consiste en decidir si una fórmula, casi siempre sin cuantificadores, es <span class="math">T</span>-satisfacible.</p></div><div class="prose"><p>La fórmula <span class="math">x + y &gt; 3 \land x &lt; 1 \land y &lt; 2</span> es satisfacible como fórmula de primer orden cualquiera (basta interpretar <code>+</code> y <code>&lt;</code> de cualquier manera rara), pero no es satisfacible módulo la aritmética de enteros: si <span class="math">x \le 0</span> y <span class="math">y \le 1</span>, entonces <span class="math">x + y \le 1</span>. «Módulo <span class="math">T</span>» quiere decir exactamente eso: solo cuentan los modelos donde los símbolos significan lo que la teoría dice.</p></div><figure class="fig fig-esquema" id="10-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:680px" role="img" aria-label="Tres recuadros de izquierda a derecha. El primero tiene la fórmula de Darío y la pista: d igual a 1 si y solo si a igual a d, y a más b más c más d mayor o igual que 3, con d entre 0 y 1. El segundo es el esqueleto booleano: p1 si y solo si p2, y p3, p4 y p5, con cada p reemplazando un átomo aritmético. El tercero es el solucionador de aritmética, que recibe los átomos activos y responde posible con un modelo o imposible con un núcleo de conflicto. Flechas: abstraer, del primero al segundo; literales activos, del segundo al tercero; y modelo o conflicto, de vuelta al segundo.">
+<defs><marker id="c10d1-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="c10d1-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c10d1-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker></defs>
+<rect x="16" y="40" width="250" height="200" rx="10" class="caja"/>
+<text x="30" y="66" class="t t-xs t-b t-m">FÓRMULA CON TEORÍA</text>
+<text x="30" y="98" class="t t-s t-mono">(d = 1) ↔ (a = d)</text>
+<text x="30" y="118" class="t t-s t-mono">∧ (a+b+c+d ≥ 3)</text>
+<text x="30" y="138" class="t t-s t-mono">∧ (0 ≤ d) ∧ (d ≤ 1)</text>
+<text x="30" y="180" class="t t-s">Mezcla conectivos (↔, ∧)</text>
+<text x="30" y="198" class="t t-s">con átomos de aritmética</text>
+<text x="30" y="216" class="t t-s">entera: un SAT no la entiende.</text>
+<rect x="326" y="40" width="250" height="200" rx="10" class="c-tra"/>
+<text x="340" y="66" class="t t-xs t-b k-tra">ESQUELETO BOOLEANO</text>
+<text x="340" y="104" class="t t-b t-mono k-tra">(p₁ ↔ p₂) ∧ p₃ ∧ p₄ ∧ p₅</text>
+<text x="340" y="130" class="t t-s t-mono">p₁ = (d = 1)</text>
+<text x="340" y="148" class="t t-s t-mono">p₂ = (a = d)</text>
+<text x="340" y="166" class="t t-s t-mono">p₃ = (a+b+c+d ≥ 3)</text>
+<text x="340" y="184" class="t t-s t-mono">p₄ = (0 ≤ d)</text>
+<text x="340" y="202" class="t t-s t-mono">p₅ = (d ≤ 1)</text>
+<text x="340" y="226" class="t t-s">Lo resuelve el motor CDCL.</text>
+<rect x="636" y="40" width="250" height="200" rx="10" class="c-red"/>
+<text x="650" y="66" class="t t-xs t-b k-red">SOLUCIONADOR DE LA TEORÍA</text>
+<text x="650" y="96" class="t t-s">Recibe una conjunción:</text>
+<text x="650" y="116" class="t t-s t-mono">d = 1 ∧ a = d ∧ a+b+c+d ≥ 3</text>
+<text x="650" y="134" class="t t-s t-mono">∧ 0 ≤ d ∧ d ≤ 1</text>
+<text x="650" y="166" class="t t-s t-b k-red">¿Es posible en los enteros?</text>
+<text x="650" y="190" class="t t-s">Sí → un modelo, d = 1, a = 1…</text>
+<text x="650" y="210" class="t t-s">No → el núcleo del conflicto</text>
+<line x1="270" y1="140" x2="320" y2="140" class="ln" marker-end="url(#c10d1-f)"/>
+<text x="295" y="130" class="t t-xs t-m" text-anchor="middle">ABSTRAER</text>
+<line x1="580" y1="110" x2="630" y2="110" class="ln s-tra" marker-end="url(#c10d1-t)"/>
+<line x1="630" y1="180" x2="580" y2="180" class="ln s-red" marker-end="url(#c10d1-r)"/>
+<text x="451" y="276" class="t t-s" text-anchor="middle">Arriba, del esqueleto a la teoría: los literales que el SAT puso en verdadero o falso.</text>
+<text x="451" y="298" class="t t-s" text-anchor="middle">Abajo, de vuelta: un modelo, o una cláusula que prohíbe esa combinación.</text>
+</svg></div><figcaption><b>Del esqueleto booleano a la teoría.</b> A la izquierda, lo que dice Darío y la pista mezclan conectivos con igualdades y desigualdades. En el centro, cada átomo aritmético se reemplaza por una variable proposicional nueva (<span class="math">p_1</span>, <span class="math">p_2</span>, …): queda el <b>esqueleto booleano</b>, que un solucionador SAT entiende. A la derecha, el especialista en aritmética recibe solo los átomos que el SAT puso en verdadero o en falso y responde si juntos son posibles. Las flechas muestran que la información va y vuelve.</figcaption></figure><div class="prose"><p>Hay dos maneras de construir un solucionador SMT. La <b>ansiosa</b> (<i>eager</i>) traduce toda la fórmula a SAT de una vez: un entero de 8 bits se vuelve ocho variables booleanas y la suma se vuelve un circuito sumador. Funciona muy bien con bit-vectores, pero con enteros sin límite no se puede. La <b>perezosa</b> (<i>lazy</i>) deja que el solucionador SAT maneje la estructura booleana y consulta a un procedimiento especializado solo para conjunciones de átomos. Esa segunda arquitectura es la que usan casi todos los solucionadores modernos, y tiene nombre propio.</p></div></section>
+<section><h2>DPLL(T): un solucionador SAT que consulta a especialistas</h2><div class="prose"><p>El esquema <b>DPLL(T)</b> fue descrito por Nieuwenhuis, Oliveras y Tinelli en 2006, después de una década de sistemas que ya lo practicaban. Junta dos piezas: un motor CDCL como el del capítulo 9, que trabaja sobre el esqueleto booleano, y un <b>solucionador de la teoría</b> (<i>theory solver</i>), que solo sabe responder una pregunta: ¿esta conjunción de literales de la teoría es <span class="math">T</span>-satisfacible?</p></div><div class="enunciado enunciado-definicion" id="def-abstraccion"><p class="enunciado-t"><b>Definición 10.2</b> <span class="nombre">(abstracción booleana)</span></p><p>Sea <span class="math">\varphi</span> una fórmula sin cuantificadores con átomos de la teoría <span class="math">A_1, \dots, A_k</span>. Su <b>abstracción booleana</b> <span class="math">\varphi^B</span> se obtiene reemplazando cada <span class="math">A_i</span> por una variable proposicional nueva <span class="math">p_i</span>. Una asignación <span class="math">\mu</span> de <span class="math">p_1, \dots, p_k</span> define la conjunción de literales <span class="math">\mu^T = \bigwedge_{\mu(p_i) = 1} A_i \land \bigwedge_{\mu(p_i) = 0} \lnot A_i</span>.</p></div><div class="prose"><p>El bucle es así: el SAT busca un modelo <span class="math">\mu</span> de <span class="math">\varphi^B</span>; si no hay, la fórmula es insatisfacible. Si hay, el solucionador de la teoría revisa <span class="math">\mu^T</span>. Si <span class="math">\mu^T</span> es <span class="math">T</span>-satisfacible, la fórmula también lo es y el modelo combinado es la respuesta. Si no, el solucionador de la teoría devuelve un subconjunto contradictorio de esos literales, el <b>núcleo del conflicto</b> (<i>conflict core</i>), y el SAT aprende la cláusula que lo prohíbe.</p></div><figure class="fig fig-flujo" id="10-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:700px" role="img" aria-label="Diagrama de secuencia del bucle DPLL(T) entre el motor SAT y el solucionador de la teoría. Uno: el SAT propone una asignación del esqueleto. Dos: le envía los literales activos a la teoría. Tres a: la teoría responde posible con un modelo y el bucle termina en sat. Tres b: responde imposible con un núcleo de conflicto. Cuatro: el SAT aprende la negación del núcleo como cláusula y vuelve al paso uno. Si el SAT no encuentra asignación, la respuesta es unsat. A la derecha, el ejemplo del capítulo: dos vueltas con conflicto, núcleos p1 p2 p5 y p1 p3 p4, y una tercera donde el SAT responde unsat.">
+<defs><marker id="c10d2-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="c10d2-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c10d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="40" y="20" width="200" height="44" rx="8" class="c-tra"/>
+<text x="140" y="47" class="t t-b k-tra" text-anchor="middle">Motor SAT (CDCL)</text>
+<rect x="380" y="20" width="200" height="44" rx="8" class="c-red"/>
+<text x="480" y="47" class="t t-b k-red" text-anchor="middle">Solucionador de la teoría</text>
+<line x1="140" y1="64" x2="140" y2="400" class="ln ln-d"/>
+<line x1="480" y1="64" x2="480" y2="400" class="ln ln-d"/>
+<path d="M140 92 h40 v26 h-36" class="ln s-tra" fill="none" marker-end="url(#c10d2-t)"/>
+<text x="190" y="104" class="t t-s">① propone μ que satisface</text>
+<text x="190" y="120" class="t t-s">el esqueleto y lo aprendido</text>
+<line x1="144" y1="160" x2="474" y2="160" class="ln s-tra" marker-end="url(#c10d2-t)"/>
+<text x="310" y="152" class="t t-s" text-anchor="middle">② literales activos μᵀ</text>
+<line x1="476" y1="210" x2="146" y2="210" class="ln s-red" marker-end="url(#c10d2-r)"/>
+<text x="310" y="202" class="t t-s" text-anchor="middle">③a posible: un modelo → sat</text>
+<line x1="476" y1="262" x2="146" y2="262" class="ln s-red" marker-end="url(#c10d2-r)"/>
+<text x="310" y="254" class="t t-s" text-anchor="middle">③b imposible: núcleo {ℓ₁, …, ℓₘ}</text>
+<path d="M140 290 h40 v26 h-36" class="ln s-tra" fill="none" marker-end="url(#c10d2-t)"/>
+<text x="190" y="302" class="t t-s">④ aprende ¬ℓ₁ ∨ … ∨ ¬ℓₘ</text>
+<text x="190" y="318" class="t t-s">y vuelve a ①</text>
+<path d="M120 316 C 60 300, 60 110, 134 96" class="ln" fill="none" marker-end="url(#c10d2-m)"/>
+<rect x="40" y="350" width="200" height="40" rx="8" class="caja"/>
+<text x="140" y="368" class="t t-s" text-anchor="middle">Sin asignación posible</text>
+<text x="140" y="384" class="t t-s t-b" text-anchor="middle">→ unsat</text>
+<rect x="620" y="20" width="262" height="380" rx="10" class="caja"/>
+<text x="634" y="46" class="t t-xs t-b t-m">EL EJEMPLO DEL CAPÍTULO</text>
+<text x="634" y="72" class="t t-s t-mono">p₁ ∧ (p₂ ∨ p₃) ∧ p₄ ∧ p₅</text>
+<rect x="634" y="92" width="234" height="80" rx="8" class="c-red"/>
+<text x="646" y="112" class="t t-s t-b">Vuelta 1</text>
+<text x="646" y="130" class="t t-s t-mono">μ: p₁ p₂ p₄ p₅</text>
+<text x="646" y="148" class="t t-s">x+y ≥ 4, x ≤ 1, y ≤ 2: choca</text>
+<text x="646" y="164" class="t t-s t-mono k-red">aprende ¬p₁∨¬p₂∨¬p₅</text>
+<rect x="634" y="184" width="234" height="80" rx="8" class="c-red"/>
+<text x="646" y="204" class="t t-s t-b">Vuelta 2</text>
+<text x="646" y="222" class="t t-s t-mono">μ: p₁ ¬p₂ p₃ p₄ p₅</text>
+<text x="646" y="240" class="t t-s">x+y ≥ 4, y ≤ 1, x ≤ 2: choca</text>
+<text x="646" y="256" class="t t-s t-mono k-red">aprende ¬p₁∨¬p₃∨¬p₄</text>
+<rect x="634" y="276" width="234" height="80" rx="8" class="c-tra"/>
+<text x="646" y="296" class="t t-s t-b">Vuelta 3</text>
+<text x="646" y="314" class="t t-s">p₁, p₄, p₅ fuerzan ¬p₂ y ¬p₃,</text>
+<text x="646" y="332" class="t t-s">que violan p₂ ∨ p₃</text>
+<text x="646" y="348" class="t t-s t-b k-tra">el SAT responde unsat</text>
+<text x="751" y="384" class="t t-s t-m" text-anchor="middle">2 consultas a la teoría de 2⁵ = 32</text>
+</svg></div><figcaption><b>El bucle de DPLL(T).</b> El motor SAT propone una asignación del esqueleto ①. El solucionador de la teoría recibe los literales activos ② y responde «posible», con un modelo ③a, o «imposible», con el núcleo del conflicto ③b. En el segundo caso, la negación del núcleo entra como cláusula aprendida ④ y el SAT vuelve a buscar. El bucle termina con un modelo o cuando el SAT ya no encuentra asignaciones.</figcaption></figure><div class="prose"><p>Un ejemplo con enteros muestra las vueltas. Sea</p><div class="math-display" id="eq:dpllt">\varphi = (x + y \ge 4) \land (x \le 1 \lor y \le 1) \land (x \le 2) \land (y \le 2).\tag{10.1}</div><p>Con <span class="math">p_1 = (x + y \ge 4)</span>, <span class="math">p_2 = (x \le 1)</span>, <span class="math">p_3 = (y \le 1)</span>, <span class="math">p_4 = (x \le 2)</span> y <span class="math">p_5 = (y \le 2)</span>, el esqueleto es <span class="math">p_1 \land (p_2 \lor p_3) \land p_4 \land p_5</span>.</p><ol class="steps"><li><span>El SAT propone <span class="math">p_1, p_2, p_4, p_5</span> verdaderos. La teoría ve <span class="math">x + y \ge 4</span>, <span class="math">x \le 1</span> y <span class="math">y \le 2</span>: sumando las dos últimas, <span class="math">x + y \le 3</span>. Conflicto con núcleo <span class="math">\{p_1, p_2, p_5\}</span>, y se aprende <span class="math">\lnot p_1 \lor \lnot p_2 \lor \lnot p_5</span>.</span></li><li><span>Como <span class="math">p_1</span> y <span class="math">p_5</span> son obligatorios, la cláusula aprendida fuerza <span class="math">\lnot p_2</span>, y entonces <span class="math">p_3</span>. La teoría ve <span class="math">x + y \ge 4</span>, <span class="math">y \le 1</span> y <span class="math">x \le 2</span>: otra vez <span class="math">x + y \le 3</span>. Se aprende <span class="math">\lnot p_1 \lor \lnot p_3 \lor \lnot p_4</span>.</span></li><li><span>Ahora <span class="math">p_1</span>, <span class="math">p_4</span> y <span class="math">p_5</span> fuerzan <span class="math">\lnot p_2</span> y <span class="math">\lnot p_3</span>, que violan <span class="math">p_2 \lor p_3</span>. El SAT responde insatisfacible, y con él toda la fórmula.</span></li></ol></div><div class="enunciado enunciado-teorema" id="teo-dpllt"><p class="enunciado-t"><b>Teorema 10.3</b> <span class="nombre">(corrección y terminación de DPLL(T) perezoso)</span></p><p>Si el solucionador de la teoría es un procedimiento de decisión para conjunciones de literales de <span class="math">T</span> y cada núcleo de conflicto es <span class="math">T</span>-insatisfacible, el bucle de DPLL(T) termina y responde «satisfacible» exactamente cuando <span class="math">\varphi</span> es <span class="math">T</span>-satisfacible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#teo-dpllt">Teorema 10.3</a></summary><p><i>Corrección de «satisfacible».</i> Si el bucle termina con <span class="math">\mu</span> y un modelo <span class="math">\mathcal{M}</span> de <span class="math">T</span> que hace verdadera a <span class="math">\mu^T</span>, entonces en <span class="math">\mathcal{M}</span> cada átomo <span class="math">A_i</span> tiene el valor que <span class="math">\mu</span> le da a <span class="math">p_i</span>. Como <span class="math">\mu</span> satisface <span class="math">\varphi^B</span> y <span class="math">\varphi</span> se obtiene de <span class="math">\varphi^B</span> reemplazando cada <span class="math">p_i</span> por <span class="math">A_i</span>, <span class="math">\mathcal{M}</span> satisface <span class="math">\varphi</span>.</p><p><i>Corrección de «insatisfacible».</i> Cada cláusula aprendida es <span class="math">\lnot(\ell_1 \land \dots \land \ell_m)</span>, con <span class="math">\{\ell_1, \dots, \ell_m\}</span> un núcleo <span class="math">T</span>-insatisfacible: es <span class="math">T</span>-válida, así que agregarla no cambia el conjunto de modelos de <span class="math">T</span> que satisfacen <span class="math">\varphi</span>. Si en algún momento <span class="math">\varphi^B \land C_1 \land \dots \land C_r</span> es insatisfacible como fórmula proposicional, ninguna asignación de los átomos es compatible con <span class="math">\varphi</span> y con la teoría a la vez. Supongamos que hubiera un modelo <span class="math">\mathcal{M}</span> de <span class="math">T</span> que satisface <span class="math">\varphi</span>; la asignación <span class="math">\mu_{\mathcal{M}}(p_i) = [\![A_i]\!]^{\mathcal{M}}</span> satisface <span class="math">\varphi^B</span> y cada <span class="math">C_j</span>, porque las <span class="math">C_j</span> son verdaderas en todo modelo de <span class="math">T</span>. Eso contradice la insatisfacibilidad proposicional.</p><p><i>Terminación.</i> Cada núcleo es un subconjunto de los literales de <span class="math">\mu^T</span>, así que la cláusula aprendida es falsa bajo <span class="math">\mu</span> y la prohíbe. Hay a lo sumo <span class="math">2^k</span> asignaciones de <span class="math">p_1, \dots, p_k</span> y cada vuelta descarta al menos una nueva, así que hay a lo sumo <span class="math">2^k</span> vueltas.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La cota <span class="math">2^k</span> es la del peor caso; en la práctica los núcleos son pequeños y cada cláusula aprendida descarta de golpe muchas asignaciones, como en el ejemplo, donde dos vueltas bastaron. Los solucionadores reales hacen dos cosas más. Consultan a la teoría <b>antes</b> de completar la asignación, para detectar conflictos temprano, y piden <b>propagación de la teoría</b> (<i>theory propagation</i>): si la teoría ya sabe que <span class="math">x \le 1</span> implica <span class="math">x \le 2</span>, se lo dice al SAT, que asigna <span class="math">p_4</span> sin decidirlo. Y cuando una fórmula mezcla varias teorías, por ejemplo enteros y funciones, el método de <b>Nelson-Oppen</b> (1979) las combina haciendo que se pasen las igualdades entre variables que cada una descubre.</p></div></section>
+<section><h2>Aritmética lineal, arreglos, bit-vectores y funciones no interpretadas</h2><div class="prose"><p>Cada teoría trae su propio procedimiento de decisión. Estas son las cuatro que más se usan para verificar software, con los nombres de la norma SMT-LIB entre paréntesis.</p><p><b>Aritmética lineal</b> (<i>linear arithmetic</i>, LRA para reales y LIA para enteros). Los átomos son desigualdades <span class="math">a_1 x_1 + \dots + a_n x_n \le b</span> con coeficientes constantes. Sobre los reales, decidir una conjunción es programación lineal, y los solucionadores usan una variante del método símplex pensada para agregar y quitar restricciones muy rápido (Dutertre y de Moura, 2006). Sobre los enteros, el problema es NP-completo y se resuelve con ramificación y acotamiento y con planos de corte. La aritmética lineal de enteros con cuantificadores, la <b>aritmética de Presburger</b>, es decidible (Presburger, 1929). Si se permite multiplicar variables entre sí, deja de serlo: por el teorema de Matiyasevich (1970), no hay un algoritmo que decida si una ecuación polinómica tiene solución entera. La demostración está en <a href="https://aaramirez.github.io/teoria-de-la-computacion/temario.html" target="_blank" rel="noopener">Teoría de la computación</a>.</p><p><b>Funciones no interpretadas</b> (<i>uninterpreted functions</i>, UF). Un símbolo <span class="math">f</span> del que no se sabe nada, salvo que es una función:</p><div class="math-display" id="eq:congruencia">x = y \;\rightarrow\; f(x) = f(y).\tag{10.2}</div><p>Sirve para abstraer lo que no importa. Si dos programas calculan <span class="math">h(g(x))</span> y uno de ellos guarda <span class="math">g(x)</span> en una variable antes, para ver que hacen lo mismo no hace falta saber qué son <span class="math">g</span> y <span class="math">h</span>. El procedimiento de decisión es la <b>clausura de congruencia</b> (<i>congruence closure</i>): se agrupan los términos iguales con una estructura de unión y búsqueda (<i>union-find</i>) y se unen <span class="math">f(s)</span> y <span class="math">f(t)</span> cada vez que <span class="math">s</span> y <span class="math">t</span> caen en el mismo grupo. Corre en tiempo <span class="math">O(n \log n)</span>.</p><p><b>Arreglos</b> (<i>arrays</i>, la teoría de McCarthy). Dos funciones, <span class="math">\mathrm{select}(A, i)</span>, que lee la posición <span class="math">i</span>, y <span class="math">\mathrm{store}(A, i, v)</span>, que devuelve el arreglo con <span class="math">v</span> en la posición <span class="math">i</span>. Las gobiernan los axiomas de lectura sobre escritura:</p><div class="math-display" id="eq:arreglos">\mathrm{select}(\mathrm{store}(A, i, v), i) = v, \qquad i \ne j \;\rightarrow\; \mathrm{select}(\mathrm{store}(A, i, v), j) = \mathrm{select}(A, j).\tag{10.3}</div><p>Con ellos se modela la memoria de un programa: un puntero es un índice, y la memoria entera es un arreglo.</p><p><b>Bit-vectores</b> (<i>bit-vectors</i>, BV). Enteros de ancho fijo, como los de un procesador, con aritmética módulo <span class="math">2^w</span>, desplazamientos y operaciones bit a bit. Se deciden casi siempre de forma ansiosa, con <b>explosión en bits</b> (<i>bit-blasting</i>): cada operación se traduce al circuito que la calcula y el resultado se le pasa a un SAT. Aquí está la teoría que encuentra errores de verdad: en 8 bits con signo, <span class="math">127 + 1 = -128</span>, así que la fórmula <span class="math">x + 1 &gt; x</span>, válida en los enteros, es falsa en los bit-vectores.</p></div><figure class="fig fig-comparacion" id="10-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:720px" role="img" aria-label="Tabla de cuatro teorías. Aritmética lineal, LIA y LRA: átomo 3x menos 2y menor o igual que 7, se decide con símplex y con ramificación y acotamiento, polinomial en los reales y NP-completa en los enteros, sirve para contadores, índices y tiempos. Funciones no interpretadas, UF: x igual a y implica f de x igual a f de y, clausura de congruencia, n log n, sirve para abstraer funciones. Arreglos: select de store de A, i, v en i es v, axiomas de McCarthy con instanciación, NP-completa, sirve para memoria y punteros. Bit-vectores, BV: x más 1 mayor que x en 8 bits, explosión en bits hacia SAT, NP-difícil, sirve para desbordamientos y máscaras; esta fila está resaltada porque ahí x más 1 mayor que x puede ser falso.">
+<text x="20" y="30" class="t t-xs t-b t-m">TEORÍA</text>
+<text x="160" y="30" class="t t-xs t-b t-m">ÁTOMO DE EJEMPLO</text>
+<text x="380" y="30" class="t t-xs t-b t-m">CÓMO SE DECIDE</text>
+<text x="572" y="30" class="t t-xs t-b t-m">COSTO (CONJUNCIONES)</text>
+<text x="730" y="30" class="t t-xs t-b t-m">PARA QUÉ SIRVE</text>
+<rect x="12" y="44" width="876" height="62" rx="8" class="caja"/>
+<text x="20" y="70" class="t t-b">Aritmética lineal</text>
+<text x="20" y="90" class="t t-s t-mono t-m">LIA · LRA</text>
+<text x="160" y="80" class="t t-s t-mono">3x − 2y ≤ 7</text>
+<text x="380" y="70" class="t t-s">símplex (reales);</text>
+<text x="380" y="88" class="t t-s">ramificación y acotamiento</text>
+<text x="572" y="70" class="t t-s">reales: polinomial</text>
+<text x="572" y="88" class="t t-s">enteros: NP-completo</text>
+<text x="730" y="70" class="t t-s">contadores, índices,</text>
+<text x="730" y="88" class="t t-s">tiempos, montos</text>
+<rect x="12" y="114" width="876" height="62" rx="8" class="caja"/>
+<text x="20" y="140" class="t t-b">Funciones no</text>
+<text x="20" y="158" class="t t-b">interpretadas <tspan class="t-s t-mono t-m">UF</tspan></text>
+<text x="160" y="150" class="t t-s t-mono">x = y → f(x) = f(y)</text>
+<text x="380" y="150" class="t t-s">clausura de congruencia</text>
+<text x="572" y="150" class="t t-s t-mono">O(n log n)</text>
+<text x="730" y="140" class="t t-s">abstraer funciones</text>
+<text x="730" y="158" class="t t-s">y llamadas</text>
+<rect x="12" y="184" width="876" height="62" rx="8" class="caja"/>
+<text x="20" y="210" class="t t-b">Arreglos</text>
+<text x="20" y="228" class="t t-s t-mono t-m">AX</text>
+<text x="160" y="220" class="t t-s t-mono">select(store(A,i,v), i) = v</text>
+<text x="380" y="210" class="t t-s">axiomas de McCarthy</text>
+<text x="380" y="228" class="t t-s">e instanciación</text>
+<text x="572" y="220" class="t t-s">NP-completo</text>
+<text x="730" y="210" class="t t-s">memoria, punteros,</text>
+<text x="730" y="228" class="t t-s">tablas</text>
+<rect x="12" y="254" width="876" height="62" rx="8" class="c-red"/>
+<text x="20" y="280" class="t t-b k-red">Bit-vectores</text>
+<text x="20" y="298" class="t t-s t-mono t-m">BV</text>
+<text x="160" y="280" class="t t-s t-mono">x + 1 &gt; x  (8 bits)</text>
+<text x="160" y="298" class="t t-s t-b k-red">falso con x = 127</text>
+<text x="380" y="280" class="t t-s">explosión en bits:</text>
+<text x="380" y="298" class="t t-s">circuitos → SAT</text>
+<text x="572" y="290" class="t t-s">NP-difícil</text>
+<text x="730" y="280" class="t t-s">desbordamientos,</text>
+<text x="730" y="298" class="t t-s">máscaras, cifrado</text>
+</svg></div><figcaption><b>Cuatro teorías y lo que cuesta decidirlas.</b> Cada fila es una teoría: sus símbolos, un átomo de ejemplo, el procedimiento que la decide y su complejidad para conjunciones de literales. La columna de la derecha dice para qué sirve al verificar software. La fila de bit-vectores está resaltada: es la única donde <span class="math">x + 1 &gt; x</span> puede ser falso.</figcaption></figure></section>
+<section><h2>Z3 en la práctica: declarar, afirmar y pedir un modelo</h2><div class="prose"><p><b>Z3</b> es el solucionador SMT de Leonardo de Moura y Nikolaj Bjørner, presentado en 2008 en Microsoft Research y hoy de código abierto con licencia MIT. No es el único: cvc5, Yices y Bitwuzla compiten con él cada año en la competencia SMT-COMP. Todos entienden el mismo idioma, <b>SMT-LIB</b>, un formato de texto con paréntesis estilo Lisp mantenido por la iniciativa del mismo nombre desde 2003 y estable en su versión 2 desde 2010. Un guion SMT-LIB tiene siempre la misma forma: se declaran las constantes, se afirman las restricciones, se pregunta si son satisfacibles y, si lo son, se pide el modelo.</p><p>Este es el acertijo de Mirador agrandado, con enteros de 0 a 1, Darío y la pista:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">(set-logic QF_LIA)</span>
+<span class="ln">(declare-const a Int) (declare-const b Int)</span>
+<span class="ln">(declare-const c Int) (declare-const d Int)</span>
+<span class="ln">(assert (and (&lt;= 0 a 1) (&lt;= 0 b 1) (&lt;= 0 c 1) (&lt;= 0 d 1)))</span>
+<span class="ln">(assert (= (= a 1) (&lt;= (+ a b c) 2)))      ; Alma: al menos uno de los tres es bribón</span>
+<span class="ln">(assert (= (= b 1) (= a 0)))               ; Benito: Alma es bribona</span>
+<span class="ln">(assert (= (= c 1) (= b 0)))               ; Celia: Benito miente</span>
+<span class="ln">(assert (= (= d 1) (= a d)))               ; Darío: Alma y yo somos del mismo tipo</span>
+<span class="ln">(assert (&gt;= (+ a b c d) 3))                ; la pista: al menos tres caballeros</span>
+<span class="ln">(check-sat)</span>
+<span class="ln">(get-model)</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>QF_LIA</code> es el nombre de la lógica: sin cuantificadores (<i>quantifier-free</i>), aritmética lineal de enteros. La respuesta es <code>sat</code> con el modelo <span class="math">a = 1</span>, <span class="math">b = 0</span>, <span class="math">c = 1</span>, <span class="math">d = 1</span>: el acertijo base no cambia y Darío resulta caballero, porque con Alma y Celia hay solo dos y la pista pide tres.</p></div><figure class="fig fig-flujo" id="10-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:700px" role="img" aria-label="Flujo de una sesión de Z3. Uno, declare-const a Int y las demás. Dos, assert de cada dicho, que se guarda en una pila. Tres, check-sat. De ahí salen tres ramas: sat, con get-model que da a igual 1, b igual 0, c igual 1, d igual 1; unsat, con get-unsat-core que da las afirmaciones que chocan; y unknown, cuando la teoría es indecidible o se acabó el tiempo. Abajo, push y pop agregan y quitan afirmaciones de la pila sin empezar de nuevo.">
+<defs><marker id="c10d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="16" y="60" width="170" height="96" rx="10" class="c-tra"/>
+<text x="30" y="84" class="t t-b k-tra">① Declarar</text>
+<text x="30" y="108" class="t t-s t-mono">(declare-const</text>
+<text x="30" y="124" class="t t-s t-mono">  a Int)</text>
+<text x="30" y="144" class="t t-s">a, b, c, d</text>
+<rect x="216" y="60" width="200" height="96" rx="10" class="c-tra"/>
+<text x="230" y="84" class="t t-b k-tra">② Afirmar</text>
+<text x="230" y="108" class="t t-s t-mono">(assert (= (= b 1)</text>
+<text x="230" y="124" class="t t-s t-mono">          (= a 0)))</text>
+<text x="230" y="144" class="t t-s">una por dicho, en una pila</text>
+<rect x="446" y="78" width="130" height="60" rx="10" class="c-red"/>
+<text x="511" y="104" class="t t-b k-red" text-anchor="middle">③ check-sat</text>
+<text x="511" y="124" class="t t-s" text-anchor="middle">¿satisfacible?</text>
+<line x1="188" y1="108" x2="212" y2="108" class="ln" marker-end="url(#c10d4-m)"/>
+<line x1="418" y1="108" x2="442" y2="108" class="ln" marker-end="url(#c10d4-m)"/>
+<path d="M578 96 C 600 96, 600 46, 622 46" class="ln" fill="none" marker-end="url(#c10d4-m)"/>
+<line x1="578" y1="108" x2="622" y2="140" class="ln" marker-end="url(#c10d4-m)"/>
+<path d="M578 120 C 600 120, 600 236, 622 236" class="ln" fill="none" marker-end="url(#c10d4-m)"/>
+<rect x="626" y="14" width="260" height="78" rx="10" class="caja"/>
+<text x="640" y="36" class="t t-b">sat → ④a get-model</text>
+<text x="640" y="58" class="t t-s t-mono">a = 1, b = 0, c = 1, d = 1</text>
+<text x="640" y="78" class="t t-s">valores concretos: el testigo</text>
+<rect x="626" y="104" width="260" height="96" rx="10" class="caja"/>
+<text x="640" y="126" class="t t-b">unsat → ④b get-unsat-core</text>
+<text x="640" y="148" class="t t-s">las afirmaciones que chocan;</text>
+<text x="640" y="166" class="t t-s">si la pregunta era «¿falla la</text>
+<text x="640" y="184" class="t t-s">propiedad?», unsat la demuestra</text>
+<rect x="626" y="212" width="260" height="78" rx="10" class="caja"/>
+<text x="640" y="234" class="t t-b">unknown → ④c</text>
+<text x="640" y="256" class="t t-s">teoría indecidible (aritmética</text>
+<text x="640" y="274" class="t t-s">no lineal) o tiempo agotado</text>
+<rect x="216" y="200" width="360" height="90" rx="10" class="caja" style="stroke-dasharray:5 4"/>
+<text x="230" y="224" class="t t-b">push y pop</text>
+<text x="230" y="246" class="t t-s t-mono">(push) (assert …) (check-sat) (pop)</text>
+<text x="230" y="268" class="t t-s">prueban una restricción extra y la quitan,</text>
+<text x="230" y="284" class="t t-s">conservando lo aprendido de las demás</text>
+<line x1="316" y1="160" x2="316" y2="196" class="ln ln-d"/>
+<text x="451" y="334" class="t t-s t-m" text-anchor="middle">Python: Solver(), s.add(…), s.check(), s.model() hacen ① a ④ con objetos en lugar de texto.</text>
+</svg></div><figcaption><b>Una sesión de Z3.</b> Se declaran las constantes y sus tipos ①, se afirman las restricciones ②, que Z3 guarda en una pila, y se pregunta <code>check-sat</code> ③. Hay tres respuestas: <code>sat</code>, y entonces <code>get-model</code> da valores ④a; <code>unsat</code>, y entonces <code>get-unsat-core</code> da las afirmaciones que chocan ④b; o <code>unknown</code>, cuando la teoría es indecidible o se acabó el tiempo ④c. Con <code>push</code> y <code>pop</code> se agregan y quitan restricciones sin empezar de nuevo.</figcaption></figure><div class="prose"><p>Un modelo prueba que hay una solución, no que sea la única. Para saberlo se usa una técnica que vale para cualquier solucionador.</p></div><div class="enunciado enunciado-proposicion" id="prop-bloqueo"><p class="enunciado-t"><b>Proposición 10.4</b> <span class="nombre">(unicidad con la cláusula de bloqueo)</span></p><p>Sea <span class="math">\mathcal{M}</span> un modelo de <span class="math">\varphi</span> con valores <span class="math">v_1, \dots, v_n</span> para las variables <span class="math">x_1, \dots, x_n</span>. Entonces <span class="math">\mathcal{M}</span> es el único modelo de <span class="math">\varphi</span> (en esas variables) si y solo si <span class="math">\varphi \land \bigvee_{i=1}^{n} x_i \ne v_i</span> es insatisfacible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#prop-bloqueo">Proposición 10.4</a></summary><p>Un modelo de <span class="math">\varphi \land \bigvee_i x_i \ne v_i</span> es un modelo de <span class="math">\varphi</span> que difiere de <span class="math">\mathcal{M}</span> en al menos una variable, es decir, otro modelo. Hay otro modelo exactamente cuando esa conjunción es satisfacible.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Repetir el paso, bloqueando cada modelo nuevo, enumera todos los modelos. Así se cuentan las soluciones de un acertijo, aunque para contar muchas existen métodos mejores (el capítulo 9 nombra el conteo de modelos).</p></div><div class="lab" id="10-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El acertijo en SMT-LIB: cambia lo que dice cada vecino y mira el guion y el modelo</h3></div><p class="hint">Cada vecino dice una frase, y el laboratorio escribe el guion SMT-LIB que la representa con enteros 0 y 1. Empieza con el acertijo base: hay un modelo y la cláusula de bloqueo da <code>unsat</code>, así que es único. Agrega a Darío: con su frase hay dos soluciones, una con él caballero y otra con él bribón. Cambia su frase por «exactamente dos de nosotros cuatro somos caballeros»: ¿qué responde el solucionador y por qué?</p><style>
+[id="10-lab-1"] .l10a-vec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+[id="10-lab-1"] .l10a-v{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px;background:var(--card)}
+[id="10-lab-1"] .l10a-v b{font:700 .9rem var(--f-display)}
+[id="10-lab-1"] .l10a-v.off{opacity:.45}
+[id="10-lab-1"] .l10a-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;align-items:start}
+[id="10-lab-1"] pre.l10a-smt{margin:0;font:500 .76rem/1.45 var(--f-mono);background:var(--paper);border-radius:8px;padding:10px;overflow-x:auto;white-space:pre}
+[id="10-lab-1"] .l10a-com{color:var(--muted)}
+[id="10-lab-1"] .l10a-kw{color:var(--accent);font-weight:700}
+[id="10-lab-1"] .l10a-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+[id="10-lab-1"] table{border-collapse:collapse;font:600 .74rem var(--f-mono);margin:0 auto}
+[id="10-lab-1"] th,[id="10-lab-1"] td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+[id="10-lab-1"] th{background:var(--paper);color:var(--muted)}
+[id="10-lab-1"] td.l10a-si{color:var(--good)}
+[id="10-lab-1"] td.l10a-no{color:var(--warm);background:var(--warm-soft)}
+[id="10-lab-1"] tr.l10a-mod td{background:var(--good-soft)}
+[id="10-lab-1"] td.l10a-k{color:var(--c-red);font-weight:800}
+[id="10-lab-1"] td.l10a-b{color:var(--c-apl);font-weight:800}
+[id="10-lab-1"] label.l10a-chk{display:flex;gap:8px;align-items:center;font:500 .88rem var(--f-display)}
+</style>
+<label class="l10a-chk"><input type="checkbox" id="l10a-d"> Agregar a Darío, el cuarto vecino (variable d)</label>
+<div class="l10a-vec" id="l10a-vec"></div>
+<div class="l10a-dos">
+  <div><span class="l10a-rot">El guion SMT-LIB</span><pre class="l10a-smt" id="l10a-smt" aria-label="Guion SMT-LIB generado"></pre></div>
+  <div><span class="l10a-rot">Los repartos posibles (1 = caballero, 0 = bribón)</span><div class="tbl"><table id="l10a-tb" aria-label="Tabla con todas las asignaciones y qué afirmación cumple cada una"></table></div></div>
+</div>
+<div class="readout texto" id="l10a-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>El acertijo de Mirador con Z3 en Python</h3></div><p>Vas a resolver el acertijo con la interfaz de Python de Z3, probar que la solución es única y agrandarlo con enteros. Crea la carpeta <code>logica</code> con un entorno virtual e instala Z3 (si ya la tienes de un capítulo anterior, solo entra y activa el entorno):</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>mkdir $HOME\logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd $HOME\logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install z3-solver</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p ~/logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ~/logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install z3-solver</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>mirador.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""El acertijo de Mirador con Z3: el modelo y la prueba de que es unico."""</span>
+<span class="ln">from z3 import Bools, Solver, Not, Or, sat</span>
+<span class="ln"></span>
+<span class="ln">a, b, c = Bools("a b c")  # a: Alma es caballero; b: Benito; c: Celia</span>
+<span class="ln">s = Solver()</span>
+<span class="ln">s.add(a == Or(Not(a), Not(b), Not(c)))  # Alma: al menos uno es bribon</span>
+<span class="ln">s.add(b == Not(a))                      # Benito: Alma es bribona</span>
+<span class="ln">s.add(c == Not(b))                      # Celia: Benito miente</span>
+<span class="ln"></span>
+<span class="ln">print("Hay solucion?", s.check())</span>
+<span class="ln">m = s.model()</span>
+<span class="ln">print("Modelo:", m)</span>
+<span class="ln">for nombre, v in (("Alma", a), ("Benito", b), ("Celia", c)):</span>
+<span class="ln">    print(f"  {nombre}: {'caballero' if m[v] else 'bribon'}")</span>
+<span class="ln"></span>
+<span class="ln">print(s.sexpr())                          # el mismo problema en SMT-LIB</span>
+<span class="ln">s.add(Or(a != m[a], b != m[b], c != m[c]))  # la clausula de bloqueo</span>
+<span class="ln">print("Hay otra solucion?", s.check())</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Guarda este segundo programa como <code>mirador_enteros.py</code>, con Darío y la pista:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""El acertijo agrandado con enteros: Dario y una pista que cuenta."""</span>
+<span class="ln">from z3 import Ints, Solver, Or, sat</span>
+<span class="ln"></span>
+<span class="ln">a, b, c, d = Ints("a b c d")  # 1 = caballero, 0 = bribon; d es Dario</span>
+<span class="ln">pistas = (</span>
+<span class="ln">    ("sin pista", None),</span>
+<span class="ln">    ("al menos tres caballeros", lambda t: t &gt;= 3),</span>
+<span class="ln">    ("exactamente dos caballeros", lambda t: t == 2),</span>
+<span class="ln">    ("los cuatro son caballeros", lambda t: t == 4),</span>
+<span class="ln">)</span>
+<span class="ln">for nombre, pista in pistas:</span>
+<span class="ln">    s = Solver()</span>
+<span class="ln">    for v in (a, b, c, d):</span>
+<span class="ln">        s.add(Or(v == 0, v == 1))</span>
+<span class="ln">    s.add((a == 1) == (a + b + c &lt;= 2))  # Alma: al menos uno de nosotros tres es bribon</span>
+<span class="ln">    s.add((b == 1) == (a == 0))          # Benito: Alma es bribona</span>
+<span class="ln">    s.add((c == 1) == (b == 0))          # Celia: Benito miente</span>
+<span class="ln">    s.add((d == 1) == (a == d))          # Dario: Alma y yo somos del mismo tipo</span>
+<span class="ln">    if pista is not None:</span>
+<span class="ln">        s.add(pista(a + b + c + d))      # la pista de quien plantea el acertijo</span>
+<span class="ln">    soluciones = []</span>
+<span class="ln">    while s.check() == sat:</span>
+<span class="ln">        m = s.model()</span>
+<span class="ln">        soluciones.append({str(v): m[v].as_long() for v in (a, b, c, d)})</span>
+<span class="ln">        s.add(Or([v != m[v] for v in (a, b, c, d)]))</span>
+<span class="ln">    print(f"{nombre}: {soluciones}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 26 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Córrelos:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python mirador.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python mirador_enteros.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 mirador.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 mirador_enteros.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> el modelo es <code>[b = False, c = True, a = True]</code>, y con la cláusula de bloqueo la respuesta es <code>unsat</code>: la solución es única, como dice <a class="ref" href="#prop-bloqueo">Proposición 10.4</a>. <code>s.sexpr()</code> imprime el guion SMT-LIB que Z3 construyó con <code>declare-fun</code> y <code>assert</code>. Con Darío y sin pista hay dos soluciones, que solo difieren en <code>d</code>. La pista «al menos tres» deja una, con Darío caballero; «exactamente dos» deja la otra, con Darío bribón; y «los cuatro» deja la lista vacía, porque Benito es bribón en toda solución.</p></div><div class="prose"><p>La interfaz de Python construye las mismas fórmulas que el guion SMT-LIB: <code>a == Or(...)</code> es el <code>(= a (or ...))</code> de arriba. Hay interfaces equivalentes para C, C++, Java, .NET, JavaScript y Rust, y la guía en línea de Z3 deja correr guiones SMT-LIB en el navegador sin instalar nada.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Bit-vectores: una identidad que vale y un desbordamiento</h3></div><p>Vas a pedirle a Z3 que demuestre una identidad algebraica en enteros de 8 bits y que busque un contraejemplo para <span class="math">x + 1 &gt; x</span>. Usa la carpeta <code>logica</code> con el entorno activado.</p><ol class="steps"><li><span>Guarda este programa como <code>bitvectores.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Propiedades de enteros de 8 bits que Z3 demuestra o refuta."""</span>
+<span class="ln">from z3 import BitVec, prove, Solver, Not</span>
+<span class="ln"></span>
+<span class="ln">x, y = BitVec("x", 8), BitVec("y", 8)</span>
+<span class="ln"></span>
+<span class="ln">print("1) (x + y)^2 == x^2 + 2xy + y^2 en 8 bits:")</span>
+<span class="ln">prove((x + y) * (x + y) == x * x + 2 * x * y + y * y)</span>
+<span class="ln"></span>
+<span class="ln">print("2) x + 1 &gt; x con signo en 8 bits:")</span>
+<span class="ln">prove(x + 1 &gt; x)</span>
+<span class="ln"></span>
+<span class="ln">s = Solver()</span>
+<span class="ln">s.add(Not(x + 1 &gt; x))</span>
+<span class="ln">s.check()</span>
+<span class="ln">m = s.model()</span>
+<span class="ln">print("   contraejemplo: x =", m[x].as_signed_long(), " y x + 1 =", m.eval(x + 1).as_signed_long())</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python bitvectores.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 bitvectores.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la primera propiedad sale <code>proved</code>: la identidad vale también módulo 256, porque la aritmética modular respeta la suma y el producto. La segunda sale <code>counterexample</code> con <code>x = 127</code>, y la última línea muestra que <code>x + 1</code> vale −128. <code>prove</code> funciona negando la propiedad y pidiendo un modelo: si no lo hay, la propiedad es válida; si lo hay, ese modelo es el contraejemplo. Es la misma refutación del capítulo 7, con una teoría detrás.</p></div></section>
+<section><h2>La lógica de Hoare: precondiciones, poscondiciones e invariantes</h2><div class="prose"><p>En 1969, Tony Hoare publicó «An Axiomatic Basis for Computer Programming», un artículo de seis páginas que propone demostrar que un programa es correcto con un sistema deductivo, igual que se demuestran teoremas. Se apoyó en el trabajo de Robert Floyd (1967), que anotaba diagramas de flujo con aserciones.</p></div><div class="enunciado enunciado-definicion" id="def-terna"><p class="enunciado-t"><b>Definición 10.5</b> <span class="nombre">(terna de Hoare)</span></p><p>Una <b>terna de Hoare</b> (<i>Hoare triple</i>) <span class="math">\{P\}\; C\; \{Q\}</span> consta de una <b>precondición</b> (<i>precondition</i>) <span class="math">P</span>, un programa <span class="math">C</span> y una <b>poscondición</b> (<i>postcondition</i>) <span class="math">Q</span>, donde <span class="math">P</span> y <span class="math">Q</span> son fórmulas sobre las variables del programa. La terna es <b>válida en corrección parcial</b> (<i>partial correctness</i>) si toda ejecución de <span class="math">C</span> que empieza en un estado que cumple <span class="math">P</span> y <b>termina</b>, termina en un estado que cumple <span class="math">Q</span>. Es válida en <b>corrección total</b> (<i>total correctness</i>) si además toda ejecución que empieza en <span class="math">P</span> termina.</p></div><div class="prose"><p>El lenguaje de los ejemplos es mínimo: asignación <code>x := e</code>, secuencia <code>C₁; C₂</code>, condicional <code>if b then C₁ else C₂</code> y bucle <code>while b do C</code>. Las reglas son una por construcción, como las de la deducción natural del capítulo 3 eran una por conectivo:</p><div class="math-display" id="eq:hoare1">\frac{}{\{Q[e/x]\}\; x := e\; \{Q\}}\,(\text{asig}) \qquad \frac{\{P\}\, C_1\, \{R\} \quad \{R\}\, C_2\, \{Q\}}{\{P\}\; C_1; C_2\; \{Q\}}\,(\text{sec})\tag{10.4}</div><div class="math-display" id="eq:hoare2">\frac{\{P \land b\}\, C_1\, \{Q\} \quad \{P \land \lnot b\}\, C_2\, \{Q\}}{\{P\}\; \mathtt{if}\ b\ \mathtt{then}\ C_1\ \mathtt{else}\ C_2\; \{Q\}}\,(\text{if}) \qquad \frac{\{I \land b\}\; C\; \{I\}}{\{I\}\; \mathtt{while}\ b\ \mathtt{do}\ C\; \{I \land \lnot b\}}\,(\text{while})\tag{10.5}</div><div class="math-display" id="eq:hoare3">\frac{P \rightarrow P' \quad \{P'\}\, C\, \{Q'\} \quad Q' \rightarrow Q}{\{P\}\; C\; \{Q\}}\,(\text{cons})\tag{10.6}</div><p>La regla de asignación sorprende la primera vez porque va hacia atrás: para que después de <code>x := x + 1</code> valga <span class="math">x &gt; 5</span>, antes tiene que valer <span class="math">(x &gt; 5)[x + 1 / x]</span>, es decir <span class="math">x + 1 &gt; 5</span>. Y la del bucle tiene la pieza central de todo el método: un <b>invariante</b> (<i>loop invariant</i>) <span class="math">I</span>, una fórmula que el cuerpo conserva. Si vale al entrar, vale después de cualquier número de vueltas, y al salir vale además <span class="math">\lnot b</span>.</p></div><div class="enunciado enunciado-teorema" id="teo-while"><p class="enunciado-t"><b>Teorema 10.6</b> <span class="nombre">(corrección de la regla del bucle)</span></p><p>Si <span class="math">\{I \land b\}\; C\; \{I\}</span> es válida en corrección parcial, también lo es <span class="math">\{I\}\; \mathtt{while}\ b\ \mathtt{do}\ C\; \{I \land \lnot b\}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#teo-while">Teorema 10.6</a></summary><p>Sea <span class="math">\sigma_0</span> un estado que cumple <span class="math">I</span> y supongamos que la ejecución del bucle desde <span class="math">\sigma_0</span> termina. Termina después de un número finito <span class="math">n</span> de vueltas, con estados <span class="math">\sigma_0, \sigma_1, \dots, \sigma_n</span>, donde <span class="math">\sigma_{k+1}</span> es el resultado de ejecutar <span class="math">C</span> en <span class="math">\sigma_k</span>, <span class="math">b</span> es verdadera en <span class="math">\sigma_0, \dots, \sigma_{n-1}</span> y falsa en <span class="math">\sigma_n</span>. Demostramos por inducción en <span class="math">k</span> que <span class="math">\sigma_k</span> cumple <span class="math">I</span>. Para <span class="math">k = 0</span> es la hipótesis. Si <span class="math">\sigma_k</span> cumple <span class="math">I</span> y <span class="math">k &lt; n</span>, entonces <span class="math">\sigma_k</span> cumple <span class="math">I \land b</span>, la ejecución de <span class="math">C</span> desde <span class="math">\sigma_k</span> termina en <span class="math">\sigma_{k+1}</span> y, por la validez de <span class="math">\{I \land b\}\, C\, \{I\}</span>, <span class="math">\sigma_{k+1}</span> cumple <span class="math">I</span>. En particular, <span class="math">\sigma_n</span> cumple <span class="math">I</span>, y como el bucle se detuvo, cumple <span class="math">\lnot b</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Las demás reglas se demuestran correctas de la misma manera, cada una por la forma del programa, y con ellas todo el sistema: es la <b>corrección</b> del cálculo de Hoare, análoga a la del capítulo 6. La completitud es más delicada. Stephen Cook demostró en 1978 que el sistema es <b>relativamente completo</b>: toda terna válida se puede derivar si se permite usar como axioma cualquier implicación verdadera entre aserciones. La restricción es inevitable, porque esas implicaciones hablan de aritmética, y la aritmética no tiene un sistema completo (el teorema de incompletitud del capítulo 6).</p><p>Un ejemplo que vuelve en el capítulo 13. Este programa suma los <span class="math">n</span> primeros impares:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">i := 0; s := 0;</span>
+<span class="ln">while i &lt; n do</span>
+<span class="ln">    s := s + 2*i + 1;</span>
+<span class="ln">    i := i + 1</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Se quiere demostrar <span class="math">\{n \ge 0\}\ \text{programa}\ \{s = n^2\}</span>. El invariante que funciona es <span class="math">I \equiv s = i^2 \land i \le n</span>. La primera mitad dice lo que el bucle va calculando; la segunda, que <span class="math">i</span> no se pasa de <span class="math">n</span>, hace falta para que al salir, con <span class="math">\lnot(i &lt; n)</span>, se pueda concluir <span class="math">i = n</span> y, por lo tanto, <span class="math">s = n^2</span>. Sin ella, el invariante es verdadero pero no alcanza: es el error más frecuente al anotar bucles.</p></div><figure class="fig fig-esquema" id="10-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 360" style="min-width:720px" role="img" aria-label="A la izquierda, el programa de la suma de impares anotado: precondición n mayor o igual que 0; i y s en 0; invariante s igual a i al cuadrado y i menor o igual que n; while i menor que n, s más 2i más 1 e i más 1; poscondición s igual a n al cuadrado. A la derecha, tres recuadros con las condiciones de verificación. Uno: n mayor o igual que 0 implica 0 igual a 0 al cuadrado y 0 menor o igual que n. Dos: el invariante y la guarda implican s más 2i más 1 igual a i más 1 al cuadrado e i más 1 menor o igual que n. Tres: el invariante y la negación de la guarda implican s igual a n al cuadrado. Abajo, las tres van a Z3, que responde demostrada.">
+<defs><marker id="c10d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="16" y="20" width="300" height="290" rx="10" class="caja"/>
+<text x="30" y="44" class="t t-xs t-b t-m">EL PROGRAMA ANOTADO</text>
+<text x="30" y="76" class="t t-s t-mono k-red t-b">{ n ≥ 0 }</text>
+<text x="30" y="100" class="t t-s t-mono">i := 0; s := 0;</text>
+<rect x="24" y="112" width="284" height="28" rx="6" class="c-tra"/>
+<text x="30" y="131" class="t t-s t-mono k-tra t-b">{ I: s = i² ∧ i ≤ n }</text>
+<text x="30" y="160" class="t t-s t-mono">while i &lt; n do</text>
+<text x="30" y="182" class="t t-s t-mono">    s := s + 2*i + 1;</text>
+<text x="30" y="204" class="t t-s t-mono">    i := i + 1</text>
+<text x="30" y="236" class="t t-s t-mono k-red t-b">{ s = n² }</text>
+<text x="30" y="276" class="t t-s">El invariante lo escribe quien</text>
+<text x="30" y="294" class="t t-s">programa; el resto es automático.</text>
+<rect x="380" y="20" width="504" height="76" rx="10" class="c-tra"/>
+<text x="394" y="42" class="t t-b k-tra">① al entrar</text>
+<text x="394" y="66" class="t t-s t-mono">n ≥ 0 → 0 = 0² ∧ 0 ≤ n</text>
+<text x="394" y="86" class="t t-s">la inicialización deja verdadero a I</text>
+<rect x="380" y="108" width="504" height="76" rx="10" class="c-tra"/>
+<text x="394" y="130" class="t t-b k-tra">② el cuerpo conserva I</text>
+<text x="394" y="154" class="t t-s t-mono">s = i² ∧ i ≤ n ∧ i &lt; n → s+2i+1 = (i+1)² ∧ i+1 ≤ n</text>
+<text x="394" y="174" class="t t-s">a la derecha está wp(cuerpo, I): I con las asignaciones hacia atrás</text>
+<rect x="380" y="196" width="504" height="76" rx="10" class="c-tra"/>
+<text x="394" y="218" class="t t-b k-tra">③ al salir</text>
+<text x="394" y="242" class="t t-s t-mono">s = i² ∧ i ≤ n ∧ ¬(i &lt; n) → s = n²</text>
+<text x="394" y="262" class="t t-s">i ≤ n y i ≥ n dan i = n</text>
+<line x1="320" y1="76" x2="374" y2="58" class="ln" marker-end="url(#c10d5-m)"/>
+<line x1="320" y1="170" x2="374" y2="146" class="ln" marker-end="url(#c10d5-m)"/>
+<line x1="320" y1="236" x2="374" y2="234" class="ln" marker-end="url(#c10d5-m)"/>
+<rect x="380" y="288" width="504" height="54" rx="10" class="c-red"/>
+<text x="632" y="312" class="t t-b k-red" text-anchor="middle">Z3: prove(…) → proved, proved, proved</text>
+<text x="632" y="330" class="t t-s" text-anchor="middle">fórmulas de aritmética entera, sin bucles ni asignaciones</text>
+</svg></div><figcaption><b>Un bucle anotado y sus tres obligaciones.</b> A la izquierda, el programa de la suma de impares con la precondición arriba, el invariante en el bucle y la poscondición abajo. A la derecha, las tres condiciones de verificación que salen de él: el invariante vale al entrar ①, el cuerpo lo conserva ②, y al salir implica la poscondición ③. Cada una es una fórmula de aritmética sin programa adentro, lista para un solucionador SMT.</figcaption></figure></section>
+<section><h2>Condiciones de verificación: del programa a una fórmula para SMT</h2><div class="prose"><p>Las reglas de Hoare dicen qué es una demostración, pero no cómo encontrarla. Edsger Dijkstra (1975) dio el algoritmo: calcular, desde la poscondición hacia atrás, la <b>precondición más débil</b> (<i>weakest precondition</i>), la condición menos exigente sobre el estado inicial que garantiza la poscondición.</p></div><div class="enunciado enunciado-definicion" id="def-wp"><p class="enunciado-t"><b>Definición 10.7</b> <span class="nombre">(precondición más débil)</span></p><p>Para programas sin bucles, <span class="math">\mathrm{wp}(C, Q)</span> se define por la forma de <span class="math">C</span>:</p><div class="math-display">\mathrm{wp}(x := e,\, Q) = Q[e/x], \qquad \mathrm{wp}(C_1; C_2,\, Q) = \mathrm{wp}(C_1,\, \mathrm{wp}(C_2, Q)),</div><div class="math-display">\mathrm{wp}(\mathtt{if}\ b\ \mathtt{then}\ C_1\ \mathtt{else}\ C_2,\, Q) = (b \rightarrow \mathrm{wp}(C_1, Q)) \land (\lnot b \rightarrow \mathrm{wp}(C_2, Q)).</div></div><div class="enunciado enunciado-proposicion" id="prop-wp"><p class="enunciado-t"><b>Proposición 10.8</b> <span class="nombre">(la precondición más débil basta)</span></p><p>Para todo programa <span class="math">C</span> sin bucles, <span class="math">\{P\}\, C\, \{Q\}</span> es derivable si y solo si <span class="math">P \rightarrow \mathrm{wp}(C, Q)</span> es válida.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#prop-wp">Proposición 10.8</a></summary><p>Por inducción en la estructura de <span class="math">C</span> se prueba que <span class="math">\{\mathrm{wp}(C, Q)\}\, C\, \{Q\}</span> es derivable: para la asignación es el axioma; para la secuencia, por hipótesis inductiva <span class="math">\{\mathrm{wp}(C_2, Q)\}\, C_2\, \{Q\}</span> y <span class="math">\{\mathrm{wp}(C_1, \mathrm{wp}(C_2, Q))\}\, C_1\, \{\mathrm{wp}(C_2, Q)\}</span> son derivables y la regla (sec) las une; para el condicional, <span class="math">\mathrm{wp}(\mathtt{if}\dots) \land b</span> implica <span class="math">\mathrm{wp}(C_1, Q)</span> y <span class="math">\mathrm{wp}(\mathtt{if}\dots) \land \lnot b</span> implica <span class="math">\mathrm{wp}(C_2, Q)</span>, y (cons) con (if) cierran. Entonces, si <span class="math">P \rightarrow \mathrm{wp}(C, Q)</span> es válida, la regla (cons) da <span class="math">\{P\}\, C\, \{Q\}</span>. Para el recíproco, la misma inducción muestra que si <span class="math">\{P\}\, C\, \{Q\}</span> es derivable, todo estado que cumple <span class="math">P</span> cumple <span class="math">\mathrm{wp}(C, Q)</span>: en un programa sin bucles, <span class="math">\mathrm{wp}(C, Q)</span> es exactamente el conjunto de estados desde los que <span class="math">C</span> llega a <span class="math">Q</span>, y la corrección de las reglas dice que los estados de <span class="math">P</span> llegan a <span class="math">Q</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con los bucles no hay fórmula cerrada: la precondición más débil de un bucle es un punto fijo que en general no se puede calcular. Por eso las herramientas piden que el programador escriba el invariante, y con él generan tres <b>condiciones de verificación</b> (<i>verification conditions</i>, VC) para cada bucle <code>while b do C</code> con invariante <span class="math">I</span>, precondición <span class="math">P</span> del bucle y poscondición <span class="math">Q</span>:</p><div class="math-display" id="eq:vcs">\text{VC}_1:\; P \rightarrow I, \qquad \text{VC}_2:\; I \land b \rightarrow \mathrm{wp}(C, I), \qquad \text{VC}_3:\; I \land \lnot b \rightarrow Q.\tag{10.7}</div><p>Para la suma de impares, después de las asignaciones iniciales, las tres son:</p><div class="math-display">n \ge 0 \rightarrow 0 = 0^2 \land 0 \le n, \qquad s = i^2 \land i \le n \land i &lt; n \rightarrow s + 2i + 1 = (i+1)^2 \land i + 1 \le n,</div><div class="math-display">s = i^2 \land i \le n \land \lnot(i &lt; n) \rightarrow s = n^2.</div><p>Ninguna habla ya del programa: son fórmulas de aritmética de enteros que Z3 demuestra en milisegundos. La segunda tiene un producto de variables (<span class="math">i^2</span>), que la saca de la aritmética lineal, pero Z3 la resuelve igual con sus procedimientos para aritmética no lineal, que son incompletos pero sirven en casos como este. Con Python, cada una es una línea: <code>prove(Implies(And(inv, i &lt; n), And(s + 2*i + 1 == (i + 1)*(i + 1), i + 1 &lt;= n)))</code>.</p></div><div class="lab" id="10-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Hoare paso a paso: elige el invariante y mira qué condiciones se cumplen</h3></div><p class="hint">Elige un programa y un invariante candidato. El laboratorio genera las tres condiciones de verificación y busca un contraejemplo de cada una entre miles de estados pequeños; la que falla queda en rojo con el estado que la rompe. Prueba primero <span class="math">s = i^2</span> solo y mira cuál condición cae. ¿Qué le falta? Después prueba invariantes verdaderos pero débiles, como <span class="math">s \ge 0</span>.</p><style>
+[id="10-lab-2"] .l10b-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="10-lab-2"] pre.l10b-prog{margin:0;font:500 .8rem/1.55 var(--f-mono);background:var(--paper);border-radius:8px;padding:10px;overflow-x:auto;white-space:pre}
+[id="10-lab-2"] .l10b-an{color:var(--accent);font-weight:700}
+[id="10-lab-2"] .l10b-inv{color:var(--c-tra);font-weight:700}
+[id="10-lab-2"] .l10b-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+[id="10-lab-2"] .l10b-vc{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--card)}
+[id="10-lab-2"] .l10b-vc.ok{border-color:var(--good);background:var(--good-soft)}
+[id="10-lab-2"] .l10b-vc.mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="10-lab-2"] .l10b-vc b{font:700 .82rem var(--f-display)}
+[id="10-lab-2"] .l10b-vc code{font:500 .78rem var(--f-mono);display:block;margin:4px 0;white-space:normal;word-break:break-word}
+[id="10-lab-2"] .l10b-vc small{font:500 .78rem var(--f-body);color:var(--muted)}
+[id="10-lab-2"] table{border-collapse:collapse;font:600 .74rem var(--f-mono);margin:0 auto}
+[id="10-lab-2"] th,[id="10-lab-2"] td{border:1px solid var(--line);padding:3px 7px;text-align:center}
+[id="10-lab-2"] th{background:var(--paper);color:var(--muted)}
+[id="10-lab-2"] td.si{color:var(--good)}
+[id="10-lab-2"] td.no{color:var(--warm);background:var(--warm-soft)}
+</style>
+<div class="opciones">
+  <label>Programa<select id="l10b-p" aria-label="Programa">
+    <option value="impares">Suma de los n primeros impares</option>
+    <option value="division">División entera de x entre y</option>
+    <option value="potencia">Potencia de 2</option>
+  </select></label>
+  <label>Invariante candidato<select id="l10b-i" aria-label="Invariante candidato"></select></label>
+</div>
+<div class="ctls"><div class="ctl"><label for="l10b-n" id="l10b-nl">Corrida de ejemplo con n</label><input type="range" id="l10b-n" min="0" max="8" step="1" value="4"><output id="l10b-nv">4</output></div></div>
+<div class="l10b-dos">
+  <div><span class="l10b-rot">El programa anotado</span><pre class="l10b-prog" id="l10b-prog"></pre>
+    <span class="l10b-rot" style="margin-top:10px">Una corrida: ¿vale el invariante en cada vuelta?</span><div class="tbl"><table id="l10b-tb" aria-label="Tabla de la corrida del bucle"></table></div></div>
+  <div><span class="l10b-rot">Las tres condiciones de verificación</span><div id="l10b-vcs"></div></div>
+</div>
+<div class="readout texto" id="l10b-out" aria-live="polite"></div></div><div class="prose"><p>Para la <b>corrección total</b> falta demostrar que el bucle termina. Se usa una <b>función de variante</b> (<i>variant</i>, también <i>ranking function</i>), una expresión entera que el cuerpo hace bajar estrictamente y que el invariante mantiene no negativa. En el ejemplo, <span class="math">n - i</span> sirve: empieza en <span class="math">n \ge 0</span>, baja en 1 por vuelta y el bucle sigue solo mientras es positiva. Como no hay sucesiones infinitas decrecientes de naturales, el bucle termina. Este es el principio del buen orden del capítulo 1 de <a href="https://aaramirez.github.io/matematicas-discretas/temario.html" target="_blank" rel="noopener">Matemáticas discretas</a>, aplicado a programas.</p><p>Esta cadena, programa anotado → condiciones de verificación → solucionador SMT, es la arquitectura de los <b>verificadores deductivos</b> (<i>deductive verifiers</i>). Dafny, un lenguaje de Microsoft Research diseñado por Rustan Leino, la lleva dentro del compilador: el programador escribe <code>requires</code>, <code>ensures</code> e <code>invariant</code> en el código, y cada vez que guarda el archivo Dafny genera las condiciones y se las pasa a Z3. Si una falla, el editor subraya la línea. Why3, Frama-C para C, Verus para Rust y SPARK para Ada hacen lo mismo con otros lenguajes.</p></div></section>
+<section><h2>Dónde se usa: verificación de <i>drivers</i>, políticas de nube y ejecución simbólica</h2><div class="prose"><p>Los solucionadores SMT salieron del laboratorio hace veinte años y hoy corren en la infraestructura de muchas empresas, casi siempre sin que el usuario lo sepa.</p><p><b>Controladores de dispositivos.</b> A comienzos de los 2000, la mayoría de las pantallas azules de Windows venían de controladores escritos por terceros. Microsoft Research construyó SLAM, que abstrae el código C de un controlador a un programa booleano y verifica que respete las reglas de uso de la interfaz del núcleo (por ejemplo, no soltar un candado que no se tomó). De ahí salió <b>Static Driver Verifier</b>, que forma parte del kit de desarrollo de controladores de Windows. Sus consultas lógicas las responde Z3.</p><p><b>Ejecución simbólica</b> (<i>symbolic execution</i>). En lugar de correr un programa con valores concretos, se corre con símbolos: la entrada es <span class="math">x</span>, y cada <code>if</code> divide el camino en dos con una restricción sobre <span class="math">x</span>. Para cada camino, un solucionador SMT busca una entrada concreta que lo recorra. KLEE (Cadar, Dunbar y Engler, 2008) hizo esto sobre las utilidades GNU Coreutils y encontró errores en programas usados durante décadas, con una cobertura de código mayor que la de las pruebas escritas a mano. SAGE, de Microsoft, aplicó la misma idea al <i>fuzzing</i> de formatos de archivo.</p><p><b>Políticas de nube.</b> Una política de acceso de nube es una fórmula: un conjunto de reglas que permiten o niegan acciones según el usuario, el recurso y condiciones sobre direcciones o fechas. Preguntar «¿esta política deja que alguien de afuera lea este depósito?» es preguntar si una fórmula es satisfacible.</p></div><div class="caso"><b>Un caso real</b><p>Amazon Web Services publicó en 2018 cómo verifica las políticas de acceso de su nube con SMT. Su herramienta, Zelkova, traduce una política escrita en JSON a una fórmula sobre cadenas, expresiones regulares y enteros, y le pregunta a solucionadores como Z3 y cvc5 si existe una solicitud que la política acepte y que no debería aceptar. La respuesta llega como un modelo: una solicitud concreta, con su usuario y su recurso. Sobre Zelkova se construyeron funciones públicas del servicio, como el análisis que avisa cuando un depósito de almacenamiento queda abierto al público. Es la idea del capítulo a escala industrial: la propiedad se escribe como fórmula y el contraejemplo es una solicitud real.</p></div><div class="ml"><b>En la práctica</b><p><b>Dónde aparece SMT en el trabajo diario.</b> Quien programa en Rust puede probar Kani o Verus, que verifican funciones con un solucionador detrás. En C y C++, CBMC verifica código acotado y se usa en sistemas embebidos y en la nube. Los compiladores también lo usan por dentro: Alive2 verifica con Z3 que las optimizaciones de LLVM no cambian el significado del código, y encontró errores en optimizaciones que llevaban años en uso. Y en seguridad, herramientas de análisis de binarios como angr usan Z3 para encontrar la entrada que lleva un programa a una instrucción dada.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Un solucionador SMT es un SAT que consulta a especialistas: el motor booleano maneja la estructura de la fórmula y cada teoría (aritmética, funciones, arreglos, bit-vectores) decide si los átomos que le tocan son compatibles; cada conflicto vuelve como una cláusula aprendida. Con Z3 se declara, se afirma y se pide un modelo, y con la cláusula de bloqueo se prueba que una solución es única, como la del acertijo de Mirador. La lógica de Hoare lleva eso a los programas: con precondiciones, poscondiciones e invariantes, la corrección de un programa se reduce a condiciones de verificación sin programa adentro, que un solucionador demuestra o refuta. Una propiedad de un programa se convierte en una fórmula, y su contraejemplo es un error real.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué <span class="math">x + y &gt; 3 \land x &lt; 1 \land y &lt; 2</span> es satisfacible en lógica de primer orden pura pero no módulo la aritmética de enteros?</summary><p>Porque en primer orden pura <code>+</code>, <code>&lt;</code> y los numerales se pueden interpretar de cualquier manera, y alguna interpretación la hace verdadera. Módulo la aritmética de enteros significan lo de siempre: <span class="math">x \le 0</span> y <span class="math">y \le 1</span> dan <span class="math">x + y \le 1</span>.</p></details><details><summary>En DPLL(T), ¿qué recibe el solucionador de la teoría y qué devuelve cuando hay conflicto?</summary><p>Recibe la conjunción de los átomos que el SAT asignó, con su signo. Si es contradictoria, devuelve un subconjunto contradictorio (el núcleo) y el SAT aprende la cláusula que lo niega.</p></details><details><summary>¿Qué precondición más débil corresponde a <code>x := 2*x; y := y + x</code> con poscondición <span class="math">y &gt; 10</span>?</summary><p>Hacia atrás: <span class="math">\mathrm{wp}(y := y + x, y &gt; 10) = y + x &gt; 10</span>, y luego <span class="math">\mathrm{wp}(x := 2x, y + x &gt; 10) = y + 2x &gt; 10</span>.</p></details><details><summary>¿Por qué <span class="math">s = i^2</span> solo no sirve como invariante para demostrar <span class="math">s = n^2</span> al salir de la suma de impares?</summary><p>Porque al salir solo se sabe <span class="math">\lnot(i &lt; n)</span>, es decir <span class="math">i \ge n</span>, y sin <span class="math">i \le n</span> no se puede concluir <span class="math">i = n</span>. El invariante es verdadero pero no alcanza para la tercera condición.</p></details><details><summary>¿Cómo demuestra Z3 que una propiedad es válida?</summary><p>Niega la propiedad y busca un modelo de la negación. Si no lo hay (<code>unsat</code>), la propiedad es válida; si lo hay, el modelo es un contraejemplo.</p></details><details><summary>¿Qué diferencia la corrección parcial de la total y qué hace falta para la total?</summary><p>La parcial solo promete la poscondición si el programa termina; la total promete además que termina. Para la total hace falta una función de variante que baje en cada vuelta y no pueda bajar para siempre.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el método de Fourier-Motzkin y por qué los solucionadores prefieren el símplex para la aritmética lineal real?<small>Pista: busca «Fourier-Motzkin elimination complexity» y «simplex for DPLL(T) Dutertre de Moura».</small></li><li>¿Qué son los cuantificadores en SMT y cómo los maneja Z3 con «patrones» de instanciación (<i>E-matching</i>)?<small>Pista: busca «E-matching Z3 triggers».</small></li><li>¿Qué es la separación de lógica (<i>separation logic</i>) y qué problema de la lógica de Hoare resuelve con los punteros?<small>Pista: busca «separation logic Reynolds O'Hearn frame rule».</small></li><li>¿Qué es la lógica de cadenas en SMT y por qué es difícil decidir restricciones con concatenación y longitud?<small>Pista: busca «SMT string theory decidability word equations length».</small></li><li>¿Cómo se buscan invariantes de bucles de forma automática, por ejemplo con interpretación abstracta o con IC3?<small>Pista: busca «abstract interpretation Cousot 1977» e «IC3 PDR invariant».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://theory.stanford.edu/~nikolaj/programmingz3.html" target="_blank" rel="noopener">Programming Z3 <small>la guía de Bjørner, de Moura y colegas para usar Z3 desde Python, en inglés</small></a><a class="vid" href="https://microsoft.github.io/z3guide/" target="_blank" rel="noopener">Online Z3 Guide <small>tutorial con guiones SMT-LIB que corren en el navegador, en inglés</small></a><a class="vid" href="https://link.springer.com/chapter/10.1007/978-3-540-78800-3_24" target="_blank" rel="noopener">Z3: An Efficient SMT Solver <small>el artículo de presentación de Z3 (TACAS 2008), en inglés</small></a><a class="vid" href="https://smt-lib.org/" target="_blank" rel="noopener">SMT-LIB <small>la norma del formato, las lógicas y las bibliotecas de problemas, en inglés</small></a><a class="vid" href="https://www.cs.cmu.edu/~crary/819-f09/Hoare69.pdf" target="_blank" rel="noopener">An Axiomatic Basis for Computer Programming <small>el artículo de Hoare de 1969, en inglés</small></a><a class="vid" href="https://www.amazon.science/publications/semantic-based-automated-reasoning-for-aws-access-policies-using-smt" target="_blank" rel="noopener">Semantic-based Automated Reasoning for AWS Access Policies using SMT <small>el artículo de Zelkova (FMCAD 2018), en inglés</small></a><a class="vid" href="https://dafny.org/" target="_blank" rel="noopener">Dafny <small>el lenguaje con verificación integrada, con tutorial y editor, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="10-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const V=[{v:'a',n:'Alma',f:true},{v:'b',n:'Benito',f:false},{v:'c',n:'Celia',f:true},{v:'d',n:'Darío',f:false}];
+  const ini={a:'menos1',b:'bri:a',c:'mie:b',d:'mis:a'};
+  const elec={...ini};
+  function opciones(yo,vs){
+    const o=[],N=vs.length,art=x=>x.f?'bribona':'bribón';
+    if(vs.some(x=>x.v==='a')&&vs.some(x=>x.v==='b')&&vs.some(x=>x.v==='c'))o.push(['menos1','«Al menos uno de nosotros tres es bribón»']);
+    vs.forEach(x=>{if(x.v===yo)return;const nm=x.n;
+      o.push(['bri:'+x.v,`«${nm[0].toUpperCase()+nm.slice(1)} es ${art(x)}»`]);
+      o.push(['cab:'+x.v,`«${nm[0].toUpperCase()+nm.slice(1)} es caballero»`]);
+      o.push(['mie:'+x.v,`«${nm[0].toUpperCase()+nm.slice(1)} miente»`]);
+      o.push(['mis:'+x.v,`«${nm[0].toUpperCase()+nm.slice(1)} y yo somos del mismo tipo»`]);});
+    for(let k=1;k<=N;k++){o.push(['alm:'+k,`«Al menos ${k===1?'uno':k===2?'dos':k===3?'tres':'cuatro'} de nosotros ${N===4?'cuatro':'tres'} ${k===1?'es caballero':'somos caballeros'}»`]);}
+    const nos=N===4?'cuatro':'tres';
+    o.push(['exa:0',`«Ninguno de nosotros ${nos} es caballero»`]);
+    for(let k=1;k<=N;k++){o.push(['exa:'+k,`«Exactamente ${['','uno','dos','tres','cuatro'][k]} de nosotros ${nos} ${k===1?'es caballero':'somos caballeros'}»`]);}
+    return o;
+  }
+  // Traduce una frase a SMT-LIB y a una función de evaluación
+  function frase(yo,cod,vs){
+    const [t,p]=cod.split(':');const suma=vs.length===1?vs[0].v:'(+ '+vs.map(x=>x.v).join(' ')+')';
+    const sumaJS=s=>vs.reduce((acc,x)=>acc+s[x.v],0);
+    switch(t){
+      case 'menos1':return {smt:'(<= (+ a b c) 2)',f:s=>s.a+s.b+s.c<=2};
+      case 'bri':case 'mie':return {smt:`(= ${p} 0)`,f:s=>s[p]===0};
+      case 'cab':return {smt:`(= ${p} 1)`,f:s=>s[p]===1};
+      case 'mis':return {smt:`(= ${p} ${yo})`,f:s=>s[p]===s[yo]};
+      case 'alm':return {smt:`(>= ${suma} ${p})`,f:s=>sumaJS(s)>=+p};
+      case 'exa':return {smt:`(= ${suma} ${p})`,f:s=>sumaJS(s)===+p};
+    }
+  }
+  function vecinos(){return q('#l10a-d').checked?V:V.slice(0,3);}
+  function pintarSelects(){
+    const vs=vecinos();
+    q('#l10a-vec').innerHTML=vs.map(x=>{
+      const ops=opciones(x.v,vs);if(!ops.some(o=>o[0]===elec[x.v]))elec[x.v]=ops[0][0];
+      return `<div class="l10a-v"><b>${x.n} (${x.v}) dice:</b><select data-v="${x.v}" aria-label="Lo que dice ${x.n}">${ops.map(o=>`<option value="${o[0]}"${o[0]===elec[x.v]?' selected':''}>${o[1]}</option>`).join('')}</select></div>`;}).join('');
+    q('#l10a-vec').querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{elec[s.dataset.v]=s.value;calcular();}));
+  }
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function calcular(){
+    const vs=vecinos(),N=vs.length;
+    const fr=vs.map(x=>({x,...frase(x.v,elec[x.v],vs),txt:q(`select[data-v="${x.v}"]`).selectedOptions[0].textContent}));
+    // guion
+    let L=['<span class="l10a-kw">(set-logic QF_LIA)</span>'];
+    L.push(vs.map(x=>`(declare-const ${x.v} Int)`).join(' '));
+    L.push(`(assert (and ${vs.map(x=>`(<= 0 ${x.v} 1)`).join(' ')}))`);
+    fr.forEach(r=>L.push(`(assert (= (= ${r.x.v} 1) ${esc(r.smt)}))  <span class="l10a-com">; ${esc(r.x.n)}: ${esc(r.txt)}</span>`));
+    L.push('<span class="l10a-kw">(check-sat)</span>');
+    // enumerar
+    const mods=[],filas=[];
+    for(let m=0;m<(1<<N);m++){
+      const s={};vs.forEach((x,i)=>s[x.v]=(m>>(N-1-i))&1);
+      const ok=fr.map(r=>((s[r.x.v]===1)===r.f(s)));
+      filas.push({s,ok});if(ok.every(Boolean))mods.push(s);
+    }
+    filas.sort((A,B)=>(B.ok.every(Boolean)-A.ok.every(Boolean)));
+    if(mods.length){L.push('<span class="l10a-kw">(get-model)</span>');
+      L.push(`<span class="l10a-com">; sat: ${vs.map(x=>x.v+' = '+mods[0][x.v]).join(', ')}</span>`);
+      L.push(`(assert (or ${vs.map(x=>`(not (= ${x.v} ${mods[0][x.v]}))`).join(' ')}))  <span class="l10a-com">; bloqueo</span>`);
+      L.push('<span class="l10a-kw">(check-sat)</span>');
+      L.push(`<span class="l10a-com">; ${mods.length>1?'sat: hay otra solución':'unsat: la solución es única'}</span>`);
+    } else L.push('<span class="l10a-com">; unsat: ningún reparto cumple todas las afirmaciones</span>');
+    q('#l10a-smt').innerHTML=L.join('\n');
+    // tabla
+    let h='<tr>'+vs.map(x=>`<th>${x.v}</th>`).join('')+fr.map(r=>`<th title="${esc(r.txt)}">dicho de ${r.x.v}</th>`).join('')+'</tr>';
+    filas.forEach(F=>{const mod=F.ok.every(Boolean);
+      h+=`<tr class="${mod?'l10a-mod':''}">`+vs.map(x=>`<td class="${F.s[x.v]?'l10a-k':'l10a-b'}">${F.s[x.v]}</td>`).join('')+
+        F.ok.map(o=>`<td class="${o?'l10a-si':'l10a-no'}">${o?'✓':'✗'}</td>`).join('')+'</tr>';});
+    q('#l10a-tb').innerHTML=h;
+    const nom=s=>vs.map(x=>`${x.n}: ${s[x.v]?'caballero':(x.f?'bribona':'bribón')}`).join(' · ');
+    let o;
+    if(mods.length===0)o=`<span class="big"><span class="warn">unsat</span>: ninguno de los ${1<<N} repartos cumple todas las afirmaciones.</span><span>Cada fila de la tabla tiene al menos una ✗: la afirmación de ese vecino no coincide con su tipo. El solucionador lo demostraría sin revisar las ${1<<N} filas, con aprendizaje de conflictos.</span>`;
+    else if(mods.length===1)o=`<span class="big"><span class="ok">sat, y única</span>: ${nom(mods[0])}.</span><span>La fila verde es el modelo. Con la cláusula de bloqueo la segunda consulta da <b>unsat</b>: no hay otro reparto.</span>`;
+    else o=`<span class="big">sat, con <span class="warn">${mods.length} soluciones</span>.</span>`+mods.map(s=>`<span>· ${nom(s)}</span>`).join('')+`<span>La cláusula de bloqueo deja pasar las demás: el acertijo así no determina quién es quién.</span>`;
+    q('#l10a-out').innerHTML=o;
+  }
+  q('#l10a-d').addEventListener('change',()=>{pintarSelects();calcular();});
+  pintarSelects();calcular();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="10-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  const P={
+    impares:{vars:['n','i','s'],pre:'n ≥ 0',preF:e=>e.n>=0,init:'i := 0; s := 0;',ini:e=>({...e,i:0,s:0}),
+      guarda:'i < n',g:e=>e.i<e.n,cuerpo:['s := s + 2*i + 1;','i := i + 1'],paso:e=>({...e,s:e.s+2*e.i+1,i:e.i+1}),
+      post:'s = n²',postF:e=>e.s===e.n*e.n,par:'n',
+      invs:[['s = i² ∧ i ≤ n',e=>e.s===e.i*e.i&&e.i<=e.n],['s = i²',e=>e.s===e.i*e.i],['i ≤ n',e=>e.i<=e.n],['s ≥ 0',e=>e.s>=0],['s = i² ∧ i < n',e=>e.s===e.i*e.i&&e.i<e.n],['s = n²',e=>e.s===e.n*e.n]],
+      wpTxt:inv=>inv.replace(/s = i²/,'s + 2i + 1 = (i+1)²').replace(/i ≤ n/,'i + 1 ≤ n').replace(/i < n$/,'i + 1 < n').replace(/^s ≥ 0/,'s + 2i + 1 ≥ 0').replace(/^s = n²/,'s + 2i + 1 = n²')},
+    division:{vars:['x','y','q','r'],pre:'x ≥ 0 ∧ y > 0',preF:e=>e.x>=0&&e.y>0,init:'q := 0; r := x;',ini:e=>({...e,q:0,r:e.x}),
+      guarda:'r ≥ y',g:e=>e.r>=e.y,cuerpo:['r := r - y;','q := q + 1'],paso:e=>({...e,r:e.r-e.y,q:e.q+1}),
+      post:'x = q·y + r ∧ 0 ≤ r < y',postF:e=>e.x===e.q*e.y+e.r&&e.r>=0&&e.r<e.y,par:'x',fijo:{y:3},
+      invs:[['x = q·y + r ∧ r ≥ 0',e=>e.x===e.q*e.y+e.r&&e.r>=0],['x = q·y + r',e=>e.x===e.q*e.y+e.r],['r ≥ 0',e=>e.r>=0],['x = q·y + r ∧ 0 ≤ r < y',e=>e.x===e.q*e.y+e.r&&e.r>=0&&e.r<e.y],['q ≥ 0',e=>e.q>=0]],
+      wpTxt:inv=>inv.replace(/x = q·y \+ r/,'x = (q+1)·y + (r − y)').replace(/r ≥ 0/,'r − y ≥ 0').replace(/0 ≤ r < y/,'0 ≤ r − y < y').replace(/^q ≥ 0/,'q + 1 ≥ 0')},
+    potencia:{vars:['n','k','p'],pre:'n ≥ 0',preF:e=>e.n>=0,init:'k := 0; p := 1;',ini:e=>({...e,k:0,p:1}),
+      guarda:'k < n',g:e=>e.k<e.n,cuerpo:['p := 2*p;','k := k + 1'],paso:e=>({...e,p:2*e.p,k:e.k+1}),
+      post:'p = 2ⁿ',postF:e=>e.p===Math.pow(2,e.n),par:'n',
+      invs:[['p = 2ᵏ ∧ k ≤ n',e=>e.p===Math.pow(2,e.k)&&e.k<=e.n],['p = 2ᵏ',e=>e.p===Math.pow(2,e.k)],['k ≤ n',e=>e.k<=e.n],['p ≥ 1',e=>e.p>=1]],
+      wpTxt:inv=>inv.replace(/p = 2ᵏ/,'2p = 2ᵏ⁺¹').replace(/k ≤ n/,'k + 1 ≤ n').replace(/^p ≥ 1/,'2p ≥ 1')}
+  };
+  const pSel=q('#l10b-p'),iSel=q('#l10b-i'),nIn=q('#l10b-n');
+  function llenarInv(){const p=P[pSel.value];iSel.innerHTML=p.invs.map((v,k)=>`<option value="${k}">${v[0]}</option>`).join('');}
+  // todos los estados con variables en un rango pequeño
+  function estados(vars,cb){
+    const R=[-3,-2,-1,0,1,2,3,4,5,6,7,8,9,10,11,12];const e={};
+    (function rec(k){if(k===vars.length){cb({...e});return;}for(const v of R){e[vars[k]]=v;rec(k+1);}})(0);
+  }
+  const fmt=e=>Object.entries(e).map(([k,v])=>k+' = '+v).join(', ');
+  function calcular(){
+    const p=P[pSel.value],[invTxt,inv]=p.invs[+iSel.value];
+    q('#l10b-nl').textContent='Corrida de ejemplo con '+p.par;
+    nIn.max=p.par==='x'?14:8;if(+nIn.value>+nIn.max)nIn.value=nIn.max;
+    const nv=+nIn.value;q('#l10b-nv').textContent=nv;
+    q('#l10b-prog').innerHTML=`<span class="l10b-an">{ ${p.pre} }</span>\n${p.init}\n<span class="l10b-inv">{ invariante: ${invTxt} }</span>\nwhile ${p.guarda} do\n    ${p.cuerpo.join('\n    ')}\n<span class="l10b-an">{ ${p.post} }</span>`;
+    // VCs
+    let c1=null,c2=null,c3=null,n=0;
+    estados(p.vars,e=>{
+      if(p.fijo&&e.y<=0)return;
+      n++;
+      if(!c1&&p.preF(e)){const e0=p.ini(e);if(!inv(e0))c1=e;}
+      if(!c2&&inv(e)&&p.g(e)&&!inv(p.paso(e)))c2=e;
+      if(!c3&&inv(e)&&!p.g(e)&&!p.postF(e))c3=e;
+    });
+    const vc=[
+      ['VC₁: el invariante vale al entrar',`${p.pre} → (${invTxt}) después de «${p.init}»`,c1,e=>`con ${fmt(e)} se cumple la precondición, pero tras la inicialización (${fmt(p.ini(e))}) el invariante es falso`],
+      ['VC₂: el cuerpo lo conserva',`(${invTxt}) ∧ ${p.guarda} → ${p.wpTxt(invTxt)}`,c2,e=>`en ${fmt(e)} vale el invariante y la guarda, pero después del cuerpo (${fmt(p.paso(e))}) ya no`],
+      ['VC₃: al salir da la poscondición',`(${invTxt}) ∧ ¬(${p.guarda}) → ${p.post}`,c3,e=>`en ${fmt(e)} vale el invariante y el bucle termina, pero la poscondición es falsa`]];
+    q('#l10b-vcs').innerHTML=vc.map(([t,f,c,ex])=>`<div class="l10b-vc ${c?'mal':'ok'}"><b>${c?'✗':'✓'} ${t}</b><code>${f}</code><small>${c?'Contraejemplo: '+ex(c)+'.':'Sin contraejemplo entre los estados revisados.'}</small></div>`).join('');
+    // corrida
+    let e={};p.vars.forEach(v=>e[v]=0);e[p.par]=nv;if(p.fijo)Object.assign(e,p.fijo);
+    e=p.ini(e);
+    let h='<tr><th>vuelta</th>'+p.vars.map(v=>`<th>${v}</th>`).join('')+'<th>invariante</th></tr>',k=0;
+    while(true){h+=`<tr><td>${k}</td>`+p.vars.map(v=>`<td>${e[v]}</td>`).join('')+`<td class="${inv(e)?'si':'no'}">${inv(e)?'✓':'✗'}</td></tr>`;
+      if(!p.g(e)||k>20)break;e=p.paso(e);k++;}
+    q('#l10b-tb').innerHTML=h;
+    const malas=[c1,c2,c3].filter(Boolean).length;
+    q('#l10b-out').innerHTML=malas===0
+      ?`<span class="big"><span class="ok">Las tres condiciones se cumplen</span>: con este invariante, la terna de Hoare queda demostrada (corrección parcial).</span><span>El laboratorio revisó ${n.toLocaleString('es')} estados con variables de −3 a 12; Z3 demuestra las mismas fórmulas para todos los enteros.</span>`
+      :`<span class="big"><span class="warn">${malas} de 3 condiciones fallan</span> con «${invTxt}».</span><span>${c1?'Si falla VC₁, el invariante es demasiado fuerte para el estado inicial. ':''}${c2?'Si falla VC₂, el cuerpo no lo conserva: no es un invariante. ':''}${c3?'Si falla VC₃, el invariante es verdadero pero débil: no alcanza para la poscondición. ':''}Mira la corrida: ${c3&&!c1&&!c2?'el invariante vale en cada vuelta, y aun así no sirve.':'compara la columna del invariante.'}</span>`;
+  }
+  pSel.addEventListener('change',()=>{llenarInv();nIn.value=pSel.value==='division'?11:4;calcular();});
+  iSel.addEventListener('change',calcular);nIn.addEventListener('input',calcular);
+  llenarInv();calcular();
+})();
+</script>
+</body>
+</html>

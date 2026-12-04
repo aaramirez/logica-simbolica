@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deducción natural · Lógica simbólica · Lógica simbólica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La lógica como sistema formal y como herramienta de cómputo: sintaxis y semántica, deducción natural, lógica de predicados, corrección y completitud, resolución y Prolog, SAT y SMT, lógica modal y temporal, verificación de modelos y asistentes de demostración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="deduccion-natural">
+<header class="topbar"><a class="brand" href="index.html">Lógica <b>simbólica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 03 DE 13</span><h1>Deducción natural y cálculo de secuentes</h1><p class="lede">Una tabla de verdad calcula; una demostración razona. Con veinte variables la tabla ya tiene un millón de filas, y en la lógica de predicados ni siquiera existe. Este capítulo arma sistemas para demostrar con reglas que una máquina puede comprobar paso a paso: la deducción natural de Gentzen, con su versión en cajas de Fitch, el cálculo de secuentes y los sistemas de Hilbert.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Demostrar en lugar de calcular</h2><div class="prose"><p>En el capítulo 2, para saber que <span class="math">\{A, B, C\} \models a \wedge \neg b \wedge c</span> revisamos las ocho filas de la tabla del acertijo de Mirador. En el capítulo 1 hicimos otra cosa: razonamos. «Si Alma fuera bribona, su frase sería verdadera; un bribón no dice verdades; luego Alma es caballero». Ese razonamiento no recorre filas: encadena pasos, cada uno justificado por una regla. Con tres variables las dos maneras cuestan lo mismo. Con cien, la tabla es imposible y el razonamiento puede seguir teniendo diez líneas.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un notario que revisa un contrato. No comprueba si cada cláusula «es verdad en todos los mundos posibles»: comprueba que cada paso esté permitido por la ley y cite el artículo que lo autoriza. Un sistema de demostración es eso: una lista corta de pasos permitidos, y una demostración es una cadena de pasos donde cada uno cita su regla. Revisarla es mecánico, aunque encontrarla requiera ingenio.</p></div><div class="prose"><p>Un <b>sistema de demostración</b> (<i>proof system</i>) es un conjunto de reglas que dicen qué fórmulas se pueden escribir a partir de otras. Escribimos <span class="math">\Gamma \vdash \varphi</span> («de <span class="math">\Gamma</span> se <b>deriva</b> <span class="math">\varphi</span>») cuando existe una <b>demostración</b> o <b>derivación</b> (<i>proof</i>, <i>derivation</i>) de <span class="math">\varphi</span> que solo usa las premisas de <span class="math">\Gamma</span>. El símbolo <span class="math">\vdash</span> (el <b>torniquete</b>, <i>turnstile</i>, que viene de Frege) es sintáctico: habla de reglas aplicadas a cadenas. El <span class="math">\models</span> del capítulo 2 es semántico: habla de valuaciones. Las dos preguntas que unen los dos mundos son:</p><ul><li><b>Corrección</b> (<i>soundness</i>): si <span class="math">\Gamma \vdash \varphi</span>, entonces <span class="math">\Gamma \models \varphi</span>. Las reglas no permiten demostrar falsedades.</li><li><b>Completitud</b> (<i>completeness</i>): si <span class="math">\Gamma \models \varphi</span>, entonces <span class="math">\Gamma \vdash \varphi</span>. Las reglas alcanzan para demostrar toda consecuencia.</li></ul><p>Para la lógica proposicional, los tres sistemas de este capítulo son correctos y completos; la sección del cálculo de secuentes lo demuestra para uno de ellos, y el capítulo 6 lo hace para la lógica de primer orden, donde la completitud es un teorema profundo de Gödel. ¿Para qué, si las tablas ya deciden todo? Porque las demostraciones pueden ser mucho más cortas, porque en la lógica de predicados no hay tablas, y porque los asistentes de demostración del capítulo 13, como Lean, usan estas reglas.</p><p>La <b>deducción natural</b> (<i>natural deduction</i>) nació en 1934, por partida doble: Gerhard Gentzen la presentó en su tesis <i>Investigaciones sobre la deducción lógica</i> (publicada en 1934 y 1935) y Stanisław Jaśkowski publicó ese mismo año un sistema equivalente. Los dos querían lo mismo: un sistema que se pareciera al modo en que razonan los matemáticos, con supuestos que se hacen y se descargan, en vez de los axiomas rígidos de Frege y Hilbert. Dag Prawitz lo estudió a fondo en 1965, y Frederic Fitch popularizó en 1952 la notación en cajas que usan casi todos los libros de introducción.</p></div><figure class="fig fig-esquema" id="03-diagrama-1"><div class="lienzo"><svg viewBox="0 0 820 420" style="min-width:680px" role="img" aria-label="Calcular frente a demostrar: a la izquierda la tabla de verdad del acertijo de Mirador con 8 filas recorridas para concluir que se sigue semánticamente; a la derecha una demostración de 16 líneas con su regla en cada una que concluye que se deriva; abajo, la corrección y la completitud unen los dos caminos">
+<defs><marker id="l3d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="14" y="14" width="370" height="300" rx="12" class="caja"/>
+<text  x="30" y="38" class="t t-xs t-b k-red">CALCULAR: LA TABLA</text>
+<text style="font-family:var(--f-body)" x="34" y="62" class="t t-s t-b">a</text>
+<text style="font-family:var(--f-body)" x="60" y="62" class="t t-s t-b">b</text>
+<text style="font-family:var(--f-body)" x="86" y="62" class="t t-s t-b">c</text>
+<text style="font-family:var(--f-body)" x="150" y="62" class="t t-s t-b">A ∧ B ∧ C</text>
+<text style="font-family:var(--f-body)" x="34" y="86" class="t t-s">V</text>
+<text style="font-family:var(--f-body)" x="60" y="86" class="t t-s">V</text>
+<text style="font-family:var(--f-body)" x="86" y="86" class="t t-s">V</text>
+<text style="font-family:var(--f-body)" x="150" y="86" class="t t-s t-m">F</text>
+<text style="font-family:var(--f-body)" x="34" y="110" class="t t-s">V</text>
+<text style="font-family:var(--f-body)" x="60" y="110" class="t t-s">V</text>
+<text style="font-family:var(--f-body)" x="86" y="110" class="t t-s">F</text>
+<text style="font-family:var(--f-body)" x="150" y="110" class="t t-s t-m">F</text>
+<rect x="24" y="118" width="200" height="22" rx="4" class="c-enl"/>
+<text style="font-family:var(--f-body)" x="34" y="134" class="t t-s">V</text>
+<text style="font-family:var(--f-body)" x="60" y="134" class="t t-s">F</text>
+<text style="font-family:var(--f-body)" x="86" y="134" class="t t-s">V</text>
+<text style="font-family:var(--f-body)" x="150" y="134" class="t t-s t-b">V</text>
+<text style="font-family:var(--f-body)" x="34" y="158" class="t t-s">V</text>
+<text style="font-family:var(--f-body)" x="60" y="158" class="t t-s">F</text>
+<text style="font-family:var(--f-body)" x="86" y="158" class="t t-s">F</text>
+<text style="font-family:var(--f-body)" x="150" y="158" class="t t-s t-m">F</text>
+<text style="font-family:var(--f-body)" x="34" y="182" class="t t-s">F</text>
+<text style="font-family:var(--f-body)" x="60" y="182" class="t t-s">V</text>
+<text style="font-family:var(--f-body)" x="86" y="182" class="t t-s">V</text>
+<text style="font-family:var(--f-body)" x="150" y="182" class="t t-s t-m">F</text>
+<text style="font-family:var(--f-body)" x="34" y="206" class="t t-s">F</text>
+<text style="font-family:var(--f-body)" x="60" y="206" class="t t-s">V</text>
+<text style="font-family:var(--f-body)" x="86" y="206" class="t t-s">F</text>
+<text style="font-family:var(--f-body)" x="150" y="206" class="t t-s t-m">F</text>
+<text style="font-family:var(--f-body)" x="34" y="230" class="t t-s">F</text>
+<text style="font-family:var(--f-body)" x="60" y="230" class="t t-s">F</text>
+<text style="font-family:var(--f-body)" x="86" y="230" class="t t-s">V</text>
+<text style="font-family:var(--f-body)" x="150" y="230" class="t t-s t-m">F</text>
+<text style="font-family:var(--f-body)" x="34" y="254" class="t t-s">F</text>
+<text style="font-family:var(--f-body)" x="60" y="254" class="t t-s">F</text>
+<text style="font-family:var(--f-body)" x="86" y="254" class="t t-s">F</text>
+<text style="font-family:var(--f-body)" x="150" y="254" class="t t-s t-m">F</text>
+<path d="M250 72L250 262" class="ln" marker-end="url(#l3d1-m)"/>
+<text style="font-family:var(--f-body)" x="262" y="150" class="t t-s t-m">recorre</text>
+<text style="font-family:var(--f-body)" x="262" y="166" class="t t-s t-m">las 2ⁿ filas</text>
+<text style="font-family:var(--f-body)" x="30" y="296" class="t t-b k-red">{A, B, C} ⊨ a ∧ ¬b ∧ c</text>
+<rect x="420" y="14" width="386" height="300" rx="12" class="caja"/>
+<text  x="436" y="38" class="t t-xs t-b k-tra">DEMOSTRAR: LAS REGLAS</text>
+<text style="font-family:var(--f-body)" x="440" y="64" class="t t-s t-m">1–3</text>
+<text style="font-family:var(--f-body)" x="490" y="64" class="t t-s">A, B, C</text>
+<text style="font-family:var(--f-body)" x="790" y="64" class="t t-s k-tra" text-anchor="end">premisas</text>
+<text style="font-family:var(--f-body)" x="440" y="86" class="t t-s t-m">4</text>
+<text style="font-family:var(--f-body)" x="490" y="86" class="t t-s">│ ¬a</text>
+<text style="font-family:var(--f-body)" x="790" y="86" class="t t-s k-tra" text-anchor="end">supuesto</text>
+<text style="font-family:var(--f-body)" x="440" y="108" class="t t-s t-m">5–6</text>
+<text style="font-family:var(--f-body)" x="490" y="108" class="t t-s">│ ¬a ∨ ¬b ∨ ¬c</text>
+<text style="font-family:var(--f-body)" x="790" y="108" class="t t-s k-tra" text-anchor="end">∨I</text>
+<text style="font-family:var(--f-body)" x="440" y="130" class="t t-s t-m">7</text>
+<text style="font-family:var(--f-body)" x="490" y="130" class="t t-s">│ a</text>
+<text style="font-family:var(--f-body)" x="790" y="130" class="t t-s k-tra" text-anchor="end">↔E</text>
+<text style="font-family:var(--f-body)" x="440" y="152" class="t t-s t-m">8</text>
+<text style="font-family:var(--f-body)" x="490" y="152" class="t t-s">│ ⊥</text>
+<text style="font-family:var(--f-body)" x="790" y="152" class="t t-s k-tra" text-anchor="end">¬E</text>
+<text style="font-family:var(--f-body)" x="440" y="174" class="t t-s t-m">9</text>
+<text style="font-family:var(--f-body)" x="490" y="174" class="t t-s">a</text>
+<text style="font-family:var(--f-body)" x="790" y="174" class="t t-s k-tra" text-anchor="end">RAA 4–8</text>
+<text style="font-family:var(--f-body)" x="440" y="196" class="t t-s t-m">10–12</text>
+<text style="font-family:var(--f-body)" x="490" y="196" class="t t-s">│ b … ⊥</text>
+<text style="font-family:var(--f-body)" x="790" y="196" class="t t-s k-tra" text-anchor="end">supuesto, ↔E, ¬E</text>
+<text style="font-family:var(--f-body)" x="440" y="218" class="t t-s t-m">13</text>
+<text style="font-family:var(--f-body)" x="490" y="218" class="t t-s">¬b</text>
+<text style="font-family:var(--f-body)" x="790" y="218" class="t t-s k-tra" text-anchor="end">¬I 10–12</text>
+<text style="font-family:var(--f-body)" x="440" y="240" class="t t-s t-m">14</text>
+<text style="font-family:var(--f-body)" x="490" y="240" class="t t-s">c</text>
+<text style="font-family:var(--f-body)" x="790" y="240" class="t t-s k-tra" text-anchor="end">↔E 3, 13</text>
+<text style="font-family:var(--f-body)" x="440" y="262" class="t t-s t-m">15–16</text>
+<text style="font-family:var(--f-body)" x="490" y="262" class="t t-s">a ∧ ¬b ∧ c</text>
+<text style="font-family:var(--f-body)" x="790" y="262" class="t t-s k-tra" text-anchor="end">∧I</text>
+<text style="font-family:var(--f-body)" x="436" y="296" class="t t-b k-tra">{A, B, C} ⊢ a ∧ ¬b ∧ c</text>
+<rect x="14" y="330" width="792" height="76" rx="12" class="c-enl"/>
+<path d="M300 352H520" class="ln" marker-end="url(#l3d1-m)"/><path d="M520 384H300" class="ln" marker-end="url(#l3d1-m)"/>
+<text style="font-family:var(--f-body)" x="30" y="358" class="t t-s t-b">corrección: lo que se deriva es consecuencia</text>
+<text style="font-family:var(--f-body)" x="30" y="390" class="t t-s t-b">completitud: toda consecuencia se deriva</text>
+<text style="font-family:var(--f-body)" x="790" y="358" class="t t-b" text-anchor="end">⊢  ⟹  ⊨</text>
+<text style="font-family:var(--f-body)" x="790" y="390" class="t t-b" text-anchor="end">⊨  ⟹  ⊢</text>
+</svg></div><figcaption><b>Calcular frente a demostrar.</b> A la izquierda, el camino semántico: la tabla de verdad del acertijo de Mirador, con sus 8 filas, y la flecha que la recorre entera para concluir <span class="math">\models</span>. A la derecha, el camino sintáctico: una columna de 16 líneas numeradas, cada una con su regla a la derecha, que termina en <span class="math">a \wedge \neg b \wedge c</span> y concluye <span class="math">\vdash</span>. Abajo, el puente entre los dos: la corrección (<span class="math">\vdash</span> implica <span class="math">\models</span>) y la completitud (<span class="math">\models</span> implica <span class="math">\vdash</span>). Con 100 variables, la tabla tendría <span class="math">2^{100}</span> filas; la demostración podría seguir teniendo una página.</figcaption></figure></section>
+<section><h2>Reglas de introducción y eliminación para cada conectivo</h2><div class="prose"><p>La idea de Gentzen es que cada conectivo tiene dos reglas, o dos grupos: una de <b>introducción</b> (<i>introduction</i>), que dice cómo se llega a una fórmula con ese conectivo, y una de <b>eliminación</b> (<i>elimination</i>), que dice qué se puede sacar de ella. Las reglas se escriben como fracciones: arriba las premisas, abajo la conclusión, y a la derecha el nombre. Por ejemplo, la introducción de la conjunción dice que de <span class="math">\varphi</span> y de <span class="math">\psi</span> se obtiene <span class="math">\varphi \wedge \psi</span>:</p><div class="math-display">\dfrac{\varphi \qquad \psi}{\varphi \wedge \psi}\;{\wedge}\mathrm{I} \qquad\qquad \dfrac{\varphi \wedge \psi}{\varphi}\;{\wedge}\mathrm{E}_1 \qquad\qquad \dfrac{\varphi \wedge \psi}{\psi}\;{\wedge}\mathrm{E}_2</div><p>Las de la disyunción son asimétricas. Introducir <span class="math">\varphi \vee \psi</span> es fácil: basta tener una de las dos. Eliminarla requiere un <b>razonamiento por casos</b>: si de <span class="math">\varphi</span> se llega a <span class="math">\chi</span> y de <span class="math">\psi</span> también, entonces de <span class="math">\varphi \vee \psi</span> se llega a <span class="math">\chi</span>. Los corchetes <span class="math">[\varphi]^u</span> marcan un <b>supuesto</b> (<i>assumption</i>) que la regla <b>descarga</b> (<i>discharges</i>): se usó para llegar a <span class="math">\chi</span>, pero la conclusión ya no depende de él. La etiqueta <span class="math">u</span> dice qué aplicación de la regla lo descargó.</p><div class="math-display">\dfrac{\varphi}{\varphi \vee \psi}\;{\vee}\mathrm{I}_1 \qquad \dfrac{\psi}{\varphi \vee \psi}\;{\vee}\mathrm{I}_2 \qquad \dfrac{\varphi \vee \psi \qquad \begin{matrix}[\varphi]^u\\ \vdots\\ \chi\end{matrix} \qquad \begin{matrix}[\psi]^w\\ \vdots\\ \chi\end{matrix}}{\chi}\;{\vee}\mathrm{E}^{u,w}</div><p>La implicación se introduce suponiendo el antecedente, y se elimina con el <i>modus ponens</i>:</p><div class="math-display">\dfrac{\begin{matrix}[\varphi]^u\\ \vdots\\ \psi\end{matrix}}{\varphi \to \psi}\;{\to}\mathrm{I}^u \qquad\qquad \dfrac{\varphi \qquad \varphi \to \psi}{\psi}\;{\to}\mathrm{E}</div><p>La negación se trata con la constante <span class="math">\bot</span>, lo absurdo. Negar <span class="math">\varphi</span> es mostrar que suponerla lleva al absurdo; tener a la vez <span class="math">\varphi</span> y <span class="math">\neg\varphi</span> es el absurdo; y del absurdo se sigue cualquier cosa (<i>ex falso quodlibet</i>):</p><div class="math-display">\dfrac{\begin{matrix}[\varphi]^u\\ \vdots\\ \bot\end{matrix}}{\neg\varphi}\;{\neg}\mathrm{I}^u \qquad \dfrac{\varphi \qquad \neg\varphi}{\bot}\;{\neg}\mathrm{E} \qquad \dfrac{\bot}{\varphi}\;{\bot}\mathrm{E} \qquad \dfrac{\begin{matrix}[\neg\varphi]^u\\ \vdots\\ \bot\end{matrix}}{\varphi}\;\mathrm{RAA}^u</div><p>La última, la <b>reducción al absurdo</b> (<i>reductio ad absurdum</i>, RAA), es distinta de <span class="math">{\neg}\mathrm{I}</span>: supone <span class="math">\neg\varphi</span>, llega al absurdo y concluye <span class="math">\varphi</span>, sin negación. Volveremos a ella en la sección sobre la lógica intuicionista, porque es la regla que la separa de la clásica. Por último, el bicondicional se maneja como dos implicaciones:</p><div class="math-display">\dfrac{\begin{matrix}[\varphi]^u\\ \vdots\\ \psi\end{matrix} \qquad \begin{matrix}[\psi]^w\\ \vdots\\ \varphi\end{matrix}}{\varphi \leftrightarrow \psi}\;{\leftrightarrow}\mathrm{I}^{u,w} \qquad \dfrac{\varphi \leftrightarrow \psi \qquad \varphi}{\psi}\;{\leftrightarrow}\mathrm{E}_1 \qquad \dfrac{\varphi \leftrightarrow \psi \qquad \psi}{\varphi}\;{\leftrightarrow}\mathrm{E}_2</div></div><div class="enunciado enunciado-definicion" id="c3-derivacion"><p class="enunciado-t"><b>Definición 3.1</b> <span class="nombre">(derivación en deducción natural)</span></p><p>Una <b>derivación</b> en deducción natural es un árbol finito cuyas hojas son supuestos, cada nodo interno se obtiene de sus hijos por una de las reglas, y cada supuesto está <b>abierto</b> o <b>descargado</b> por alguna regla que está debajo de él en su rama. Escribimos <span class="math">\Gamma \vdash \varphi</span> si hay una derivación con raíz <span class="math">\varphi</span> cuyos supuestos abiertos están todos en <span class="math">\Gamma</span>. El sistema con todas las reglas se llama <b>NK</b> (clásico); sin la regla RAA, <b>NJ</b> (intuicionista).</p></div><figure class="fig fig-comparacion" id="03-diagrama-2"><div class="lienzo"><svg viewBox="0 0 820 470" style="min-width:700px" role="img" aria-label="Tabla de reglas de la deducción natural: para cada conectivo, cómo se introduce y cómo se elimina; las reglas que descargan supuestos llevan un recuadro punteado; RAA, la única regla que no está en la lógica intuicionista, aparece en ámbar">
+<text  x="150" y="28" class="t t-xs t-b t-m" text-anchor="middle">CONECTIVO</text>
+<text  x="390" y="28" class="t t-xs t-b k-tra" text-anchor="middle">INTRODUCCIÓN</text>
+<text  x="660" y="28" class="t t-xs t-b k-enl" text-anchor="middle">ELIMINACIÓN</text>
+<rect x="20" y="44" width="780" height="54" rx="8" class="caja"/>
+<text x="150" y="80" class="t t-b" text-anchor="middle" style="font-family:var(--f-body);font-size:24px">∧</text>
+<rect x="270" y="52" width="240" height="38" rx="6" class="c-tra"/>
+<text style="font-family:var(--f-body)" x="390" y="76" class="t" text-anchor="middle">de φ y ψ, φ ∧ ψ</text>
+<rect x="540" y="52" width="240" height="38" rx="6" class="c-enl"/>
+<text style="font-family:var(--f-body)" x="660" y="76" class="t" text-anchor="middle">de φ ∧ ψ, φ (y también ψ)</text>
+<rect x="20" y="106" width="780" height="54" rx="8" class="caja"/>
+<text x="150" y="142" class="t t-b" text-anchor="middle" style="font-family:var(--f-body);font-size:24px">∨</text>
+<rect x="270" y="114" width="240" height="38" rx="6" class="c-tra"/>
+<text style="font-family:var(--f-body)" x="390" y="138" class="t" text-anchor="middle">de φ, φ ∨ ψ (o de ψ)</text>
+<rect x="540" y="114" width="240" height="38" rx="6" class="c-enl" style="stroke-dasharray:4 3"/>
+<text style="font-family:var(--f-body)" x="660" y="138" class="t" text-anchor="middle">φ ∨ ψ, [φ] ⋯ χ, [ψ] ⋯ χ: χ</text>
+<rect x="20" y="168" width="780" height="54" rx="8" class="caja"/>
+<text x="150" y="204" class="t t-b" text-anchor="middle" style="font-family:var(--f-body);font-size:24px">→</text>
+<rect x="270" y="176" width="240" height="38" rx="6" class="c-tra" style="stroke-dasharray:4 3"/>
+<text style="font-family:var(--f-body)" x="390" y="200" class="t" text-anchor="middle">[φ] ⋯ ψ: φ → ψ</text>
+<rect x="540" y="176" width="240" height="38" rx="6" class="c-enl"/>
+<text style="font-family:var(--f-body)" x="660" y="200" class="t" text-anchor="middle">de φ y φ → ψ, ψ</text>
+<rect x="20" y="230" width="780" height="54" rx="8" class="caja"/>
+<text x="150" y="266" class="t t-b" text-anchor="middle" style="font-family:var(--f-body);font-size:24px">¬</text>
+<rect x="270" y="238" width="240" height="38" rx="6" class="c-tra" style="stroke-dasharray:4 3"/>
+<text style="font-family:var(--f-body)" x="390" y="262" class="t" text-anchor="middle">[φ] ⋯ ⊥: ¬φ</text>
+<rect x="540" y="238" width="240" height="38" rx="6" class="c-enl"/>
+<text style="font-family:var(--f-body)" x="660" y="262" class="t" text-anchor="middle">de φ y ¬φ, ⊥</text>
+<rect x="20" y="292" width="780" height="54" rx="8" class="caja"/>
+<text x="150" y="328" class="t t-b" text-anchor="middle" style="font-family:var(--f-body);font-size:24px">↔</text>
+<rect x="270" y="300" width="240" height="38" rx="6" class="c-tra" style="stroke-dasharray:4 3"/>
+<text style="font-family:var(--f-body)" x="390" y="324" class="t" text-anchor="middle">[φ] ⋯ ψ y [ψ] ⋯ φ: φ ↔ ψ</text>
+<rect x="540" y="300" width="240" height="38" rx="6" class="c-enl"/>
+<text style="font-family:var(--f-body)" x="660" y="324" class="t" text-anchor="middle">de φ ↔ ψ y φ, ψ (y al revés)</text>
+<rect x="20" y="354" width="780" height="54" rx="8" class="caja"/>
+<text x="150" y="390" class="t t-b" text-anchor="middle" style="font-family:var(--f-body);font-size:24px">⊥</text>
+<rect x="270" y="362" width="240" height="38" rx="6" class="c-tra"/>
+<text style="font-family:var(--f-body)" x="390" y="386" class="t" text-anchor="middle">no tiene introducción</text>
+<rect x="540" y="362" width="240" height="38" rx="6" class="c-enl"/>
+<text style="font-family:var(--f-body)" x="660" y="386" class="t" text-anchor="middle">de ⊥, cualquier φ</text>
+<rect x="20" y="416" width="780" height="54" rx="8" class="c-fis"/>
+<text  x="150" y="450" class="t t-b" text-anchor="middle">RAA</text>
+<rect x="270" y="424" width="510" height="38" rx="6" class="caja" style="stroke-dasharray:4 3"/>
+<text style="font-family:var(--f-body)" x="525" y="448" class="t t-b" text-anchor="middle">[¬φ] ⋯ ⊥: φ   (solo en la lógica clásica, NK)</text>
+<text style="font-family:var(--f-body)" x="410" y="496" class="t t-s t-m" text-anchor="middle">recuadro punteado: la regla descarga un supuesto, escrito [φ]</text>
+</svg></div><figcaption><b>Las reglas de la deducción natural, en una tabla.</b> Una fila por conectivo (<span class="math">\wedge</span>, <span class="math">\vee</span>, <span class="math">\to</span>, <span class="math">\neg</span>, <span class="math">\leftrightarrow</span> y <span class="math">\bot</span>) y dos columnas: a la izquierda, en morado, cómo se introduce; a la derecha, en verde, cómo se elimina. Las reglas que descargan supuestos (<span class="math">{\vee}\mathrm{E}</span>, <span class="math">{\to}\mathrm{I}</span>, <span class="math">{\neg}\mathrm{I}</span>, <span class="math">{\leftrightarrow}\mathrm{I}</span> y RAA) llevan un recuadro punteado sobre la premisa, que representa la subdemostración. En la última fila, en ámbar, RAA, la única regla que no está en la lógica intuicionista.</figcaption></figure><div class="prose"><p>Las dos reglas de cada conectivo están en armonía: la eliminación no saca más de lo que la introducción puso. Prawitz demostró en 1965 que toda derivación se puede <b>normalizar</b>, quitando los desvíos de introducir y eliminar enseguida, el análogo de la eliminación del corte que veremos con los secuentes.</p></div></section>
+<section><h2>Supuestos que se descargan: la implicación y la reducción al absurdo</h2><div class="prose"><p>La regla <span class="math">{\to}\mathrm{I}</span> es el corazón de la deducción natural, y es lo que hace todo matemático al demostrar «si P, entonces Q»: supone P, razona hasta Q y concluye la implicación, que ya no depende del supuesto. Veamos tres derivaciones.</p></div><div class="enunciado enunciado-ejemplo" id="c3-ej-k"><p class="enunciado-t"><b>Ejemplo 3.2</b> <span class="nombre">(⊢ p → (q → p))</span></p><p>Suponemos <span class="math">p</span> (etiqueta 1) y <span class="math">q</span> (etiqueta 2). Como ya tenemos <span class="math">p</span>, <span class="math">{\to}\mathrm{I}</span> descarga <span class="math">q</span> y da <span class="math">q \to p</span>; otra <span class="math">{\to}\mathrm{I}</span> descarga <span class="math">p</span>:</p><div class="math-display">\dfrac{\dfrac{[p]^1}{q \to p}\;{\to}\mathrm{I}^2}{p \to (q \to p)}\;{\to}\mathrm{I}^1</div><p>El supuesto <span class="math">q</span> se descargó sin haberse usado: está permitido, y dice que una verdad se sigue de cualquier cosa. La lógica relevante, que no lo permite, queda como pregunta para investigar al final del capítulo.</p></div><div class="enunciado enunciado-ejemplo" id="c3-ej-contra"><p class="enunciado-t"><b>Ejemplo 3.3</b> <span class="nombre">(⊢ (p → q) → (¬q → ¬p))</span></p><p>Suponemos <span class="math">p \to q</span> (1), <span class="math">\neg q</span> (2) y <span class="math">p</span> (3). De <span class="math">p</span> y <span class="math">p \to q</span> sale <span class="math">q</span>; con <span class="math">\neg q</span>, el absurdo. Descargamos en orden inverso:</p><div class="math-display">\dfrac{\dfrac{\dfrac{\dfrac{\dfrac{[p]^3 \qquad [p \to q]^1}{q}\;{\to}\mathrm{E} \qquad [\neg q]^2}{\bot}\;{\neg}\mathrm{E}}{\neg p}\;{\neg}\mathrm{I}^3}{\neg q \to \neg p}\;{\to}\mathrm{I}^2}{(p \to q) \to (\neg q \to \neg p)}\;{\to}\mathrm{I}^1</div><p>Es la contrarrecíproca, que en el capítulo 2 vimos como equivalencia semántica.</p></div><div class="enunciado enunciado-ejemplo" id="c3-ej-dne"><p class="enunciado-t"><b>Ejemplo 3.4</b> <span class="nombre">(¬¬p ⊢ p)</span></p><p>Suponemos <span class="math">\neg p</span> (1). Con la premisa <span class="math">\neg\neg p</span>, <span class="math">{\neg}\mathrm{E}</span> da el absurdo, y RAA descarga <span class="math">\neg p</span> y concluye <span class="math">p</span>:</p><div class="math-display">\dfrac{\dfrac{[\neg p]^1 \qquad \neg\neg p}{\bot}\;{\neg}\mathrm{E}}{p}\;\mathrm{RAA}^1</div><p>Esta derivación <b>necesita</b> RAA: con <span class="math">{\neg}\mathrm{I}</span> solo obtendríamos <span class="math">\neg\neg p</span> otra vez.</p></div><div class="prose"><p>Ahora podemos ver por qué las reglas son correctas. Una regla es <b>correcta</b> si, cuando sus premisas son consecuencia de sus supuestos abiertos, la conclusión es consecuencia de los suyos.</p></div><div class="enunciado enunciado-teorema" id="c3-correccion"><p class="enunciado-t"><b>Teorema 3.5</b> <span class="nombre">(corrección de la deducción natural)</span></p><p>Si <span class="math">\Gamma \vdash \varphi</span> en NK, entonces <span class="math">\Gamma \models \varphi</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c3-correccion">Teorema 3.5</a></summary><p>Por inducción sobre la altura de la derivación demostramos: si <span class="math">\mathcal D</span> deriva <span class="math">\varphi</span> con supuestos abiertos en <span class="math">\Delta</span>, entonces <span class="math">\Delta \models \varphi</span>. <b>Hoja</b>: <span class="math">\mathcal D</span> es el supuesto <span class="math">\varphi</span>, y <span class="math">\{\varphi\} \models \varphi</span>. <b>Regla</b>: miramos la última. <span class="math">{\wedge}\mathrm{I}</span>: si <span class="math">\Delta_1 \models \varphi</span> y <span class="math">\Delta_2 \models \psi</span>, toda valuación que satisface <span class="math">\Delta_1 \cup \Delta_2</span> satisface las dos, y por la tabla, <span class="math">\varphi \wedge \psi</span>. <span class="math">{\to}\mathrm{I}</span>: la subderivación da <span class="math">\Delta \cup \{\varphi\} \models \psi</span>, y por el teorema de deducción semántica del capítulo 2, <span class="math">\Delta \models \varphi \to \psi</span>. <span class="math">{\to}\mathrm{E}</span>: si <span class="math">v</span> satisface <span class="math">\Delta</span>, satisface <span class="math">\varphi</span> y <span class="math">\varphi \to \psi</span>, y la tabla obliga <span class="math">\psi</span>. <span class="math">{\vee}\mathrm{E}</span>: si <span class="math">v</span> satisface <span class="math">\Delta</span> y <span class="math">\varphi \vee \psi</span>, satisface <span class="math">\varphi</span> o <span class="math">\psi</span>; en el primer caso satisface <span class="math">\Delta \cup \{\varphi\}</span> y por la hipótesis inductiva, <span class="math">\chi</span>; el segundo es igual. <span class="math">{\neg}\mathrm{I}</span>: si <span class="math">\Delta \cup \{\varphi\} \models \bot</span>, ninguna valuación satisface <span class="math">\Delta</span> y <span class="math">\varphi</span> a la vez, así que las que satisfacen <span class="math">\Delta</span> dan <span class="math">\varphi = 0</span> y <span class="math">\neg\varphi = 1</span>. <span class="math">{\neg}\mathrm{E}</span>: una valuación que satisficiera <span class="math">\Delta</span> satisfaría <span class="math">\varphi</span> y <span class="math">\neg\varphi</span>, lo que es imposible; así que nada satisface <span class="math">\Delta</span> y <span class="math">\Delta \models \bot</span> se cumple. <span class="math">{\bot}\mathrm{E}</span>: si <span class="math">\Delta \models \bot</span>, ninguna valuación satisface <span class="math">\Delta</span> y <span class="math">\Delta \models \varphi</span> vale sin condiciones. RAA: si <span class="math">\Delta \cup \{\neg\varphi\} \models \bot</span>, toda <span class="math">v</span> que satisface <span class="math">\Delta</span> da <span class="math">\neg\varphi = 0</span>, es decir, <span class="math">\varphi = 1</span>. Las reglas <span class="math">{\vee}\mathrm{I}</span>, <span class="math">{\wedge}\mathrm{E}</span> y las del bicondicional se comprueban igual con sus tablas. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-flujo" id="03-diagrama-3"><div class="lienzo"><svg viewBox="0 0 760 420" style="min-width:620px" role="img" aria-label="La demostración de la contrarrecíproca en cajas: el supuesto p → q abre una caja, dentro ¬q abre otra y dentro p abre la tercera; en la más interna se llega a q y a ⊥; ¬I cierra la caja de p y deja ¬p, →I cierra la de ¬q y deja ¬q → ¬p, y otra →I cierra la de p → q y deja el teorema">
+<defs><marker id="l3d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="40" y="20" width="520" height="330" rx="10" class="c-red" style="fill-opacity:.35"/>
+<rect x="70" y="60" width="470" height="230" rx="10" class="c-tra" style="fill-opacity:.35"/>
+<rect x="100" y="100" width="420" height="110" rx="10" class="c-enl" style="fill-opacity:.45"/>
+<text style="font-family:var(--f-body)" x="20" y="46" class="t t-s t-m">1</text>
+<text style="font-family:var(--f-body)" x="56" y="46" class="t t-b">p → q</text>
+<text style="font-family:var(--f-body)" x="740" y="46" class="t t-s k-tra" text-anchor="end">supuesto ①</text>
+<text style="font-family:var(--f-body)" x="20" y="86" class="t t-s t-m">2</text>
+<text style="font-family:var(--f-body)" x="86" y="86" class="t t-b">¬q</text>
+<text style="font-family:var(--f-body)" x="740" y="86" class="t t-s k-tra" text-anchor="end">supuesto ②</text>
+<text style="font-family:var(--f-body)" x="20" y="126" class="t t-s t-m">3</text>
+<text style="font-family:var(--f-body)" x="116" y="126" class="t t-b">p</text>
+<text style="font-family:var(--f-body)" x="740" y="126" class="t t-s k-tra" text-anchor="end">supuesto ③</text>
+<text style="font-family:var(--f-body)" x="20" y="156" class="t t-s t-m">4</text>
+<text style="font-family:var(--f-body)" x="116" y="156" class="t t-b">q</text>
+<text style="font-family:var(--f-body)" x="740" y="156" class="t t-s k-tra" text-anchor="end">→E 3, 1</text>
+<text style="font-family:var(--f-body)" x="20" y="186" class="t t-s t-m">5</text>
+<text style="font-family:var(--f-body)" x="116" y="186" class="t t-b">⊥</text>
+<text style="font-family:var(--f-body)" x="740" y="186" class="t t-s k-tra" text-anchor="end">¬E 4, 2</text>
+<text style="font-family:var(--f-body)" x="20" y="240" class="t t-s t-m">6</text>
+<text style="font-family:var(--f-body)" x="86" y="240" class="t t-b">¬p</text>
+<text style="font-family:var(--f-body)" x="740" y="240" class="t t-s k-tra" text-anchor="end">¬I 3–5   ④</text>
+<text style="font-family:var(--f-body)" x="20" y="270" class="t t-s t-m">7</text>
+<text style="font-family:var(--f-body)" x="86" y="270" class="t t-b">¬q → ¬p</text>
+<text style="font-family:var(--f-body)" x="740" y="270" class="t t-s k-tra" text-anchor="end">→I 2–6   ⑤</text>
+<text style="font-family:var(--f-body)" x="20" y="330" class="t t-s t-m">8</text>
+<text style="font-family:var(--f-body)" x="56" y="330" class="t t-b">(p → q) → (¬q → ¬p)</text>
+<text style="font-family:var(--f-body)" x="740" y="330" class="t t-s k-tra" text-anchor="end">→I 1–7   ⑥</text>
+<text style="font-family:var(--f-body)" x="56" y="390" class="t t-s t-m">fuera de todas las cajas: no depende de ningún supuesto, es un teorema</text>
+<path d="M140 150C200 140 200 60 120 50" class="ln ln-d" marker-end="url(#l3d3-m)"/>
+<text style="font-family:var(--f-body)" x="196" y="150" class="t t-s t-m">cita 1 y 3</text>
+</svg></div><figcaption><b>Cómo se abre y se cierra un supuesto.</b> De arriba abajo, la demostración de la contrarrecíproca en el estilo de cajas. Cada supuesto abre una caja (①, ②, ③), anidada dentro de la anterior; dentro de una caja se puede usar todo lo que está arriba en ella y en las cajas que la contienen. Al llegar a <span class="math">\bot</span> en la caja más interna, <span class="math">{\neg}\mathrm{I}</span> la cierra y deja <span class="math">\neg p</span> afuera (④); luego <span class="math">{\to}\mathrm{I}</span> cierra la caja de <span class="math">\neg q</span> (⑤) y la de <span class="math">p \to q</span> (⑥). La flecha punteada muestra las líneas que cita la regla <span class="math">{\to}\mathrm{E}</span> de la línea 4. Lo que queda fuera de todas las cajas no depende de ningún supuesto: es un teorema.</figcaption></figure></section>
+<section><h2>Demostraciones en árbol y al estilo de Fitch</h2><div class="prose"><p>Los árboles de Gentzen son elegantes, pero crecen hacia los costados y repiten subderivaciones. La notación de <b>Fitch</b> (<i>Fitch-style</i>) escribe la misma demostración como una lista numerada de líneas, cada una con su justificación, y marca los supuestos con barras verticales que se abren y se cierran: una barra por caja. Dentro de una caja se puede citar cualquier línea anterior que esté en ella o en una caja que la contenga, pero nunca una línea de una caja ya cerrada.</p><p>La conmutatividad de la conjunción, <span class="math">\vdash p \wedge q \to q \wedge p</span>, en los dos estilos:</p><div class="math-display">\dfrac{\dfrac{\dfrac{[p \wedge q]^1}{q}\;{\wedge}\mathrm{E}_2 \qquad \dfrac{[p \wedge q]^1}{p}\;{\wedge}\mathrm{E}_1}{q \wedge p}\;{\wedge}\mathrm{I}}{p \wedge q \to q \wedge p}\;{\to}\mathrm{I}^1</div><div class="tbl"><table><thead><tr><th>Línea</th><th>Fórmula</th><th>Justificación</th></tr></thead><tbody><tr><td>1</td><td>│ <span class="math">p \wedge q</span></td><td>supuesto</td></tr><tr><td>2</td><td>│ <span class="math">q</span></td><td><span class="math">{\wedge}\mathrm{E}_2</span> 1</td></tr><tr><td>3</td><td>│ <span class="math">p</span></td><td><span class="math">{\wedge}\mathrm{E}_1</span> 1</td></tr><tr><td>4</td><td>│ <span class="math">q \wedge p</span></td><td><span class="math">{\wedge}\mathrm{I}</span> 2, 3</td></tr><tr><td>5</td><td><span class="math">p \wedge q \to q \wedge p</span></td><td><span class="math">{\to}\mathrm{I}</span> 1–4</td></tr></tbody></table></div></div><figure class="fig fig-comparacion" id="03-diagrama-4"><div class="lienzo"><svg viewBox="0 0 820 330" style="min-width:680px" role="img" aria-label="La demostración de p ∧ q → q ∧ p en árbol de Gentzen y en el estilo de Fitch: en el árbol el supuesto p ∧ q aparece en dos hojas con la etiqueta 1, y la regla →I lo descarga abajo; en Fitch son cinco líneas con una barra vertical que marca la caja del supuesto">
+<rect x="14" y="14" width="390" height="300" rx="12" class="caja"/>
+<text  x="30" y="38" class="t t-xs t-b k-tra">ÁRBOL DE GENTZEN</text>
+<text style="font-family:var(--f-body)" x="110" y="80" class="t" text-anchor="middle">[p ∧ q]¹</text>
+<text style="font-family:var(--f-body)" x="290" y="80" class="t" text-anchor="middle">[p ∧ q]¹</text>
+<path d="M60 92H160M240 92H340" class="ln" style="stroke:var(--ink)"/>
+<text style="font-family:var(--f-body)" x="166" y="96" class="t t-s k-tra">∧E₂</text>
+<text style="font-family:var(--f-body)" x="346" y="96" class="t t-s k-tra">∧E₁</text>
+<text style="font-family:var(--f-body)" x="110" y="116" class="t" text-anchor="middle">q</text>
+<text style="font-family:var(--f-body)" x="290" y="116" class="t" text-anchor="middle">p</text>
+<path d="M80 130H320" class="ln" style="stroke:var(--ink)"/>
+<text style="font-family:var(--f-body)" x="326" y="134" class="t t-s k-tra">∧I</text>
+<text style="font-family:var(--f-body)" x="200" y="154" class="t" text-anchor="middle">q ∧ p</text>
+<path d="M110 168H290" class="ln" style="stroke:var(--ink)"/>
+<text style="font-family:var(--f-body)" x="296" y="172" class="t t-s k-tra">→I¹</text>
+<text style="font-family:var(--f-body)" x="200" y="194" class="t t-b" text-anchor="middle">p ∧ q → q ∧ p</text>
+<text style="font-family:var(--f-body)" x="30" y="250" class="t t-s t-m">el supuesto aparece en dos hojas;</text>
+<text style="font-family:var(--f-body)" x="30" y="268" class="t t-s t-m">la etiqueta 1 lo une a la regla</text>
+<text style="font-family:var(--f-body)" x="30" y="286" class="t t-s t-m">que lo descarga</text>
+<rect x="420" y="14" width="386" height="300" rx="12" class="caja"/>
+<text  x="436" y="38" class="t t-xs t-b k-tra">ESTILO DE FITCH</text>
+<path d="M474 60V170" style="stroke:var(--c-tra);stroke-width:3"/>
+<text style="font-family:var(--f-body)" x="440" y="80" class="t t-s t-m">1</text>
+<text style="font-family:var(--f-body)" x="484" y="80" class="t">p ∧ q</text>
+<text style="font-family:var(--f-body)" x="790" y="80" class="t t-s k-tra" text-anchor="end">supuesto</text>
+<text style="font-family:var(--f-body)" x="440" y="110" class="t t-s t-m">2</text>
+<text style="font-family:var(--f-body)" x="484" y="110" class="t">q</text>
+<text style="font-family:var(--f-body)" x="790" y="110" class="t t-s k-tra" text-anchor="end">∧E₂ 1</text>
+<text style="font-family:var(--f-body)" x="440" y="140" class="t t-s t-m">3</text>
+<text style="font-family:var(--f-body)" x="484" y="140" class="t">p</text>
+<text style="font-family:var(--f-body)" x="790" y="140" class="t t-s k-tra" text-anchor="end">∧E₁ 1</text>
+<text style="font-family:var(--f-body)" x="440" y="170" class="t t-s t-m">4</text>
+<text style="font-family:var(--f-body)" x="484" y="170" class="t">q ∧ p</text>
+<text style="font-family:var(--f-body)" x="790" y="170" class="t t-s k-tra" text-anchor="end">∧I 2, 3</text>
+<text style="font-family:var(--f-body)" x="440" y="214" class="t t-s t-m">5</text>
+<text style="font-family:var(--f-body)" x="464" y="214" class="t t-b">p ∧ q → q ∧ p</text>
+<text style="font-family:var(--f-body)" x="790" y="214" class="t t-s k-tra" text-anchor="end">→I 1–4</text>
+<path d="M474 86H560" class="ln" style="stroke:var(--c-tra)"/>
+<text style="font-family:var(--f-body)" x="436" y="250" class="t t-s t-m">la barra marca la caja del supuesto;</text>
+<text style="font-family:var(--f-body)" x="436" y="268" class="t t-s t-m">la línea 5 ya está fuera de ella</text>
+</svg></div><figcaption><b>La misma demostración, en árbol y en Fitch.</b> A la izquierda, el árbol de Gentzen de <span class="math">p \wedge q \to q \wedge p</span>: el supuesto <span class="math">p \wedge q</span> aparece dos veces, en dos hojas, con la etiqueta 1 que lo une a la regla <span class="math">{\to}\mathrm{I}</span> que lo descarga, abajo. A la derecha, la versión de Fitch: cinco líneas numeradas, con la caja del supuesto (líneas 1 a 4) marcada por una barra vertical morada y la línea 5 fuera de ella. El árbol muestra la estructura; la lista es más fácil de escribir y de revisar.</figcaption></figure><div class="prose"><p>Con estas reglas podemos rehacer, dentro del sistema, la solución del acertijo de Mirador que el capítulo 1 justificó con la semántica. Las premisas son los tres dichos, <span class="math">A</span>, <span class="math">B</span> y <span class="math">C</span>, y la conclusión, <span class="math">a \wedge \neg b \wedge c</span>:</p><div class="tbl"><table><thead><tr><th>Línea</th><th>Fórmula</th><th>Justificación</th></tr></thead><tbody><tr><td>1</td><td><span class="math">a \leftrightarrow (\neg a \vee \neg b \vee \neg c)</span></td><td>premisa (<span class="math">A</span>)</td></tr><tr><td>2</td><td><span class="math">b \leftrightarrow \neg a</span></td><td>premisa (<span class="math">B</span>)</td></tr><tr><td>3</td><td><span class="math">c \leftrightarrow \neg b</span></td><td>premisa (<span class="math">C</span>)</td></tr><tr><td>4</td><td>│ <span class="math">\neg a</span></td><td>supuesto</td></tr><tr><td>5</td><td>│ <span class="math">\neg a \vee \neg b</span></td><td><span class="math">{\vee}\mathrm{I}_1</span> 4</td></tr><tr><td>6</td><td>│ <span class="math">\neg a \vee \neg b \vee \neg c</span></td><td><span class="math">{\vee}\mathrm{I}_1</span> 5</td></tr><tr><td>7</td><td>│ <span class="math">a</span></td><td><span class="math">{\leftrightarrow}\mathrm{E}_2</span> 1, 6</td></tr><tr><td>8</td><td>│ <span class="math">\bot</span></td><td><span class="math">{\neg}\mathrm{E}</span> 7, 4</td></tr><tr><td>9</td><td><span class="math">a</span></td><td>RAA 4–8</td></tr><tr><td>10</td><td>│ <span class="math">b</span></td><td>supuesto</td></tr><tr><td>11</td><td>│ <span class="math">\neg a</span></td><td><span class="math">{\leftrightarrow}\mathrm{E}_1</span> 2, 10</td></tr><tr><td>12</td><td>│ <span class="math">\bot</span></td><td><span class="math">{\neg}\mathrm{E}</span> 9, 11</td></tr><tr><td>13</td><td><span class="math">\neg b</span></td><td><span class="math">{\neg}\mathrm{I}</span> 10–12</td></tr><tr><td>14</td><td><span class="math">c</span></td><td><span class="math">{\leftrightarrow}\mathrm{E}_2</span> 3, 13</td></tr><tr><td>15</td><td><span class="math">a \wedge \neg b</span></td><td><span class="math">{\wedge}\mathrm{I}</span> 9, 13</td></tr><tr><td>16</td><td><span class="math">a \wedge \neg b \wedge c</span></td><td><span class="math">{\wedge}\mathrm{I}</span> 15, 14</td></tr></tbody></table></div><p>Las líneas 4 a 9 son el argumento «si Alma fuera bribona, diría una verdad»: la caja supone <span class="math">\neg a</span>, llega al absurdo y RAA concluye <span class="math">a</span>. Las líneas 10 a 13 son «si Benito fuera caballero, Alma sería bribona», y la línea 14 lee el dicho de Celia. Como <span class="math">\{A, B, C\} \vdash a \wedge \neg b \wedge c</span>, por la corrección también <span class="math">\{A, B, C\} \models a \wedge \neg b \wedge c</span>: ninguna valuación que cumpla los tres dichos da otro reparto de papeles. La demostración tiene 16 líneas y no dependería del número de vecinos que no aparecen en ella; la tabla, en cambio, se duplica con cada vecino nuevo.</p></div><div class="lab" id="03-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El asistente de deducción natural: elige la regla en cada paso y construye la demostración en árbol</h3></div><p class="hint">Elige un objetivo de la lista. El asistente trabaja hacia atrás, como un asistente de demostración: muestra la meta abierta con sus supuestos, y tú eliges la regla que la produce (una introducción) o un supuesto que quieres usar (una eliminación). Cada regla puede abrir metas nuevas. El árbol de abajo crece con cada paso; las metas abiertas están en ámbar y las cerradas, en verde. Cuando no queda ninguna, la demostración está completa. «Deshacer» vuelve un paso atrás. Prueba el acertijo de Mirador: empieza con <span class="math">{\wedge}\mathrm{I}</span>.</p><style>
+[id="03-lab-1"] .ls31-arbol{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 12px;min-height:110px;max-height:520px}
+[id="03-lab-1"] .ls31-n{display:inline-flex;flex-direction:column;align-items:center;font:500 .95rem var(--f-body);vertical-align:bottom}
+[id="03-lab-1"] .ls31-prem{display:flex;gap:18px;align-items:flex-end;justify-content:center}
+[id="03-lab-1"] .ls31-linea{display:flex;align-items:center;gap:4px;align-self:stretch}
+[id="03-lab-1"] .ls31-linea i{flex:1;border-top:1.5px solid var(--ink);min-width:24px}
+[id="03-lab-1"] .ls31-linea small{font-size:.75rem;color:var(--c-tra);white-space:nowrap;font-weight:700}
+[id="03-lab-1"] .ls31-f{padding:2px 6px;border-radius:5px;white-space:nowrap}
+[id="03-lab-1"] .ls31-abierta{border:2px dashed var(--warm);background:var(--warm-soft);cursor:pointer}
+[id="03-lab-1"] .ls31-sel{border-style:solid;box-shadow:0 0 0 2px var(--warm)}
+[id="03-lab-1"] .ls31-hoja{background:var(--good-soft);border:1px solid var(--good)}
+[id="03-lab-1"] .ls31-btns button{font-family:var(--f-body)}
+[id="03-lab-1"] .ls31-btns button:disabled{opacity:.35}
+</style>
+<div class="opciones">
+  <label>Objetivo
+    <select id="ls31-obj">
+      <option value="::p & q -> q & p" selected>⊢ p ∧ q → q ∧ p</option>
+      <option value="::p -> (q -> p)">⊢ p → (q → p)</option>
+      <option value="::(p -> q) -> (~q -> ~p)">⊢ (p → q) → (¬q → ¬p)</option>
+      <option value="::p | q -> q | p">⊢ p ∨ q → q ∨ p</option>
+      <option value="::(p -> q) & (q -> r) -> (p -> r)">⊢ (p → q) ∧ (q → r) → (p → r)</option>
+      <option value="::~~p -> p">⊢ ¬¬p → p (necesita RAA)</option>
+      <option value="::p | ~p">⊢ p ∨ ¬p (necesita RAA)</option>
+      <option value="a <-> (~a | ~b | ~c);b <-> ~a;c <-> ~b::a & ~b & c">A, B, C ⊢ a ∧ ¬b ∧ c (el acertijo de Mirador)</option>
+    </select></label>
+  <label>Supuesto que quieres usar (eliminación)
+    <select id="ls31-hip"></select></label>
+</div>
+<div class="btns ls31-btns" id="ls31-intro" aria-label="Reglas de introducción"></div>
+<div class="btns ls31-btns" id="ls31-elim" aria-label="Reglas de eliminación y control"></div>
+<div class="ls31-arbol" id="ls31-arbol" aria-label="Árbol de la demostración"></div>
+<div class="legend"><span><i style="background:var(--warm)"></i>meta abierta (clic para elegirla)</span><span><i style="background:var(--good)"></i>cerrada por un supuesto</span><span><i style="background:var(--c-tra)"></i>regla aplicada</span></div>
+<div class="readout texto" id="ls31-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Revisa una demostración de Fitch con un verificador en línea</h3></div><p>Abre el <a href="https://proofs.openlogicproject.org/" target="_blank" rel="noopener">editor y verificador de deducción natural</a> de Kevin Klement, del Open Logic Project, que usa el sistema del libro abierto <i>forall x: Calgary</i>. Es público, gratuito y no pide registro. En ese sistema las variables son letras mayúsculas, RAA se llama IP (<i>indirect proof</i>), y las justificaciones se escriben como dice la página, por ejemplo <code>&amp;I 1,2</code>.</p><ol class="steps"><li><span>Deja marcada la opción TFL. En «Premises» escribe <code>A &lt;-&gt; ((~A v ~B) v ~C), B &lt;-&gt; ~A, C &lt;-&gt; ~B</code> y en «Conclusion», <code>(A &amp; ~B) &amp; C</code>. Pulsa el botón para crear el problema.</span></li><li><span>Copia las líneas 4 a 16 de la demostración del acertijo de esta sección: usa los botones para abrir una subdemostración (un supuesto) y para salir de ella, y escribe cada justificación con los números de línea.</span></li><li><span>Pulsa el botón para revisar la demostración. Luego cambia la justificación de la línea 12 para que cite la línea 7 en vez de la 9.</span></li></ol><p><b>Qué observar:</b> con las 16 líneas, el verificador acepta la demostración. Cuando la línea 12 cita la 7, la rechaza: la línea 7 está dentro de una caja que ya se cerró en la línea 9, y su <span class="math">a</span> dependía del supuesto <span class="math">\neg a</span>. Esa es la regla de las cajas de Fitch, comprobada por un programa. Fíjate también en cómo nombra el sistema las reglas del bicondicional y de la negación; los nombres cambian de un libro a otro, pero las reglas son las mismas.</p></div></section>
+<section><h2>Lógica clásica e intuicionista: el tercero excluido</h2><div class="prose"><p>La regla RAA y la ley del tercero excluido, <span class="math">\varphi \vee \neg\varphi</span>, son dos caras de la misma moneda. En NK, el tercero excluido se demuestra, y la demostración es curiosa: no muestra cuál de los dos lados vale.</p></div><div class="enunciado enunciado-proposicion" id="c3-tnd"><p class="enunciado-t"><b>Proposición 3.6</b> <span class="nombre">(el tercero excluido en NK)</span></p><p><span class="math">\vdash_{NK} p \vee \neg p</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c3-tnd">Proposición 3.6</a></summary><div class="tbl"><table><thead><tr><th>Línea</th><th>Fórmula</th><th>Justificación</th></tr></thead><tbody><tr><td>1</td><td>│ <span class="math">\neg(p \vee \neg p)</span></td><td>supuesto</td></tr><tr><td>2</td><td>│ │ <span class="math">p</span></td><td>supuesto</td></tr><tr><td>3</td><td>│ │ <span class="math">p \vee \neg p</span></td><td><span class="math">{\vee}\mathrm{I}_1</span> 2</td></tr><tr><td>4</td><td>│ │ <span class="math">\bot</span></td><td><span class="math">{\neg}\mathrm{E}</span> 3, 1</td></tr><tr><td>5</td><td>│ <span class="math">\neg p</span></td><td><span class="math">{\neg}\mathrm{I}</span> 2–4</td></tr><tr><td>6</td><td>│ <span class="math">p \vee \neg p</span></td><td><span class="math">{\vee}\mathrm{I}_2</span> 5</td></tr><tr><td>7</td><td>│ <span class="math">\bot</span></td><td><span class="math">{\neg}\mathrm{E}</span> 6, 1</td></tr><tr><td>8</td><td><span class="math">p \vee \neg p</span></td><td>RAA 1–7</td></tr></tbody></table></div><p>Solo la última línea usa RAA. Las líneas 1 a 7 son intuicionistas y demuestran, con <span class="math">{\neg}\mathrm{I}</span> en lugar de RAA, que <span class="math">\vdash_{NJ} \neg\neg(p \vee \neg p)</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>A comienzos del siglo XX, el matemático holandés L. E. J. Brouwer sostuvo que una demostración de «existe un <span class="math">x</span> con tal propiedad» debe <b>construir</b> ese <span class="math">x</span>, y que demostrar <span class="math">\varphi \vee \psi</span> es demostrar <span class="math">\varphi</span> o demostrar <span class="math">\psi</span>, sabiendo cuál. Con esa lectura, <span class="math">\varphi \vee \neg\varphi</span> no es evidente: para un problema abierto, como la conjetura de Goldbach, no tenemos ni una demostración ni una refutación. Arend Heyting formalizó en 1930 la <b>lógica intuicionista</b> (<i>intuitionistic logic</i>), que en deducción natural es NJ: todas las reglas salvo RAA (con <span class="math">{\bot}\mathrm{E}</span>, que sí se conserva). La lectura de Brouwer, Heyting y Kolmogórov, llamada <b>interpretación BHK</b>, dice qué cuenta como demostración de cada conectivo: de <span class="math">\varphi \wedge \psi</span>, un par de demostraciones; de <span class="math">\varphi \vee \psi</span>, una de las dos con una etiqueta que diga cuál; de <span class="math">\varphi \to \psi</span>, un <b>método</b> que convierte demostraciones de <span class="math">\varphi</span> en demostraciones de <span class="math">\psi</span>; de <span class="math">\neg\varphi</span>, un método que convierte demostraciones de <span class="math">\varphi</span> en demostraciones de <span class="math">\bot</span>.</p><p>Un ejemplo clásico muestra la diferencia. <b>Existen irracionales <span class="math">x</span> e <span class="math">y</span> tales que <span class="math">x^y</span> es racional.</b> Demostración clásica: o <span class="math">\sqrt2^{\sqrt2}</span> es racional o no lo es (tercero excluido). Si lo es, tomamos <span class="math">x = y = \sqrt2</span>. Si no, tomamos <span class="math">x = \sqrt2^{\sqrt2}</span> e <span class="math">y = \sqrt2</span>, porque <span class="math">x^y = \sqrt2^{2} = 2</span>. La demostración es correcta, pero no dice cuál de los dos pares sirve. (Por el teorema de Gelfond-Schneider, <span class="math">\sqrt2^{\sqrt2}</span> es irracional, pero eso es otra demostración, mucho más difícil.)</p></div><div class="enunciado enunciado-proposicion" id="c3-equiv-clasicas"><p class="enunciado-t"><b>Proposición 3.7</b> <span class="nombre">(tres formas del razonamiento clásico)</span></p><p>En NJ, cada uno de estos principios permite derivar los otros dos: el tercero excluido <span class="math">\varphi \vee \neg\varphi</span>; la eliminación de la doble negación <span class="math">\neg\neg\varphi \to \varphi</span>; y la regla RAA. Agregar cualquiera de ellos a NJ da NK.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c3-equiv-clasicas">Proposición 3.7</a></summary><p><b>RAA da la doble negación</b>: es el ejemplo <a class="ref" href="#c3-ej-dne">Ejemplo 3.4</a> seguido de <span class="math">{\to}\mathrm{I}</span>. <b>La doble negación da el tercero excluido</b>: por <a class="ref" href="#c3-tnd">Proposición 3.6</a>, NJ deriva <span class="math">\neg\neg(\varphi \vee \neg\varphi)</span>, y la doble negación da <span class="math">\varphi \vee \neg\varphi</span>. <b>El tercero excluido da RAA</b>: supongamos una derivación de <span class="math">\bot</span> desde <span class="math">\neg\varphi</span>. Hacemos <span class="math">{\vee}\mathrm{E}</span> sobre <span class="math">\varphi \vee \neg\varphi</span>: en el caso <span class="math">\varphi</span> ya terminamos; en el caso <span class="math">\neg\varphi</span>, la derivación da <span class="math">\bot</span> y <span class="math">{\bot}\mathrm{E}</span> da <span class="math">\varphi</span>. En los dos casos se obtiene <span class="math">\varphi</span>, con el supuesto <span class="math">\neg\varphi</span> descargado, que es lo que hace RAA. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La lógica intuicionista no es más débil por capricho: lo que pierde en teoremas lo gana en información. Una demostración intuicionista de <span class="math">\exists x\, P(x)</span> contiene un algoritmo para calcular <span class="math">x</span>, y una de <span class="math">\varphi \vee \psi</span> dice cuál lado vale. Esa es la base de la correspondencia de Curry-Howard del capítulo 13, que lee las demostraciones de NJ como programas: la regla <span class="math">{\to}\mathrm{I}</span> es definir una función y <span class="math">{\to}\mathrm{E}</span> es aplicarla. Rocq (antes Coq) y Agda son intuicionistas por omisión; Lean también construye su lógica de forma constructiva y agrega el tercero excluido como un teorema de su biblioteca <code>Classical</code>, que se usa cuando hace falta. Valery Glivenko demostró en 1929 que, en la lógica proposicional, <span class="math">\varphi</span> es una tautología clásica si y solo si <span class="math">\neg\neg\varphi</span> es demostrable en NJ, así que nada se pierde «del todo». La semántica que corresponde a NJ, con mundos y accesibilidad, es la de Kripke, que el capítulo 10 presenta para la lógica modal.</p></div><figure class="fig fig-esquema" id="03-diagrama-5"><div class="lienzo"><svg viewBox="0 0 800 400" style="min-width:660px" role="img" aria-label="Lo clásico y lo intuicionista: en el centro el núcleo común NJ; alrededor RAA, la doble negación y el tercero excluido, que se derivan unos a otros en NJ y cualquiera convierte NJ en NK; abajo lo que NJ demuestra, como ¬¬(p ∨ ¬p) y p → ¬¬p, y lo que solo NK demuestra, como p ∨ ¬p, ¬¬p → p y la ley de Peirce">
+<defs><marker id="l3d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<ellipse cx="400" cy="150" rx="120" ry="52" class="c-tra"/>
+<text style="font-family:var(--f-body)" x="400" y="144" class="t t-s t-b" text-anchor="middle">NJ: introducción, eliminación</text>
+<text style="font-family:var(--f-body)" x="400" y="162" class="t t-s" text-anchor="middle">y ⊥E (sin RAA)</text>
+<rect x="30" y="40" width="160" height="36" rx="18" class="c-fis"/>
+<text style="font-family:var(--f-body)" x="110" y="64" class="t t-b" text-anchor="middle">RAA</text>
+<rect x="610" y="40" width="160" height="36" rx="18" class="c-fis"/>
+<text style="font-family:var(--f-body)" x="690" y="64" class="t t-b" text-anchor="middle">¬¬φ → φ</text>
+<rect x="320" y="242" width="160" height="36" rx="18" class="c-fis"/>
+<text style="font-family:var(--f-body)" x="400" y="266" class="t t-b" text-anchor="middle">φ ∨ ¬φ</text>
+<path d="M195 56H600" class="ln s-warm" marker-end="url(#l3d5-m)" marker-start="url(#l3d5-m)"/>
+<path d="M640 80L470 240" class="ln s-warm" marker-end="url(#l3d5-m)" marker-start="url(#l3d5-m)"/>
+<path d="M160 80L330 240" class="ln s-warm" marker-end="url(#l3d5-m)" marker-start="url(#l3d5-m)"/>
+<text style="font-family:var(--f-body)" x="400" y="46" class="t t-s k-warm" text-anchor="middle">cada uno deriva los otros dos en NJ</text>
+<text style="font-family:var(--f-body)" x="400" y="222" class="t t-s t-b k-warm" text-anchor="middle">+ cualquiera de los tres = NK</text>
+<rect x="20" y="300" width="370" height="86" rx="10" class="c-enl"/>
+<text  x="36" y="322" class="t t-xs t-b k-enl">NJ SÍ DEMUESTRA</text>
+<text style="font-family:var(--f-body)" x="36" y="346" class="t">¬¬(p ∨ ¬p)      p → ¬¬p</text>
+<text style="font-family:var(--f-body)" x="36" y="370" class="t">¬(p ∨ q) → ¬p ∧ ¬q</text>
+<rect x="410" y="300" width="370" height="86" rx="10" class="caja"/>
+<text  x="426" y="322" class="t t-xs t-b t-m">SOLO NK DEMUESTRA</text>
+<text style="font-family:var(--f-body)" x="426" y="346" class="t">p ∨ ¬p      ¬¬p → p</text>
+<text style="font-family:var(--f-body)" x="426" y="370" class="t">((p → q) → p) → p   (Peirce)</text>
+</svg></div><figcaption><b>Lo clásico y lo intuicionista.</b> En el centro, el núcleo común NJ: las reglas de introducción y eliminación y <span class="math">{\bot}\mathrm{E}</span>. Alrededor, tres principios en ámbar: RAA, la doble negación <span class="math">\neg\neg\varphi \to \varphi</span> y el tercero excluido <span class="math">\varphi \vee \neg\varphi</span>, unidos por flechas que dicen que cada uno deriva los otros dos en NJ. Cualquiera de los tres convierte NJ en NK. Abajo, a la izquierda, lo que NJ sí demuestra: <span class="math">\neg\neg(p \vee \neg p)</span> y <span class="math">p \to \neg\neg p</span>; a la derecha, lo que solo demuestra NK: <span class="math">p \vee \neg p</span>, <span class="math">\neg\neg p \to p</span> y la ley de Peirce, <span class="math">((p \to q) \to p) \to p</span>.</figcaption></figure></section>
+<section><h2>El cálculo de secuentes de Gentzen y la eliminación del corte</h2><div class="prose"><p>En la misma tesis de 1934, Gentzen presentó un segundo sistema, pensado no para escribir demostraciones sino para <b>estudiarlas</b>: el <b>cálculo de secuentes</b> (<i>sequent calculus</i>). Su objeto es el <b>secuente</b> (<i>sequent</i>) <span class="math">\Gamma \Rightarrow \Delta</span>, con <span class="math">\Gamma</span> y <span class="math">\Delta</span> listas finitas de fórmulas, que se lee: «si todas las de <span class="math">\Gamma</span> son verdaderas, alguna de las de <span class="math">\Delta</span> lo es». Formalmente, el secuente es <b>válido</b> si toda valuación que satisface todas las fórmulas de <span class="math">\Gamma</span> satisface alguna de <span class="math">\Delta</span>; es decir, si <span class="math">\bigwedge\Gamma \to \bigvee\Delta</span> es una tautología (con la conjunción vacía verdadera y la disyunción vacía falsa). El secuente <span class="math">\Rightarrow \varphi</span> dice que <span class="math">\varphi</span> es válida; el secuente vacío <span class="math">\Rightarrow</span> dice algo imposible.</p><p>En lugar de reglas de introducción y eliminación, cada conectivo tiene una regla para cuando aparece a la <b>izquierda</b> (L) y otra para cuando aparece a la <b>derecha</b> (R) de la flecha. Usamos la versión llamada <b>G3cp</b>, sin reglas estructurales, donde <span class="math">\Gamma</span> y <span class="math">\Delta</span> son contextos que se copian:</p><div class="math-display">\dfrac{}{p, \Gamma \Rightarrow \Delta, p}\;\mathrm{Ax} \qquad \dfrac{}{\bot, \Gamma \Rightarrow \Delta}\;{\mathrm L}\bot \qquad \dfrac{\varphi, \psi, \Gamma \Rightarrow \Delta}{\varphi \wedge \psi, \Gamma \Rightarrow \Delta}\;{\mathrm L}\wedge \qquad \dfrac{\Gamma \Rightarrow \Delta, \varphi \qquad \Gamma \Rightarrow \Delta, \psi}{\Gamma \Rightarrow \Delta, \varphi \wedge \psi}\;{\mathrm R}\wedge</div><div class="math-display">\dfrac{\varphi, \Gamma \Rightarrow \Delta \qquad \psi, \Gamma \Rightarrow \Delta}{\varphi \vee \psi, \Gamma \Rightarrow \Delta}\;{\mathrm L}\vee \qquad \dfrac{\Gamma \Rightarrow \Delta, \varphi, \psi}{\Gamma \Rightarrow \Delta, \varphi \vee \psi}\;{\mathrm R}\vee \qquad \dfrac{\Gamma \Rightarrow \Delta, \varphi}{\neg\varphi, \Gamma \Rightarrow \Delta}\;{\mathrm L}\neg \qquad \dfrac{\varphi, \Gamma \Rightarrow \Delta}{\Gamma \Rightarrow \Delta, \neg\varphi}\;{\mathrm R}\neg</div><div class="math-display">\dfrac{\Gamma \Rightarrow \Delta, \varphi \qquad \psi, \Gamma \Rightarrow \Delta}{\varphi \to \psi, \Gamma \Rightarrow \Delta}\;{\mathrm L}{\to} \qquad \dfrac{\varphi, \Gamma \Rightarrow \Delta, \psi}{\Gamma \Rightarrow \Delta, \varphi \to \psi}\;{\mathrm R}{\to}</div><p>En el axioma, <span class="math">p</span> es una variable. El bicondicional se trata como la conjunción de dos implicaciones, y sus reglas se deducen de las de <span class="math">\wedge</span> y <span class="math">\to</span>. Fíjate en que todas las reglas tienen una propiedad notable: cada fórmula que aparece arriba es <b>subfórmula</b> de alguna fórmula de abajo. Leídas de abajo arriba, las reglas solo desarman fórmulas, nunca inventan nuevas.</p><p>El sistema original de Gentzen, <b>LK</b>, tiene además reglas estructurales y una regla especial, el <b>corte</b> (<i>cut</i>):</p><div class="math-display">\dfrac{\Gamma \Rightarrow \Delta, \chi \qquad \chi, \Gamma' \Rightarrow \Delta'}{\Gamma, \Gamma' \Rightarrow \Delta, \Delta'}\;\mathrm{Corte}</div><p>El corte es el lema de la matemática: se demuestra <span class="math">\chi</span> y se usa. Es la única regla que hace desaparecer una fórmula, <span class="math">\chi</span>, que puede no tener nada que ver con la conclusión. El <b>teorema de eliminación del corte</b> (<i>Hauptsatz</i>, «teorema principal»), que Gentzen demostró en 1934, dice que toda demostración en LK se puede transformar en otra sin cortes. La demostración es una inducción doble, sobre la complejidad de la fórmula cortada y sobre la altura del corte, y escapa a este capítulo; su consecuencia, en cambio, es inmediata. Sin corte, toda fórmula de una demostración es subfórmula de la conclusión (la <b>propiedad de la subfórmula</b>, <i>subformula property</i>), y el secuente vacío <span class="math">\Rightarrow</span>, que no tiene subfórmulas, no tiene demostración: el sistema es <b>consistente</b>. Gentzen usó esa idea, con mucho más trabajo, para demostrar en 1936 la consistencia de la aritmética de Peano. El precio de quitar el corte es el tamaño: hay familias de fórmulas cuyas demostraciones sin corte son exponencialmente más largas que con corte.</p><p>En G3cp no hace falta el corte, y la búsqueda de demostraciones se vuelve un algoritmo: dado un secuente, se aplica hacia atrás la regla de cualquier fórmula compuesta, y se repite hasta que solo queden variables. El teorema que sigue dice que ese algoritmo decide la validez, y con eso que G3cp es correcto y completo.</p></div><div class="enunciado enunciado-teorema" id="c3-g3"><p class="enunciado-t"><b>Teorema 3.8</b> <span class="nombre">(la búsqueda hacia atrás en G3cp decide la validez)</span></p><p>Para todo secuente <span class="math">\Gamma \Rightarrow \Delta</span>: (1) la búsqueda hacia atrás termina, sin importar el orden en que se elijan las fórmulas; (2) <span class="math">\Gamma \Rightarrow \Delta</span> es válido si y solo si todas las hojas del árbol de búsqueda son axiomas o tienen <span class="math">\bot</span> a la izquierda; (3) si alguna hoja no lo es, la valuación que hace verdaderas las variables de su izquierda y falsas todas las demás es un contramodelo del secuente original. En particular, G3cp es correcto y completo: <span class="math">\Rightarrow \varphi</span> es derivable si y solo si <span class="math">\varphi</span> es una tautología.</p></div><div class="prose"><p>La idea de la demostración: cada regla <b>conserva la validez en las dos direcciones</b> (la conclusión es válida si y solo si todas las premisas lo son), así que la validez viaja de la raíz a las hojas y de vuelta, y en las hojas, que solo tienen variables, se decide a simple vista.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c3-g3">Teorema 3.8</a></summary><p><b>(1) Terminación.</b> Sea <span class="math">c(\Gamma \Rightarrow \Delta)</span> el número total de conectivos de las fórmulas del secuente. Cada premisa de cada regla tiene exactamente un conectivo menos que la conclusión (la regla desarma uno y copia el resto). Como <span class="math">c</span> es un natural que baja en cada paso, cada rama tiene a lo sumo <span class="math">c</span> pasos y, como cada regla tiene a lo sumo dos premisas, el árbol tiene a lo sumo <span class="math">2^c</span> hojas.</p><p><b>Inversión.</b> Para cada regla, una valuación <span class="math">v</span> <b>falsifica</b> la conclusión (satisface todo <span class="math">\Gamma</span> y nada de <span class="math">\Delta</span>) si y solo si falsifica alguna premisa. Lo comprobamos para tres reglas; las demás son iguales. <span class="math">{\mathrm R}{\to}</span>: <span class="math">v</span> falsifica <span class="math">\Gamma \Rightarrow \Delta, \varphi \to \psi</span> si y solo si satisface <span class="math">\Gamma</span>, ninguna de <span class="math">\Delta</span> y <span class="math">\varphi \to \psi</span> es falsa, es decir, <span class="math">\varphi = 1</span> y <span class="math">\psi = 0</span>; eso es falsificar <span class="math">\varphi, \Gamma \Rightarrow \Delta, \psi</span>. <span class="math">{\mathrm L}{\to}</span>: <span class="math">v</span> falsifica <span class="math">\varphi \to \psi, \Gamma \Rightarrow \Delta</span> si y solo si falsifica <span class="math">\Gamma \Rightarrow \Delta</span> en lo demás y <span class="math">\varphi \to \psi = 1</span>, es decir, <span class="math">\varphi = 0</span> (falsifica la premisa izquierda <span class="math">\Gamma \Rightarrow \Delta, \varphi</span>) o <span class="math">\psi = 1</span> (falsifica la derecha <span class="math">\psi, \Gamma \Rightarrow \Delta</span>). <span class="math">{\mathrm R}\wedge</span>: <span class="math">\varphi \wedge \psi = 0</span> si y solo si <span class="math">\varphi = 0</span> o <span class="math">\psi = 0</span>, una por premisa. Como «válido» es «nadie lo falsifica», la conclusión es válida si y solo si todas las premisas lo son.</p><p><b>(2) y (3).</b> Por inversión, aplicada a lo largo de cada rama, una valuación falsifica la raíz si y solo si falsifica alguna hoja. Una hoja tiene solo variables (y quizás <span class="math">\bot</span>). Si es un axioma (una variable a los dos lados) o tiene <span class="math">\bot</span> a la izquierda, nadie la falsifica. Si no, la valuación <span class="math">v</span> que da 1 a las variables de su izquierda y 0 a las demás la falsifica: satisface todo lo de la izquierda, y ninguna variable de la derecha está a la izquierda, así que todas valen 0. Por lo tanto, la raíz es válida si y solo si todas las hojas son axiomas, y si alguna no lo es, su <span class="math">v</span> falsifica la raíz. Por último, si todas las hojas son axiomas, el árbol de búsqueda <b>es</b> una derivación en G3cp, y toda derivación es correcta porque cada regla conserva la validez. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-flujo" id="03-diagrama-6"><div class="lienzo"><svg viewBox="0 0 820 340" style="min-width:680px" role="img" aria-label="Búsqueda hacia atrás en el cálculo de secuentes: la ley de Peirce se reduce con R→ y L→ a dos hojas, p ⇒ p, q y p ⇒ p, que son axiomas; la recíproca (p → q) → (q → p) termina en la hoja q ⇒ p, p, que no es axioma y da el contramodelo q verdadera, p falsa">
+<text  x="20" y="24" class="t t-xs t-b k-tra">LA LEY DE PEIRCE (LA RAÍZ ESTÁ ABAJO)</text>
+<rect x="40" y="52" width="130" height="30" rx="6" class="c-enl"/>
+<text style="font-family:var(--f-body)" x="105" y="72" class="t" text-anchor="middle">p ⇒ p, q</text>
+<path d="M40 96H190" style="stroke:var(--ink);stroke-width:1.4"/><text style="font-family:var(--f-body)" x="196" y="100" class="t t-s k-tra">R→</text>
+<text style="font-family:var(--f-body)" x="115" y="118" class="t" text-anchor="middle">⇒ p, p → q</text>
+<rect x="260" y="88" width="110" height="30" rx="6" class="c-enl"/>
+<text style="font-family:var(--f-body)" x="315" y="108" class="t" text-anchor="middle">p ⇒ p</text>
+<path d="M40 140H380" style="stroke:var(--ink);stroke-width:1.4"/><text style="font-family:var(--f-body)" x="386" y="144" class="t t-s k-tra">L→</text>
+<text style="font-family:var(--f-body)" x="210" y="164" class="t" text-anchor="middle">(p → q) → p ⇒ p</text>
+<path d="M80 180H340" style="stroke:var(--ink);stroke-width:1.4"/><text style="font-family:var(--f-body)" x="346" y="184" class="t t-s k-tra">R→</text>
+<text style="font-family:var(--f-body)" x="210" y="204" class="t t-b" text-anchor="middle">⇒ ((p → q) → p) → p</text>
+<text style="font-family:var(--f-body)" x="210" y="240" class="t t-s k-enl t-b" text-anchor="middle">dos hojas, las dos axiomas: válida</text>
+<path d="M430 20V320" class="ln ln-d"/>
+<text  x="450" y="24" class="t t-xs t-b t-m">LA RECÍPROCA</text>
+<rect x="510" y="52" width="140" height="30" rx="6" class="c-fis"/>
+<text style="font-family:var(--f-body)" x="580" y="72" class="t" text-anchor="middle">q ⇒ p, p</text>
+<rect x="680" y="52" width="110" height="30" rx="6" class="c-fis"/>
+<text style="font-family:var(--f-body)" x="735" y="72" class="t" text-anchor="middle">q, q ⇒ p</text>
+
+<path d="M500 96H790" style="stroke:var(--ink);stroke-width:1.4"/><text style="font-family:var(--f-body)" x="796" y="100" class="t t-s k-tra">L→</text>
+<text style="font-family:var(--f-body)" x="640" y="118" class="t" text-anchor="middle">p → q, q ⇒ p</text>
+<path d="M540 132H740" style="stroke:var(--ink);stroke-width:1.4"/><text style="font-family:var(--f-body)" x="746" y="136" class="t t-s k-tra">R→</text>
+<text style="font-family:var(--f-body)" x="640" y="154" class="t" text-anchor="middle">p → q ⇒ q → p</text>
+<path d="M540 168H740" style="stroke:var(--ink);stroke-width:1.4"/><text style="font-family:var(--f-body)" x="746" y="172" class="t t-s k-tra">R→</text>
+<text style="font-family:var(--f-body)" x="640" y="190" class="t t-b" text-anchor="middle">⇒ (p → q) → (q → p)</text>
+<text style="font-family:var(--f-body)" x="640" y="232" class="t t-s k-fis t-b" text-anchor="middle">ninguna hoja es axioma; la primera</text>
+<text style="font-family:var(--f-body)" x="640" y="250" class="t t-s k-fis t-b" text-anchor="middle">da el contramodelo q = V, p = F</text>
+</svg></div><figcaption><b>La búsqueda hacia atrás de la ley de Peirce.</b> La raíz, abajo, es <span class="math">\Rightarrow ((p \to q) \to p) \to p</span>. Cada línea horizontal es una regla aplicada hacia arriba, con su nombre a la derecha. <span class="math">{\mathrm R}{\to}</span> pasa <span class="math">(p \to q) \to p</span> a la izquierda; <span class="math">{\mathrm L}{\to}</span> parte el árbol en dos ramas: a la izquierda, <span class="math">\Rightarrow p, p \to q</span>, que <span class="math">{\mathrm R}{\to}</span> convierte en <span class="math">p \Rightarrow p, q</span>; a la derecha, <span class="math">p \Rightarrow p</span>. Las dos hojas tienen la misma variable a los dos lados: son axiomas, en verde. Al lado, separada por una línea punteada, la búsqueda de la recíproca, <span class="math">(p \to q) \to (q \to p)</span>, que termina en dos hojas en ámbar, <span class="math">q \Rightarrow p, p</span> y <span class="math">q, q \Rightarrow p</span>: ninguna es axioma, y la valuación <span class="math">q = \mathsf V</span>, <span class="math">p = \mathsf F</span> de la primera es el contramodelo.</figcaption></figure><div class="lab" id="03-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Un secuente que se demuestra solo: el laboratorio aplica las reglas hacia atrás y muestra el árbol</h3></div><p class="hint">Escribe un secuente, con las premisas separadas por comas a la izquierda de <code>=&gt;</code> y la conclusión a la derecha, o elige un ejemplo. «Paso» aplica una regla a la primera fórmula compuesta de la primera hoja abierta; «Todo» termina la búsqueda. El árbol crece hacia arriba, con la raíz abajo, como en los libros; las hojas que son axiomas se pintan de verde y las que no, de ámbar. Si alguna hoja falla, la lectura da el contramodelo. Compara la ley de Peirce con su variante sin la última flecha, y prueba el acertijo de Mirador.</p><style>
+[id="03-lab-2"] .ls32-in{width:100%;font:500 1.02rem var(--f-body);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+[id="03-lab-2"] .ls32-arbol{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 12px;min-height:100px;max-height:560px}
+[id="03-lab-2"] .ls32-n{display:inline-flex;flex-direction:column;align-items:center;font:500 .88rem var(--f-body);vertical-align:bottom}
+[id="03-lab-2"] .ls32-prem{display:flex;gap:16px;align-items:flex-end;justify-content:center}
+[id="03-lab-2"] .ls32-linea{display:flex;align-items:center;gap:4px;align-self:stretch}
+[id="03-lab-2"] .ls32-linea i{flex:1;border-top:1.5px solid var(--ink);min-width:20px}
+[id="03-lab-2"] .ls32-linea small{font-size:.72rem;color:var(--c-tra);font-weight:700;white-space:nowrap}
+[id="03-lab-2"] .ls32-s{padding:2px 6px;border-radius:5px;white-space:nowrap}
+[id="03-lab-2"] .ls32-ax{background:var(--good-soft);border:1px solid var(--good)}
+[id="03-lab-2"] .ls32-no{background:var(--warm-soft);border:1px solid var(--warm)}
+[id="03-lab-2"] .ls32-pend{border:1px dashed var(--muted)}
+</style>
+<div class="opciones">
+  <label>Ejemplos
+    <select id="ls32-ej">
+      <option value="=> ((p -> q) -> p) -> p" selected>La ley de Peirce</option>
+      <option value="=> (p -> q) -> p">Peirce sin la última flecha</option>
+      <option value="=> p | ~p">El tercero excluido</option>
+      <option value="p -> q, q -> r => p -> r">La transitividad</option>
+      <option value="=> (p -> q) -> (q -> p)">La recíproca</option>
+      <option value="~(p & q) => ~p | ~q">De Morgan</option>
+      <option value="a <-> (~a | ~b | ~c), b <-> ~a, c <-> ~b => a & ~b & c">El acertijo de Mirador</option>
+      <option value="a <-> (~a | ~b | ~c), b <-> ~a, c <-> ~b => b">Mirador: ¿Benito es caballero?</option>
+    </select></label>
+</div>
+<input id="ls32-in" class="ls32-in" type="text" spellcheck="false" autocomplete="off" aria-label="Secuente: premisas, =>, conclusiones" value="=> ((p -> q) -> p) -> p">
+<div class="btns"><button type="button" class="primary" id="ls32-paso">Paso</button><button type="button" id="ls32-todo">Todo</button><button type="button" id="ls32-reset">Reiniciar</button></div>
+<div class="ls32-arbol" id="ls32-arbol" aria-label="Árbol de la búsqueda, con la raíz abajo"></div>
+<div class="legend"><span><i style="background:var(--good)"></i>axioma (la misma variable a los dos lados, o ⊥ a la izquierda)</span><span><i style="background:var(--warm)"></i>hoja sin axioma</span><span><i style="background:var(--muted)"></i>por desarmar</span></div>
+<div class="readout texto" id="ls32-out" aria-live="polite"></div></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Un demostrador de secuentes en Python</h3></div><p>Vas a programar la búsqueda hacia atrás de G3cp sobre el analizador del capítulo 1. Entra a la carpeta <code>logica</code>, activa el entorno y comprueba que <code>formulas.py</code> termina con el bloque <code>if __name__ == "__main__":</code>, como en la versión del capítulo 1; si no, agrégalo, para que al importarlo no imprima sus ejemplos.</p><ol class="steps"><li><span>Guarda este programa como <code>secuentes.py</code>, en la misma carpeta que <code>formulas.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Un demostrador de secuentes: aplica las reglas de Gentzen hacia atrás.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python secuentes.py</span>
+<span class="ln">"""</span>
+<span class="ln">from formulas import analizar, con_parentesis</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def ambas(rama1, rama2):</span>
+<span class="ln">    """Una regla con dos premisas: el secuente se demuestra si se demuestran las dos."""</span>
+<span class="ln">    r = rama1()</span>
+<span class="ln">    return r if r is not None else rama2()</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">MOSTRAR = True  # imprimir el árbol de la búsqueda</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def demostrar(izq, der, nivel=0):</span>
+<span class="ln">    """Devuelve None si el secuente izq ⇒ der se demuestra, o un contramodelo."""</span>
+<span class="ln">    sangria = "  " * nivel</span>
+<span class="ln">    mostrar = print if MOSTRAR else (lambda *a: None)</span>
+<span class="ln">    mostrar(sangria + ", ".join(map(con_parentesis, izq)) + "  ⇒  " + ", ".join(map(con_parentesis, der)))</span>
+<span class="ln">    atomos_izq = {f[0] for f in izq if len(f) == 1}</span>
+<span class="ln">    atomos_der = {f[0] for f in der if len(f) == 1}</span>
+<span class="ln">    if atomos_izq &amp; atomos_der or "⊥" in atomos_izq:</span>
+<span class="ln">        mostrar(sangria + "  axioma")</span>
+<span class="ln">        return None</span>
+<span class="ln">    # Regla para la primera fórmula compuesta de la izquierda</span>
+<span class="ln">    for i, f in enumerate(izq):</span>
+<span class="ln">        if len(f) &gt; 1:</span>
+<span class="ln">            resto = izq[:i] + izq[i + 1:]</span>
+<span class="ln">            op = f[0]</span>
+<span class="ln">            if op == "¬":</span>
+<span class="ln">                return demostrar(resto, der + [f[1]], nivel + 1)</span>
+<span class="ln">            if op == "∧":</span>
+<span class="ln">                return demostrar(resto + [f[1], f[2]], der, nivel + 1)</span>
+<span class="ln">            if op == "∨":</span>
+<span class="ln">                return ambas(lambda: demostrar(resto + [f[1]], der, nivel + 1),</span>
+<span class="ln">                             lambda: demostrar(resto + [f[2]], der, nivel + 1))</span>
+<span class="ln">            if op == "→":</span>
+<span class="ln">                return ambas(lambda: demostrar(resto, der + [f[1]], nivel + 1),</span>
+<span class="ln">                             lambda: demostrar(resto + [f[2]], der, nivel + 1))</span>
+<span class="ln">            if op == "↔":</span>
+<span class="ln">                return ambas(lambda: demostrar(resto + [f[1], f[2]], der, nivel + 1),</span>
+<span class="ln">                             lambda: demostrar(resto, der + [f[1], f[2]], nivel + 1))</span>
+<span class="ln">    # Regla para la primera fórmula compuesta de la derecha</span>
+<span class="ln">    for i, f in enumerate(der):</span>
+<span class="ln">        if len(f) &gt; 1:</span>
+<span class="ln">            resto = der[:i] + der[i + 1:]</span>
+<span class="ln">            op = f[0]</span>
+<span class="ln">            if op == "¬":</span>
+<span class="ln">                return demostrar(izq + [f[1]], resto, nivel + 1)</span>
+<span class="ln">            if op == "∧":</span>
+<span class="ln">                return ambas(lambda: demostrar(izq, resto + [f[1]], nivel + 1),</span>
+<span class="ln">                             lambda: demostrar(izq, resto + [f[2]], nivel + 1))</span>
+<span class="ln">            if op == "∨":</span>
+<span class="ln">                return demostrar(izq, resto + [f[1], f[2]], nivel + 1)</span>
+<span class="ln">            if op == "→":</span>
+<span class="ln">                return demostrar(izq + [f[1]], resto + [f[2]], nivel + 1)</span>
+<span class="ln">            if op == "↔":</span>
+<span class="ln">                return ambas(lambda: demostrar(izq + [f[1]], resto + [f[2]], nivel + 1),</span>
+<span class="ln">                             lambda: demostrar(izq + [f[2]], resto + [f[1]], nivel + 1))</span>
+<span class="ln">    # Solo átomos y sin átomo común: hay contramodelo</span>
+<span class="ln">    modelo = {p: True for p in atomos_izq if p != "⊥"} | {p: False for p in atomos_der if p != "⊥"}</span>
+<span class="ln">    mostrar(sangria + "  sin axioma: contramodelo " + str(modelo))</span>
+<span class="ln">    return modelo</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">casos = [</span>
+<span class="ln">    ([], "((p -&gt; q) -&gt; p) -&gt; p"),                       # ley de Peirce</span>
+<span class="ln">    ([], "p | ~p"),                                     # tercero excluido</span>
+<span class="ln">    (["p -&gt; q", "q -&gt; r"], "p -&gt; r"),                   # transitividad</span>
+<span class="ln">    ([], "(p -&gt; q) -&gt; (q -&gt; p)"),                       # la recíproca: falla</span>
+<span class="ln">    (["a &lt;-&gt; ~a | ~b | ~c", "b &lt;-&gt; ~a", "c &lt;-&gt; ~b"], "a &amp; ~b &amp; c"),  # Mirador</span>
+<span class="ln">]</span>
+<span class="ln">for premisas, conclusion in casos:</span>
+<span class="ln">    MOSTRAR = len(premisas) &lt; 3   # el del acertijo es largo: solo el resultado</span>
+<span class="ln">    print("=" * 60)</span>
+<span class="ln">    if not MOSTRAR:</span>
+<span class="ln">        print(", ".join(premisas), " ⇒ ", conclusion)</span>
+<span class="ln">    r = demostrar([analizar(p) for p in premisas], [analizar(conclusion)])</span>
+<span class="ln">    print("RESULTADO:", "demostrado" if r is None else f"no se sigue; contramodelo {r}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 81 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python secuentes.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 secuentes.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la ley de Peirce y el tercero excluido terminan en axiomas: son tautologías, demostradas sin tabla. La transitividad abre cuatro ramas, todas axiomas. La recíproca <span class="math">(p \to q) \to (q \to p)</span> deja la hoja <code>q ⇒ p, p</code>, sin variable común, y el programa devuelve el contramodelo <code>{'q': True, 'p': False}</code>, el mismo que da la tabla. El acertijo de Mirador se demuestra también, pero su árbol es largo (por eso el programa solo imprime el resultado): un demostrador tan ingenuo duplica trabajo en cada bicondicional, y por eso los solucionadores del capítulo 9 usan otras técnicas. La función <code>ambas</code> es la regla de dos premisas: si la primera rama falla, ya hay contramodelo y no hace falta mirar la segunda.</p></div></section>
+<section><h2>Sistemas a la Hilbert: pocos axiomas y <i>modus ponens</i></h2><div class="prose"><p>El tercer estilo es el más antiguo, el de Frege (1879) y de Hilbert y Ackermann (1928): muchos axiomas y casi ninguna regla. Un <b>sistema a la Hilbert</b> (<i>Hilbert-style system</i>) tiene <b>esquemas de axiomas</b>, fórmulas en las que <span class="math">\varphi</span>, <span class="math">\psi</span> y <span class="math">\chi</span> se reemplazan por cualquier fórmula, y una sola regla de inferencia, el <i>modus ponens</i>. Usamos los conectivos <span class="math">\neg</span> y <span class="math">\to</span> (que forman un conjunto completo) y los tres axiomas de Jan Łukasiewicz:</p><div class="math-display">\begin{aligned}
+&amp;\text{A1:}\quad \varphi \to (\psi \to \varphi)\\
+&amp;\text{A2:}\quad (\varphi \to (\psi \to \chi)) \to ((\varphi \to \psi) \to (\varphi \to \chi))\\
+&amp;\text{A3:}\quad (\neg\varphi \to \neg\psi) \to (\psi \to \varphi)
+\end{aligned}
+\qquad\qquad \dfrac{\varphi \qquad \varphi \to \psi}{\psi}\;\mathrm{MP}</div><p>Una demostración de <span class="math">\varphi</span> desde <span class="math">\Gamma</span> es una <b>lista</b> de fórmulas que termina en <span class="math">\varphi</span>, donde cada una es un axioma, una premisa de <span class="math">\Gamma</span> o sale de dos anteriores por MP. Escribimos <span class="math">\Gamma \vdash_H \varphi</span>. No hay supuestos que se descarguen, y por eso las demostraciones más simples se vuelven acertijos. Esta es la de <span class="math">\varphi \to \varphi</span>:</p><div class="tbl"><table><thead><tr><th>Línea</th><th>Fórmula</th><th>Justificación</th></tr></thead><tbody><tr><td>1</td><td><span class="math">(\varphi \to ((\varphi \to \varphi) \to \varphi)) \to ((\varphi \to (\varphi \to \varphi)) \to (\varphi \to \varphi))</span></td><td>A2</td></tr><tr><td>2</td><td><span class="math">\varphi \to ((\varphi \to \varphi) \to \varphi)</span></td><td>A1</td></tr><tr><td>3</td><td><span class="math">(\varphi \to (\varphi \to \varphi)) \to (\varphi \to \varphi)</span></td><td>MP 2, 1</td></tr><tr><td>4</td><td><span class="math">\varphi \to (\varphi \to \varphi)</span></td><td>A1</td></tr><tr><td>5</td><td><span class="math">\varphi \to \varphi</span></td><td>MP 4, 3</td></tr></tbody></table></div><p>La herramienta que hace usables los sistemas de Hilbert es un metateorema que recupera, desde afuera, la regla <span class="math">{\to}\mathrm{I}</span> de la deducción natural. Lo demostró Jacques Herbrand en 1930.</p></div><div class="enunciado enunciado-teorema" id="c3-deduccion"><p class="enunciado-t"><b>Teorema 3.9</b> <span class="nombre">(teorema de la deducción)</span></p><p>Si <span class="math">\Gamma \cup \{\varphi\} \vdash_H \psi</span>, entonces <span class="math">\Gamma \vdash_H \varphi \to \psi</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c3-deduccion">Teorema 3.9</a></summary><p>Sea <span class="math">\psi_1, \dots, \psi_n = \psi</span> una demostración desde <span class="math">\Gamma \cup \{\varphi\}</span>. Demostramos por inducción fuerte sobre <span class="math">i</span> que <span class="math">\Gamma \vdash_H \varphi \to \psi_i</span> para todo <span class="math">i</span>.</p><p><b><span class="math">\psi_i</span> es un axioma o está en <span class="math">\Gamma</span>.</b> Entonces <span class="math">\Gamma \vdash_H \psi_i</span>; con el axioma A1, <span class="math">\psi_i \to (\varphi \to \psi_i)</span>, y MP, se obtiene <span class="math">\varphi \to \psi_i</span>.</p><p><b><span class="math">\psi_i = \varphi</span>.</b> Hay que demostrar <span class="math">\varphi \to \varphi</span>, que es la demostración de cinco líneas de arriba.</p><p><b><span class="math">\psi_i</span> sale por MP</b> de <span class="math">\psi_j</span> y <span class="math">\psi_k = \psi_j \to \psi_i</span>, con <span class="math">j, k &lt; i</span>. Por la hipótesis inductiva, <span class="math">\Gamma \vdash_H \varphi \to \psi_j</span> y <span class="math">\Gamma \vdash_H \varphi \to (\psi_j \to \psi_i)</span>. El axioma A2 da <span class="math">(\varphi \to (\psi_j \to \psi_i)) \to ((\varphi \to \psi_j) \to (\varphi \to \psi_i))</span>; MP con la segunda da <span class="math">(\varphi \to \psi_j) \to (\varphi \to \psi_i)</span>, y MP con la primera, <span class="math">\varphi \to \psi_i</span>.</p><p>Con <span class="math">i = n</span> se obtiene <span class="math">\Gamma \vdash_H \varphi \to \psi</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La demostración es instructiva: el axioma A1 está ahí para el primer caso, y A2 para el tercero; los axiomas se eligieron para que el teorema de la deducción funcione. A3 es la parte clásica, la que hace falta para demostrar <span class="math">\neg\neg\varphi \to \varphi</span>. Con el teorema de la deducción, se puede mostrar que <span class="math">\vdash_H</span>, NK y G3cp demuestran exactamente las mismas fórmulas, las tautologías. Las demostraciones son de distinto tamaño, pero los teoremas son los mismos.</p><p>Los sistemas a la Hilbert son incómodos para demostrar a mano y cómodos para razonar <b>sobre</b> las demostraciones: con una sola regla, las inducciones sobre la longitud de una demostración tienen un solo caso interesante, como acabamos de ver. Por eso los usan los textos de metalógica, y por eso el capítulo 6 los retoma para la completitud y los teoremas de Gödel. También tienen un lugar en la tecnología: el proyecto <b>Metamath</b>, una base pública de decenas de miles de teoremas verificados por computadora, construye toda la lógica proposicional sobre estos mismos tres axiomas (se llaman <code>ax-1</code>, <code>ax-2</code> y <code>ax-3</code>) y el <i>modus ponens</i>, y su verificador cabe en unos pocos cientos de líneas.</p></div><div class="caso"><b>Un caso real</b><p>En 1956, Allen Newell, Herbert Simon y Cliff Shaw presentaron el <b>Logic Theorist</b>, considerado uno de los primeros programas de inteligencia artificial. Su tarea era demostrar los teoremas del capítulo 2 de <i>Principia Mathematica</i>, un sistema a la Hilbert con <i>modus ponens</i> y sustitución. Lo logró con 38 de los primeros 52, buscando hacia atrás desde la conclusión con reglas heurísticas, y para uno de ellos encontró una demostración más corta que la de Whitehead y Russell. Hoy, Lean, Rocq e Isabelle guardan cada demostración como un término que su núcleo verifica regla por regla, con las reglas de este capítulo.</p></div><div class="ml"><b>En la práctica</b><p><b>Reglas de inferencia en el software.</b> Los sistemas de tipos de los lenguajes de programación se presentan con la misma notación de fracciones que este capítulo: arriba lo que se sabe de las partes, abajo el tipo de la expresión. El chequeo de tipos de TypeScript, Rust o Haskell es, en el fondo, una búsqueda de derivaciones en un sistema de reglas, y la regla de las funciones es <span class="math">{\to}\mathrm{I}</span>. Los asistentes de demostración muestran al usuario el estado de la búsqueda como un secuente: hipótesis arriba, meta abajo, igual que el laboratorio del asistente de deducción natural. Los tipos se estudian en <a href="https://aaramirez.github.io/lenguajes-de-programacion/temario.html" target="_blank" rel="noopener">Lenguajes de programación</a>.</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c3-ejr-1"><p class="enunciado-t"><b>Ejercicio 3.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Demuestra en deducción natural, en estilo de Fitch: <span class="math">p \to q, q \to r \vdash p \to r</span>.</p></div><details class="pista"><summary>Pista</summary><p>Supón <span class="math">p</span> y aplica <span class="math">{\to}\mathrm{E}</span> dos veces.</p></details><details class="solucion"><summary>Solución</summary><p>1 <span class="math">p \to q</span> (premisa); 2 <span class="math">q \to r</span> (premisa); 3 │ <span class="math">p</span> (supuesto); 4 │ <span class="math">q</span> (<span class="math">{\to}\mathrm{E}</span> 3, 1); 5 │ <span class="math">r</span> (<span class="math">{\to}\mathrm{E}</span> 4, 2); 6 <span class="math">p \to r</span> (<span class="math">{\to}\mathrm{I}</span> 3–5).</p></details><div class="ejercicio" id="c3-ejr-2"><p class="enunciado-t"><b>Ejercicio 3.2</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Demuestra en NJ (sin RAA): <span class="math">p \to \neg\neg p</span> y <span class="math">\neg(p \vee q) \vdash \neg p \wedge \neg q</span>.</p></div><details class="pista"><summary>Pista</summary><p>Para la primera, supón <span class="math">p</span> y <span class="math">\neg p</span>. Para la segunda, supón <span class="math">p</span>, introduce la disyunción y choca con la premisa.</p></details><details class="solucion"><summary>Solución</summary><p>Primera: con <span class="math">p</span> (1) y <span class="math">\neg p</span> (2), <span class="math">{\neg}\mathrm{E}</span> da <span class="math">\bot</span>; <span class="math">{\neg}\mathrm{I}^2</span> da <span class="math">\neg\neg p</span> y <span class="math">{\to}\mathrm{I}^1</span>, la implicación. Segunda: suponiendo <span class="math">p</span>, <span class="math">{\vee}\mathrm{I}_1</span> da <span class="math">p \vee q</span> y con la premisa, <span class="math">\bot</span>; <span class="math">{\neg}\mathrm{I}</span> da <span class="math">\neg p</span>. Igual con <span class="math">q</span>, y <span class="math">{\wedge}\mathrm{I}</span>.</p></details><div class="ejercicio" id="c3-ejr-3"><p class="enunciado-t"><b>Ejercicio 3.3</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Haz a mano la búsqueda hacia atrás en G3cp de <span class="math">\Rightarrow (p \to q) \vee (q \to p)</span>. ¿Es válido? ¿Es demostrable en NJ?</p></div><details class="pista"><summary>Pista</summary><p>Empieza con <span class="math">{\mathrm R}\vee</span> y luego dos <span class="math">{\mathrm R}{\to}</span>.</p></details><details class="solucion"><summary>Solución</summary><p><span class="math">{\mathrm R}\vee</span> da <span class="math">\Rightarrow p \to q, q \to p</span>; dos <span class="math">{\mathrm R}{\to}</span> dan <span class="math">p, q \Rightarrow q, p</span>, un axioma: es válido. En NJ no es demostrable: según la interpretación BHK habría que saber cuál de las dos implicaciones vale, y la semántica de Kripke del capítulo 10 da un contramodelo con dos mundos.</p></details><div class="ejercicio" id="c3-ejr-4"><p class="enunciado-t"><b>Ejercicio 3.4</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Agranda el acertijo como en el capítulo 1: un cuarto vecino, Darío, dice «Alma y yo somos del mismo tipo», <span class="math">D := d \leftrightarrow (a \leftrightarrow d)</span>. Demuestra que <span class="math">\{A, B, C, D\} \nvdash d</span> y que <span class="math">\{A, B, C, D\} \nvdash \neg d</span>. ¿Qué teorema del capítulo usas, y por qué no sirve buscar demostraciones?</p></div><details class="pista"><summary>Pista</summary><p>Que algo no se derive no se muestra probando reglas: usa la corrección y busca dos valuaciones.</p></details><details class="solucion"><summary>Solución</summary><p>Las valuaciones <span class="math">(a,b,c,d) = (1,0,1,1)</span> y <span class="math">(1,0,1,0)</span> satisfacen las cuatro premisas, porque <span class="math">D</span> es equivalente a <span class="math">a</span>. Si <span class="math">\{A,B,C,D\} \vdash d</span>, por la corrección <a class="ref" href="#c3-correccion">Teorema 3.5</a> la segunda valuación satisfaría <span class="math">d</span>, y no lo hace. Igual para <span class="math">\neg d</span> con la primera. Buscar demostraciones no sirve porque fallar en encontrar una no prueba que no exista; la corrección convierte un contramodelo en una prueba de que no existe.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Un sistema de demostración reemplaza el cálculo de la tabla por una cadena de pasos que una máquina puede revisar. La deducción natural de Gentzen da a cada conectivo una regla de introducción y una de eliminación, y maneja los supuestos con reglas que los descargan, como <span class="math">{\to}\mathrm{I}</span>, <span class="math">{\neg}\mathrm{I}</span> y RAA; en el estilo de Fitch, cada supuesto abre una caja. Con ella, la solución del acertijo de Mirador es una demostración de 16 líneas. Sin RAA queda la lógica intuicionista, donde demostrar <span class="math">\varphi \vee \psi</span> exige saber cuál vale. El cálculo de secuentes pone cada conectivo a la izquierda o a la derecha de la flecha; sin el corte, la búsqueda hacia atrás decide la validez y, cuando falla, entrega un contramodelo. Los sistemas a la Hilbert tienen pocos axiomas, <i>modus ponens</i> y el teorema de la deducción. Cada conectivo se define por cómo se introduce y cómo se elimina.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué diferencia hay entre <span class="math">\Gamma \vdash \varphi</span> y <span class="math">\Gamma \models \varphi</span>?</summary><p>La primera dice que hay una derivación con reglas (es sintáctica); la segunda, que toda valuación que satisface <span class="math">\Gamma</span> satisface <span class="math">\varphi</span> (es semántica). La corrección y la completitud dicen que coinciden.</p></details><details><summary>¿Qué significa descargar un supuesto?</summary><p>Que la conclusión de la regla ya no depende de él: se usó dentro de una subdemostración, pero la fórmula que sale, como <span class="math">\varphi \to \psi</span>, no lo necesita.</p></details><details><summary>¿En qué se diferencian <span class="math">{\neg}\mathrm{I}</span> y RAA?</summary><p><span class="math">{\neg}\mathrm{I}</span> supone <span class="math">\varphi</span>, llega a <span class="math">\bot</span> y concluye <span class="math">\neg\varphi</span>; RAA supone <span class="math">\neg\varphi</span>, llega a <span class="math">\bot</span> y concluye <span class="math">\varphi</span>. Solo RAA es clásica.</p></details><details><summary>¿Por qué la línea 12 de la demostración del acertijo cita la línea 9 y no la 7?</summary><p>Porque la 7 está dentro de la caja del supuesto <span class="math">\neg a</span>, que se cerró en la línea 9; la 9 ya no depende de ningún supuesto.</p></details><details><summary>¿Qué consecuencia tiene la eliminación del corte?</summary><p>La propiedad de la subfórmula: toda fórmula de una demostración sin corte es subfórmula de la conclusión. De ahí sale, por ejemplo, que el secuente vacío no se demuestra.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la lógica relevante y qué regla de la deducción natural restringe para que <span class="math">p \to (q \to p)</span> deje de ser un teorema?<small>Pista: busca «lógica relevante Anderson Belnap».</small></li><li>¿Cómo demostró Gentzen la consistencia de la aritmética en 1936 y qué papel juega el ordinal ε₀?<small>Pista: busca «Gentzen consistencia aritmética epsilon cero».</small></li><li>¿Qué son los tableaux semánticos (árboles de verdad) y en qué se parecen a la búsqueda hacia atrás en G3cp?<small>Pista: busca «tableaux semánticos Beth Smullyan».</small></li><li>¿Qué es un sistema de demostración proposicional en el sentido de Cook y Reckhow, y por qué la pregunta de si existe uno con demostraciones cortas para todas las tautologías está ligada a NP = coNP?<small>Pista: busca «Cook Reckhow 1979 propositional proof systems».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://proofs.openlogicproject.org/" target="_blank" rel="noopener">Natural deduction proof editor and checker <small>el verificador de Fitch de la práctica, de Kevin Klement, en inglés</small></a><a class="vid" href="https://forallx.openlogicproject.org/" target="_blank" rel="noopener">forall x: Calgary <small>el libro abierto cuyo sistema de deducción natural usa el verificador, en inglés</small></a><a class="vid" href="https://plato.stanford.edu/entries/natural-deduction/" target="_blank" rel="noopener">La deducción natural, en la Stanford Encyclopedia of Philosophy <small>Gentzen, Jaśkowski, Prawitz y la normalización, en inglés</small></a><a class="vid" href="https://plato.stanford.edu/entries/logic-intuitionistic/" target="_blank" rel="noopener">La lógica intuicionista, en la Stanford Encyclopedia of Philosophy <small>Brouwer, Heyting, BHK y Glivenko, en inglés</small></a><a class="vid" href="https://plato.stanford.edu/entries/proof-theory-development/" target="_blank" rel="noopener">El desarrollo de la teoría de la demostración, en la Stanford Encyclopedia of Philosophy <small>el cálculo de secuentes y el <i>Hauptsatz</i>, en inglés</small></a><a class="vid" href="https://us.metamath.org/mpeuni/ax-3.html" target="_blank" rel="noopener">El axioma ax-3 en Metamath <small>los axiomas de Łukasiewicz como los usa una base de teoremas verificados, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const PREC={'↔':1,'→':2,'∨':3,'∧':4};
+  const ASC=[['<->','↔'],['->','→'],['&','∧'],['|','∨'],['~','¬']];
+  function analizar(s){const t=[];let i=0;
+    while(i<s.length){const ch=s[i];if(/\s/.test(ch)){i++;continue;}let ok=false;
+      for(const [a,b] of ASC){if(s.startsWith(a,i)){t.push({s:b});i+=a.length;ok=true;break;}}if(ok)continue;
+      if('¬∧∨→↔()⊥'.includes(ch)){t.push({s:ch});i++;continue;}const m=/^[a-z][0-9]*/.exec(s.slice(i));if(m){t.push({s:m[0],v:true});i+=m[0].length;continue;}
+      throw new Error('símbolo «'+ch+'»');}
+    let k=0;const ver=()=>t[k];
+    function bin(min){let izq=una();while(ver()&&PREC[ver().s]&&PREC[ver().s]>=min){const op=t[k++].s;izq={op,a:izq,b:bin(op==='→'?PREC[op]:PREC[op]+1)};}return izq;}
+    function una(){const x=ver();if(!x)throw new Error('incompleta');if(x.s==='¬'){k++;return {op:'¬',a:una()};}
+      if(x.s==='('){k++;const d=bin(1);k++;return d;}if(x.v){k++;return {op:'var',n:x.s};}if(x.s==='⊥'){k++;return {op:'⊥'};}throw new Error('inesperado');}
+    return bin(1);}
+  const txt=(n,top=true)=>n.op==='var'?n.n:n.op==='⊥'?'⊥':n.op==='¬'?'¬'+txt(n.a,false):(top?'':'(')+txt(n.a,false)+' '+n.op+' '+txt(n.b,false)+(top?'':')');
+  const BOT={op:'⊥'},neg=a=>({op:'¬',a}),imp=(a,b)=>({op:'→',a,b});
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  let raiz,sel,hist=[],cont=0;
+  const nuevo=(ctx,goal)=>({id:++cont,ctx,goal,rule:null,kids:[]});
+  function abiertas(n,acc=[]){if(!n.rule)acc.push(n);else n.kids.forEach(k=>abiertas(k,acc));return acc;}
+  function buscar(n,id){if(n.id===id)return n;for(const k of n.kids){const r=buscar(k,id);if(r)return r;}return null;}
+  function cargar(){
+    const [pr,c]=$('#ls31-obj').value.split('::');
+    const prem=pr?pr.split(';').map(analizar):[];
+    cont=0;raiz=nuevo(prem,analizar(c));sel=raiz.id;hist=[];todo();
+  }
+  const guardar=()=>{hist.push(JSON.stringify({raiz,sel,cont}));};
+  function deshacer(){if(!hist.length)return;const h=JSON.parse(hist.pop());raiz=h.raiz;sel=h.sel;cont=h.cont;todo('Se deshizo el último paso.');}
+  function aplicar(nombre,kids,msg){
+    const g=buscar(raiz,sel);guardar();g.rule=nombre;g.kids=kids;
+    const ab=abiertas(raiz);sel=ab.length?ab[0].id:null;todo(msg);
+  }
+  const tiene=(ctx,f)=>ctx.some(h=>txt(h)===txt(f));
+  const conAdd=(ctx,...fs)=>{const c=ctx.slice();fs.forEach(f=>{if(!tiene(c,f))c.push(f);});return c;};
+  function botones(){
+    const bi=$('#ls31-intro'),be=$('#ls31-elim');bi.innerHTML='';be.innerHTML='';
+    const g=sel?buscar(raiz,sel):null;
+    const B=(cont_,t,f,dis,tit)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.disabled=!!dis;if(tit)b.title=tit;b.addEventListener('click',f);cont_.appendChild(b);};
+    const G=g&&g.goal,C=g&&g.ctx;
+    B(bi,'Supuesto',()=>aplicar('sup',[],'La meta es uno de los supuestos: queda cerrada.'),!g||!tiene(C,G),'La meta ya es un supuesto');
+    B(bi,'∧I',()=>aplicar('∧I',[nuevo(C,G.a),nuevo(C,G.b)],'∧I: para '+txt(G)+' hay que demostrar cada lado.'),!g||G.op!=='∧');
+    B(bi,'∨I₁',()=>aplicar('∨I₁',[nuevo(C,G.a)],'∨I₁: basta demostrar el lado izquierdo.'),!g||G.op!=='∨');
+    B(bi,'∨I₂',()=>aplicar('∨I₂',[nuevo(C,G.b)],'∨I₂: basta demostrar el lado derecho.'),!g||G.op!=='∨');
+    B(bi,'→I',()=>aplicar('→I',[nuevo(conAdd(C,G.a),G.b)],'→I: se supone '+txt(G.a)+' y la meta pasa a '+txt(G.b)+'. El supuesto se descarga al cerrar.'),!g||G.op!=='→');
+    B(bi,'¬I',()=>aplicar('¬I',[nuevo(conAdd(C,G.a),BOT)],'¬I: se supone '+txt(G.a)+' y hay que llegar al absurdo.'),!g||G.op!=='¬');
+    B(bi,'↔I',()=>aplicar('↔I',[nuevo(conAdd(C,G.a),G.b),nuevo(conAdd(C,G.b),G.a)],'↔I: dos subdemostraciones, una en cada dirección.'),!g||G.op!=='↔');
+    B(bi,'RAA',()=>aplicar('RAA',[nuevo(conAdd(C,neg(G)),BOT)],'RAA: se supone la negación de la meta y hay que llegar al absurdo. Es la regla clásica.'),!g||G.op==='⊥');
+    const hs=$('#ls31-hip'),prev=hs.value;hs.innerHTML='';
+    (C||[]).forEach((h,i)=>{const o=document.createElement('option');o.value=i;o.textContent=txt(h);hs.appendChild(o);});
+    if(prev&&+prev<(C||[]).length)hs.value=prev;
+    const H=C&&C.length?C[+hs.value||0]:null;
+    let nom='Usar el supuesto',ok=!!H&&H.op!=='var';
+    if(H){nom={'∧':'∧E','∨':'∨E','→':'→E','¬':'¬E','↔':'↔E','⊥':'⊥E','var':'(es atómico)'}[H.op]+' con '+txt(H);}
+    B(be,nom,()=>usar(H),!g||!ok);
+    B(be,'Deshacer',deshacer,!hist.length);
+    B(be,'Empezar de nuevo',cargar,false);
+  }
+  function usar(H){
+    const g=buscar(raiz,sel),C=g.ctx,G=g.goal;
+    switch(H.op){
+      case '∧':return aplicar('∧E',[nuevo(conAdd(C,H.a,H.b),G)],'∧E: '+txt(H.a)+' y '+txt(H.b)+' pasan a estar disponibles.');
+      case '∨':return aplicar('∨E',[nuevo(conAdd(C,H.a),G),nuevo(conAdd(C,H.b),G)],'∨E: razonamiento por casos, uno con '+txt(H.a)+' y otro con '+txt(H.b)+'.');
+      case '→':return aplicar('→E',[nuevo(C,H.a),nuevo(conAdd(C,H.b),G)],'→E: demuestra el antecedente '+txt(H.a)+' y podrás usar '+txt(H.b)+'.');
+      case '¬':return aplicar(G.op==='⊥'?'¬E':'¬E, ⊥E',[nuevo(C,H.a)],'¬E: si demuestras '+txt(H.a)+', choca con '+txt(H)+' y sale ⊥'+(G.op==='⊥'?'.':', y de ⊥, cualquier meta.'));
+      case '↔':return aplicar('↔E',[nuevo(conAdd(C,imp(H.a,H.b),imp(H.b,H.a)),G)],'↔E: el bicondicional da las dos implicaciones.');
+      case '⊥':return aplicar('⊥E',[],'⊥E: del absurdo se sigue cualquier cosa.');
+    }
+  }
+  function render(n){
+    if(!n.rule){return '<div class="ls31-n"><span class="ls31-f ls31-abierta'+(n.id===sel?' ls31-sel':'')+'" data-id="'+n.id+'" role="button" tabindex="0">? '+esc(txt(n.goal))+'</span></div>';}
+    if(n.rule==='sup'||n.rule==='⊥E'&&!n.kids.length)return '<div class="ls31-n"><span class="ls31-f ls31-hoja">'+esc(txt(n.goal))+'</span></div>';
+    return '<div class="ls31-n"><div class="ls31-prem">'+n.kids.map(render).join('')+'</div><div class="ls31-linea"><i></i><small>'+n.rule+'</small></div><span class="ls31-f">'+esc(txt(n.goal))+'</span></div>';
+  }
+  function todo(msg){
+    const a=$('#ls31-arbol');a.innerHTML=render(raiz);
+    a.querySelectorAll('.ls31-abierta').forEach(e=>{const f=()=>{sel=+e.dataset.id;todo('Meta elegida: '+e.textContent.slice(2)+'.');};e.addEventListener('click',f);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();f();}});});
+    botones();
+    const ab=abiertas(raiz),g=sel?buscar(raiz,sel):null;
+    let h='';
+    if(msg)h+='<span>'+esc(msg)+'</span>';
+    if(!ab.length){
+      const usaRAA=JSON.stringify(raiz).includes('"RAA"');
+      h+='<span class="ok">¡Demostración completa! No queda ninguna meta abierta.</span><span>'+(usaRAA?'Usaste RAA: es una demostración clásica (NK).':'No usaste RAA: la demostración también vale en la lógica intuicionista (NJ).')+'</span>';
+    }else{
+      h+='<span>Metas abiertas: <b>'+ab.length+'</b>. Meta elegida: <b>'+esc(txt(g.goal))+'</b></span>'+
+        '<span>Supuestos disponibles: '+(g.ctx.length?g.ctx.map(x=>esc(txt(x))).join(' · '):'ninguno')+'</span>';
+      if(g.goal.op==='⊥')h+='<span>La meta es ⊥: busca un supuesto ¬φ y usa ¬E, para lo que tendrás que demostrar φ.</span>';
+    }
+    $('#ls31-out').innerHTML=h;
+  }
+  $('#ls31-obj').addEventListener('change',cargar);
+  $('#ls31-hip').addEventListener('change',()=>botones());
+  cargar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const PREC={'↔':1,'→':2,'∨':3,'∧':4};
+  const ASC=[['<->','↔'],['->','→'],['&','∧'],['|','∨'],['~','¬'],['!','¬']];
+  function analizar(s){const t=[];let i=0;
+    while(i<s.length){const ch=s[i];if(/\s/.test(ch)){i++;continue;}let ok=false;
+      for(const [a,b] of ASC){if(s.startsWith(a,i)){t.push({s:b});i+=a.length;ok=true;break;}}if(ok)continue;
+      if('¬∧∨→↔()⊥'.includes(ch)){t.push({s:ch});i++;continue;}const m=/^[a-z][0-9]*/.exec(s.slice(i));if(m){t.push({s:m[0],v:true});i+=m[0].length;continue;}
+      throw new Error('símbolo desconocido «'+ch+'»');}
+    let k=0;const ver=()=>t[k];
+    function bin(min){let izq=una();while(ver()&&PREC[ver().s]&&PREC[ver().s]>=min){const op=t[k++].s;izq={op,a:izq,b:bin(op==='→'?PREC[op]:PREC[op]+1)};}return izq;}
+    function una(){const x=ver();if(!x)throw new Error('falta una fórmula');if(x.s==='¬'){k++;return {op:'¬',a:una()};}
+      if(x.s==='('){k++;const d=bin(1);if(!ver()||ver().s!==')')throw new Error('falta un paréntesis');k++;return d;}
+      if(x.v){k++;return {op:'var',n:x.s};}if(x.s==='⊥'){k++;return {op:'⊥'};}throw new Error('llegó «'+x.s+'» donde iba una fórmula');}
+    if(!t.length)throw new Error('fórmula vacía');const a=bin(1);if(k<t.length)throw new Error('sobra «'+t[k].s+'»');return a;}
+  const txt=(n,top=true)=>n.op==='var'?n.n:n.op==='⊥'?'⊥':n.op==='¬'?'¬'+txt(n.a,false):(top?'':'(')+txt(n.a,false)+' '+n.op+' '+txt(n.b,false)+(top?'':')');
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const atom=f=>f.op==='var'||f.op==='⊥';
+  let raiz=null,err='',pasos=0;
+  function lista(s){s=s.trim();if(!s)return [];
+    const partes=[];let d=0,ini=0;for(let i=0;i<s.length;i++){if(s[i]==='(')d++;else if(s[i]===')')d--;else if(s[i]===','&&d===0){partes.push(s.slice(ini,i));ini=i+1;}}
+    partes.push(s.slice(ini));return partes.map(x=>analizar(x.trim()));}
+  function cargar(){
+    const s=$('#ls32-in').value;pasos=0;
+    try{const i=s.indexOf('=>');if(i<0)throw new Error('falta la flecha =>');
+      raiz={L:lista(s.slice(0,i)),R:lista(s.slice(i+2)),kids:null,rule:null};err='';clasificar(raiz);}
+    catch(e){raiz=null;err=e.message;}
+    todo('');
+  }
+  function clasificar(n){
+    if(n.L.every(atom)&&n.R.every(atom)){
+      const iz=new Set(n.L.map(txt));n.estado=(n.L.some(f=>f.op==='⊥')||n.R.some(f=>iz.has(txt(f))&&f.op==='var'))?'ax':'no';
+    }else{
+      const iz=new Set(n.L.filter(f=>f.op==='var').map(txt));
+      n.estado=(n.L.some(f=>f.op==='⊥')||n.R.some(f=>f.op==='var'&&iz.has(txt(f))))?'ax':'pend';
+    }
+  }
+  function expandir(n){
+    const L=n.L,R=n.R,S=(l,r)=>({L:l,R:r,kids:null,rule:null});
+    let i=L.findIndex(f=>!atom(f));
+    if(i>=0){const f=L[i],r=L.slice(0,i).concat(L.slice(i+1));
+      switch(f.op){case '¬':n.rule='L¬';n.kids=[S(r,R.concat([f.a]))];break;
+        case '∧':n.rule='L∧';n.kids=[S(r.concat([f.a,f.b]),R)];break;
+        case '∨':n.rule='L∨';n.kids=[S(r.concat([f.a]),R),S(r.concat([f.b]),R)];break;
+        case '→':n.rule='L→';n.kids=[S(r,R.concat([f.a])),S(r.concat([f.b]),R)];break;
+        case '↔':n.rule='L↔';n.kids=[S(r.concat([f.a,f.b]),R),S(r,R.concat([f.a,f.b]))];break;}}
+    else{i=R.findIndex(f=>!atom(f));const f=R[i],r=R.slice(0,i).concat(R.slice(i+1));
+      switch(f.op){case '¬':n.rule='R¬';n.kids=[S(L.concat([f.a]),r)];break;
+        case '∧':n.rule='R∧';n.kids=[S(L,r.concat([f.a])),S(L,r.concat([f.b]))];break;
+        case '∨':n.rule='R∨';n.kids=[S(L,r.concat([f.a,f.b]))];break;
+        case '→':n.rule='R→';n.kids=[S(L.concat([f.a]),r.concat([f.b]))];break;
+        case '↔':n.rule='R↔';n.kids=[S(L.concat([f.a]),r.concat([f.b])),S(L.concat([f.b]),r.concat([f.a]))];break;}}
+    n.kids.forEach(clasificar);
+    return n.rule;
+  }
+  function primeraPend(n){if(n.kids)for(const k of n.kids){const r=primeraPend(k);if(r)return r;}return (!n.kids&&n.estado==='pend')?n:null;}
+  function hojas(n,acc=[]){if(n.kids)n.kids.forEach(k=>hojas(k,acc));else acc.push(n);return acc;}
+  const seq=n=>n.L.map(f=>txt(f)).join(', ')+' ⇒ '+n.R.map(f=>txt(f)).join(', ');
+  function render(n){
+    const cls=n.kids?'':(n.estado==='ax'?' ls32-ax':n.estado==='no'?' ls32-no':' ls32-pend');
+    const etiqueta=!n.kids&&n.estado==='ax'?'<div class="ls32-linea"><i></i><small>Ax</small></div>':'';
+    const arriba=n.kids?'<div class="ls32-prem">'+n.kids.map(render).join('')+'</div><div class="ls32-linea"><i></i><small>'+n.rule+'</small></div>':etiqueta;
+    return '<div class="ls32-n">'+arriba+'<span class="ls32-s'+cls+'">'+esc(seq(n))+'</span></div>';
+  }
+  function todo(ultima){
+    const a=$('#ls32-arbol'),out=$('#ls32-out');
+    if(!raiz){a.innerHTML='';out.innerHTML='<span class="warn">No se puede leer el secuente: '+esc(err)+'. Escribe premisas separadas por comas, la flecha => y la conclusión.</span>';return;}
+    a.innerHTML=render(raiz);a.scrollTop=a.scrollHeight;
+    const H=hojas(raiz),pend=H.filter(h=>h.estado==='pend').length,no=H.filter(h=>h.estado==='no');
+    let h='<span>Reglas aplicadas: <b>'+pasos+'</b>'+(ultima?' (la última, '+ultima+')':'')+' · hojas: '+H.length+' · por desarmar: '+pend+'</span>';
+    if(no.length){const n=no[0],m=[];const iz=new Set(n.L.filter(f=>f.op==='var').map(f=>f.n));
+      const vs=new Set();(function r(f){if(f.op==='var')vs.add(f.n);else if(f.a){r(f.a);if(f.b)r(f.b);}})({op:'∧',a:{op:'∧',a:raiz.L.reduce((x,y)=>({op:'∧',a:x,b:y}),{op:'⊥'}),b:{op:'⊥'}},b:raiz.R.reduce((x,y)=>({op:'∧',a:x,b:y}),{op:'⊥'})});
+      [...vs].sort().forEach(v=>m.push(v+' = '+(iz.has(v)?'V':'F')));
+      h+='<span class="warn">La hoja «'+esc(seq(n))+'» no es axioma: el secuente no es válido.</span><span>Contramodelo: '+m.join(', ')+'. Con estos valores las premisas son verdaderas y todas las conclusiones, falsas.</span>';}
+    else if(!pend)h+='<span class="ok">Todas las hojas son axiomas: el secuente es válido, y el árbol es su demostración en G3cp.</span>';
+    out.innerHTML=h;
+  }
+  function paso(){if(!raiz)return false;const n=primeraPend(raiz);if(!n||hojas(raiz).some(h=>h.estado==='no'))return false;const r=expandir(n);pasos++;todo(r);return true;}
+  $('#ls32-paso').addEventListener('click',paso);
+  $('#ls32-todo').addEventListener('click',()=>{let g=0;while(g++<400&&paso());});
+  $('#ls32-reset').addEventListener('click',cargar);
+  $('#ls32-ej').addEventListener('change',()=>{$('#ls32-in').value=$('#ls32-ej').value;cargar();});
+  $('#ls32-in').addEventListener('input',cargar);
+  cargar();
+})();
+</script>
+</body>
+</html>

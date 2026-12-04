@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resolución y unificación · Lógica simbólica · Lógica simbólica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La lógica como sistema formal y como herramienta de cómputo: sintaxis y semántica, deducción natural, lógica de predicados, corrección y completitud, resolución y Prolog, SAT y SMT, lógica modal y temporal, verificación de modelos y asistentes de demostración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="resolucion-y-unificacion">
+<header class="topbar"><a class="brand" href="index.html">Lógica <b>simbólica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 07 DE 13</span><h1>Resolución y unificación</h1><p class="lede">La deducción natural tiene una regla por conectivo y pide ingenio para elegir cuál usar. Un programa necesita algo más mecánico. En 1965 John Alan Robinson mostró que basta una sola regla, la resolución, si se trabaja con cláusulas y se sabe unificar términos. Este capítulo la construye, demuestra que no se le escapa ninguna contradicción y la usa para probar, sin ingenio, que Celia es caballero.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>La regla de resolución y la refutación</h2><div class="prose"><p>En el capítulo 3, cada paso de una demostración pedía elegir una regla. Para que una máquina demuestre conviene lo contrario: una sola regla, que se aplica siempre igual. Esa regla existe y se llama <b>resolución</b> (<i>resolution</i>).</p></div><div class="analogia"><b>Imagínalo así</b><p>Un detective tiene dos pistas. La primera dice «fue el jardinero o fue la cocinera». La segunda, «no fue el jardinero o fue el chofer». Sin saber quién fue, puede escribir una tercera: «fue la cocinera o fue el chofer». Si fue el jardinero, la segunda pista obliga al chofer; si no fue, la primera obliga a la cocinera. El jardinero se cancela. Repetir eso es todo lo que hace un demostrador por resolución.</p></div><div class="prose"><p>La resolución trabaja sobre la forma normal conjuntiva del capítulo 2. Un <b>literal</b> (<i>literal</i>) es una variable o su negación: <span class="math">p</span> o <span class="math">\neg p</span>. Una <b>cláusula</b> (<i>clause</i>) es una disyunción de literales, que se escribe como el conjunto de sus literales: <span class="math">\{p, \neg q, r\}</span> es <span class="math">p \vee \neg q \vee r</span>. La cláusula sin literales, la <b>cláusula vacía</b> (<i>empty clause</i>), se escribe <span class="math">\square</span> y es falsa en toda valuación.</p></div><div class="enunciado enunciado-definicion" id="c7-def-res"><p class="enunciado-t"><b>Definición 7.1</b> <span class="nombre">(regla de resolución)</span></p><p>Si <span class="math">C_1 = C \cup \{p\}</span> y <span class="math">C_2 = D \cup \{\neg p\}</span> son cláusulas, su <b>resolvente</b> (<i>resolvent</i>) sobre <span class="math">p</span> es</p><div class="math-display">\mathrm{Res}_p(C_1, C_2) = C \cup D.</div></div><div class="enunciado enunciado-lema" id="c7-lema-correccion"><p class="enunciado-t"><b>Lema 7.2</b> <span class="nombre">(la resolvente es consecuencia)</span></p><p>Si una valuación <span class="math">v</span> satisface <span class="math">C_1</span> y <span class="math">C_2</span>, también satisface <span class="math">\mathrm{Res}_p(C_1, C_2)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-lema-correccion">Lema 7.2</a></summary><p>Si <span class="math">v(p) = V</span>, entonces <span class="math">\neg p</span> es falso y, como <span class="math">v</span> satisface <span class="math">D \cup \{\neg p\}</span>, algún literal de <span class="math">D</span> es verdadero. Si <span class="math">v(p) = F</span>, por el mismo argumento algún literal de <span class="math">C</span> es verdadero. En los dos casos <span class="math">v</span> satisface <span class="math">C \cup D</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La resolución no sirve para deducir cualquier cosa que se siga de las premisas: de <span class="math">\{p\}</span> no se obtiene <span class="math">\{p, q\}</span>, aunque sea consecuencia. Sirve para otra tarea, que alcanza: <b>refutar</b> (<i>refute</i>). Por el capítulo 2, <span class="math">\Gamma \models \varphi</span> si y solo si <span class="math">\Gamma \cup \{\neg \varphi\}</span> es insatisfacible. Para demostrar <span class="math">\varphi</span> se niega, se pasa todo a cláusulas y se busca <span class="math">\square</span>.&lt;nada&gt;</p><p>Vamos al acertijo de Mirador. Las variables <span class="math">a</span>, <span class="math">b</span> y <span class="math">c</span> dicen «Alma es caballero», «Benito es caballero» y «Celia es caballero», y los tres dichos son <span class="math">a \leftrightarrow (\neg a \vee \neg b \vee \neg c)</span>, <span class="math">b \leftrightarrow \neg a</span> y <span class="math">c \leftrightarrow \neg b</span>. Cada bicondicional se parte en dos implicaciones y cada una se vuelve cláusula. El dicho de Alma da dos piezas interesantes:</p><ul><li><span class="math">a \to (\neg a \vee \neg b \vee \neg c)</span> es <span class="math">\neg a \vee \neg a \vee \neg b \vee \neg c</span>: la cláusula <span class="math">\{\neg a, \neg b, \neg c\}</span>.</li><li><span class="math">(\neg a \vee \neg b \vee \neg c) \to a</span> es <span class="math">(a \wedge b \wedge c) \vee a</span>, que distribuida da <span class="math">\{a\}</span>, <span class="math">\{a, b\}</span> y <span class="math">\{a, c\}</span>. Las dos últimas sobran: cualquier valuación que satisface <span class="math">\{a\}</span> las satisface. Se dice que <span class="math">\{a\}</span> las <b>subsume</b> (<i>subsumes</i>).</li></ul><p>La segunda pieza dice que un bribón no puede decir «al menos uno de nosotros es bribón», porque sería verdad. Con Benito y Celia, el conjunto completo tiene seis cláusulas:</p><div class="math-display" id="eq:c7-sm">S_M = \big\{\, \{\neg a, \neg b, \neg c\},\ \{a\},\ \{\neg a, \neg b\},\ \{a, b\},\ \{\neg b, \neg c\},\ \{b, c\} \,\big\}.\tag{7.1}</div><p>Para demostrar que Celia es caballero, agregamos la negación, <span class="math">\{\neg c\}</span>, y resolvemos:</p><ol class="steps"><li><span><span class="math">\{a\}</span> con <span class="math">\{\neg a, \neg b\}</span> sobre <span class="math">a</span>: <span class="math">\{\neg b\}</span>.</span></li><li><span><span class="math">\{b, c\}</span> con <span class="math">\{\neg c\}</span> sobre <span class="math">c</span>: <span class="math">\{b\}</span>.</span></li><li><span><span class="math">\{\neg b\}</span> con <span class="math">\{b\}</span> sobre <span class="math">b</span>: <span class="math">\square</span>.</span></li></ol><p>Tres pasos, sin ninguna decisión creativa.</p></div><figure class="fig fig-esquema" id="07-diagrama-1"><div class="lienzo"><svg viewBox="0 0 760 330" style="min-width:640px" role="img" aria-label="Refutación por resolución de la afirmación «Celia es bribona». Arriba, las seis cláusulas del acertijo de Mirador y la cláusula negada {¬c}. La cláusula {a} y {¬a, ¬b} dan {¬b}; {b, c} y {¬c} dan {b}; {¬b} y {b} dan la cláusula vacía. Las cláusulas {¬a, ¬b, ¬c}, {a, b} y {¬b, ¬c} no se usan.">
+<defs><marker id="c7d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">LAS SEIS CLÁUSULAS DEL ACERTIJO</text>
+<text x="698" y="22" class="t t-xs t-b k-apl" text-anchor="middle">LA NEGACIÓN</text>
+<g class="apagado"><rect x="16" y="36" width="92" height="44" rx="8" class="c-red"/><text x="62" y="56" class="t t-s t-b t-mono" text-anchor="middle">{¬a, ¬b, ¬c}</text></g>
+<rect x="122" y="36" width="92" height="44" rx="8" class="c-red"/><text x="168" y="55" class="t t-b t-mono" text-anchor="middle">{a}</text>
+<rect x="228" y="36" width="92" height="44" rx="8" class="c-red"/><text x="274" y="55" class="t t-b t-mono" text-anchor="middle">{¬a, ¬b}</text>
+<g class="apagado"><rect x="334" y="36" width="92" height="44" rx="8" class="c-red"/><text x="380" y="55" class="t t-b t-mono" text-anchor="middle">{a, b}</text></g>
+<g class="apagado"><rect x="440" y="36" width="92" height="44" rx="8" class="c-red"/><text x="486" y="55" class="t t-b t-mono" text-anchor="middle">{¬b, ¬c}</text></g>
+<rect x="546" y="36" width="92" height="44" rx="8" class="c-red"/><text x="592" y="55" class="t t-b t-mono" text-anchor="middle">{b, c}</text>
+<rect x="652" y="36" width="92" height="44" rx="8" class="c-apl"/><text x="698" y="55" class="t t-b t-mono" text-anchor="middle">{¬c}</text>
+<text x="62" y="72" class="t t-xs t-m" text-anchor="middle">Alma (→)</text>
+<text x="168" y="72" class="t t-xs t-m" text-anchor="middle">Alma (←)</text>
+<text x="274" y="72" class="t t-xs t-m" text-anchor="middle">Benito (→)</text>
+<text x="380" y="72" class="t t-xs t-m" text-anchor="middle">Benito (←)</text>
+<text x="486" y="72" class="t t-xs t-m" text-anchor="middle">Celia (→)</text>
+<text x="592" y="72" class="t t-xs t-m" text-anchor="middle">Celia (←)</text>
+<text x="698" y="72" class="t t-xs t-m" text-anchor="middle">negación</text>
+<path d="M168 82L215 140" class="ln" marker-end="url(#c7d1-m)"/>
+<path d="M274 82L227 140" class="ln" marker-end="url(#c7d1-m)"/>
+<path d="M592 82L639 140" class="ln" marker-end="url(#c7d1-m)"/>
+<path d="M698 82L651 140" class="ln" marker-end="url(#c7d1-m)"/>
+<text x="221" y="118" class="t t-s t-b k-tra" text-anchor="middle">a</text>
+<text x="645" y="118" class="t t-s t-b k-tra" text-anchor="middle">c</text>
+<rect x="175" y="142" width="92" height="34" rx="8" class="c-tra"/><text x="221" y="164" class="t t-b t-mono" text-anchor="middle">{¬b}</text>
+<rect x="599" y="142" width="92" height="34" rx="8" class="c-tra"/><text x="645" y="164" class="t t-b t-mono" text-anchor="middle">{b}</text>
+<text x="168" y="158" class="t t-s t-m" text-anchor="end">paso 1:</text><text x="168" y="172" class="t t-s t-m" text-anchor="end">«Benito es bribón»</text>
+<text x="698" y="158" class="t t-s t-m">paso 2:</text><text x="698" y="172" class="t t-s t-m">«Benito es</text><text x="698" y="186" class="t t-s t-m">caballero»</text>
+<path d="M221 178L420 252" class="ln" marker-end="url(#c7d1-m)"/>
+<path d="M645 178L446 252" class="ln" marker-end="url(#c7d1-m)"/>
+<text x="433" y="230" class="t t-s t-b k-tra" text-anchor="middle">b</text>
+<rect x="398" y="254" width="70" height="38" rx="8" class="caja s-warm" style="stroke-width:2"/>
+<text x="433" y="280" class="t t-b k-warm" text-anchor="middle" style="font-size:22px">□</text>
+<text x="433" y="314" class="t t-s t-b" text-anchor="middle">paso 3: contradicción, así que Celia es caballero</text>
+<text x="16" y="314" class="t t-s t-m">En morado, el literal que se cancela</text>
+</svg></div><figcaption><b>La refutación de «Celia es bribona».</b> Arriba, en fila, las seis cláusulas del acertijo (azul) y la negación de lo que se quiere demostrar, <span class="math">\{\neg c\}</span> (rosa). Las líneas bajan de cada par de cláusulas a su resolvente, con el literal que se cancela escrito al costado: <span class="math">\{a\}</span> y <span class="math">\{\neg a, \neg b\}</span> dan <span class="math">\{\neg b\}</span>; <span class="math">\{b, c\}</span> y <span class="math">\{\neg c\}</span> dan <span class="math">\{b\}</span>; y esas dos dan la cláusula vacía <span class="math">\square</span>, abajo, en rojo. Las cláusulas grises no se usaron.</figcaption></figure><div class="lab" id="07-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Refutación por resolución: elige pares de cláusulas y busca la cláusula vacía</h3></div><p class="hint">Elige una pregunta sobre el acertijo. El laboratorio agrega la negación de lo que se quiere demostrar (en rosa). Toca dos cláusulas que tengan un literal opuesto y pulsa «Resolver»: la resolvente se agrega a la lista con sus padres. Si llegas a <span class="math">\square</span>, la afirmación queda demostrada. Prueba la pregunta «¿Celia es bribona?», que es falsa: pulsa «Saturar» y mira cómo se agotan las resolventes sin llegar nunca a <span class="math">\square</span>.</p><style>
+[id="07-lab-1"] .c7l1-lista{display:flex;flex-wrap:wrap;gap:6px}
+[id="07-lab-1"] .c7l1-cl{font:600 .86rem var(--f-mono);padding:6px 10px;border-radius:8px;border:1.5px solid var(--c-red,var(--accent));background:var(--c-red-s,var(--accent-soft));color:var(--ink);cursor:pointer;display:grid;gap:1px;text-align:left;min-width:0}
+[id="07-lab-1"] .c7l1-cl small{font:500 .7rem var(--f-display);color:var(--muted)}
+[id="07-lab-1"] .c7l1-cl.neg{border-color:var(--c-apl);background:var(--c-apl-s)}
+[id="07-lab-1"] .c7l1-cl.nueva{border-color:var(--c-tra);background:var(--c-tra-s)}
+[id="07-lab-1"] .c7l1-cl.vacia{border-color:var(--warm);background:var(--warm-soft);color:var(--warm);font-size:1.05rem}
+[id="07-lab-1"] .c7l1-cl[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+[id="07-lab-1"] .c7l1-cl.reciente{box-shadow:0 0 0 3px var(--mark)}
+[id="07-lab-1"] .c7l1-barra{display:flex;gap:10px;flex-wrap:wrap;font:500 .82rem var(--f-display);color:var(--muted)}
+[id="07-lab-1"] .c7l1-barra b{color:var(--ink);font-family:var(--f-mono)}
+</style>
+<div class="opciones">
+  <label>Pregunta
+    <select id="c7l1-preg">
+      <option value="c">¿Celia es caballero? (agrega ¬c)</option>
+      <option value="b">¿Benito es bribón? (agrega b)</option>
+      <option value="a">¿Alma es caballero? (agrega ¬a)</option>
+      <option value="nc">¿Celia es bribona? (agrega c)</option>
+      <option value="php">Palomar: 3 palomas en 2 nidos</option>
+    </select>
+  </label>
+</div>
+<div class="c7l1-lista" id="c7l1-lista" role="group" aria-label="Cláusulas: toca dos para elegirlas"></div>
+<div class="btns">
+  <button type="button" id="c7l1-res">Resolver las dos elegidas</button>
+  <button type="button" id="c7l1-pista">Pista</button>
+  <button type="button" id="c7l1-sat">Saturar</button>
+  <button type="button" id="c7l1-rei">Reiniciar</button>
+</div>
+<div class="c7l1-barra" id="c7l1-barra"></div>
+<div class="readout texto" id="c7l1-out" aria-live="polite"></div>
+<p class="hint">Azul: cláusulas del problema. Rosa: la negación de lo que se quiere demostrar. Morado: resolventes nuevas, con sus padres debajo. En el palomar, pij dice «la paloma i está en el nido j».</p></div></section>
+<section><h2>Resolución proposicional: corrección y completitud por refutación</h2><div class="prose"><p>Sea <span class="math">\mathrm{Res}(S)</span> el conjunto <span class="math">S</span> más todas las resolventes de pares de cláusulas de <span class="math">S</span>, y <span class="math">\mathrm{Res}^*(S) = \bigcup_{n} \mathrm{Res}^n(S)</span>, la clausura. Si <span class="math">S</span> es finito, solo hay un número finito de cláusulas posibles con sus variables (<span class="math">3^k</span> con <span class="math">k</span> variables, porque cada variable aparece positiva, negativa o no aparece), así que la clausura se alcanza en un número finito de pasos.</p></div><div class="enunciado enunciado-teorema" id="c7-correccion"><p class="enunciado-t"><b>Teorema 7.3</b> <span class="nombre">(corrección de la resolución)</span></p><p>Si <span class="math">\square \in \mathrm{Res}^*(S)</span>, entonces <span class="math">S</span> es insatisfacible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-correccion">Teorema 7.3</a></summary><p>Por el lema <a class="ref" href="#c7-lema-correccion">Lema 7.2</a> y una inducción en <span class="math">n</span>, toda valuación que satisface <span class="math">S</span> satisface cada cláusula de <span class="math">\mathrm{Res}^n(S)</span>. Ninguna valuación satisface <span class="math">\square</span>; por lo tanto, si <span class="math">\square</span> está en la clausura, ninguna valuación satisface <span class="math">S</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La dirección difícil es la recíproca: que la resolución <b>encuentra</b> toda contradicción. Para la demostración conviene una operación. Si <span class="math">\ell</span> es un literal, <span class="math">S|_\ell</span> es lo que queda de <span class="math">S</span> cuando <span class="math">\ell</span> se hace verdadero: se borran las cláusulas que contienen <span class="math">\ell</span> y se quita <span class="math">\bar\ell</span> (el opuesto de <span class="math">\ell</span>) de las demás.</p></div><div class="enunciado enunciado-teorema" id="c7-completitud"><p class="enunciado-t"><b>Teorema 7.4</b> <span class="nombre">(completitud por refutación)</span></p><p>Si <span class="math">S</span> es un conjunto finito de cláusulas insatisfacible, entonces <span class="math">\square \in \mathrm{Res}^*(S)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-completitud">Teorema 7.4</a></summary><p>Por inducción en el número <span class="math">k</span> de variables que aparecen en <span class="math">S</span>.</p><p>Si <span class="math">k = 0</span>, la única cláusula posible es <span class="math">\square</span>, y como <span class="math">S</span> es insatisfacible, no es vacío: <span class="math">\square \in S</span>.</p><p>Si <span class="math">k &gt; 0</span>, elegimos una variable <span class="math">p</span> de <span class="math">S</span>. Los conjuntos <span class="math">S|_p</span> y <span class="math">S|_{\neg p}</span> tienen menos de <span class="math">k</span> variables y son insatisfacibles: si una valuación <span class="math">v</span> satisficiera <span class="math">S|_p</span>, la misma <span class="math">v</span> con <span class="math">p</span> verdadero satisfaría <span class="math">S</span> (las cláusulas borradas contienen <span class="math">p</span> y las demás no dependían de <span class="math">\neg p</span> para ser verdaderas). Igual con <span class="math">\neg p</span>. Por hipótesis de inducción, <span class="math">\square \in \mathrm{Res}^*(S|_p)</span> y <span class="math">\square \in \mathrm{Res}^*(S|_{\neg p})</span>.</p><p>Ahora «devolvemos» el literal. Cada cláusula de <span class="math">S|_p</span> es una cláusula de <span class="math">S</span> a la que, quizás, se le quitó <span class="math">\neg p</span>. Si repetimos la derivación de <span class="math">\square</span> desde <span class="math">S|_p</span>, pero con las cláusulas originales de <span class="math">S</span>, cada paso sigue siendo una resolución válida (sobre una variable distinta de <span class="math">p</span>) y el resultado es el mismo con, a lo más, <span class="math">\neg p</span> agregado. Así, <span class="math">\mathrm{Res}^*(S)</span> contiene <span class="math">\square</span> o <span class="math">\{\neg p\}</span>. Por el mismo argumento con <span class="math">S|_{\neg p}</span>, contiene <span class="math">\square</span> o <span class="math">\{p\}</span>. Si contiene <span class="math">\{p\}</span> y <span class="math">\{\neg p\}</span>, su resolvente es <span class="math">\square</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Dos teoremas juntos: un conjunto finito de cláusulas es insatisfacible <b>si y solo si</b> la saturación por resolución produce <span class="math">\square</span>. Eso da un algoritmo de decisión, y por la compacidad del capítulo 6 la completitud vale también para conjuntos infinitos.</p><p>Que sea un algoritmo no quiere decir que sea rápido. Armin Haken demostró en 1985 que refutar el <b>principio del palomar</b> (<i>pigeonhole principle</i>), «<span class="math">n+1</span> palomas no caben en <span class="math">n</span> nidos una por nido», exige por resolución un número de cláusulas exponencial en <span class="math">n</span>, por bien que se elijan los pasos. Por eso los solucionadores del capítulo 9 no saturan: buscan modelos, y usan la resolución solo para aprender de sus errores.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Un demostrador por resolución en 60 líneas de Python</h3></div><p>Vas a programar la saturación por resolución y a hacerle cuatro preguntas sobre el acertijo de Mirador. Solo necesitas Python 3. Crea una carpeta <code>logica</code> con un entorno virtual; la vas a usar también en los capítulos 8 y 9.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>mkdir $HOME\logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd $HOME\logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>mkdir -p ~/logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>cd ~/logica</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -m venv .venv</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>resolucion.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Un demostrador por resolución proposicional, probado con el acertijo de Mirador.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python resolucion.py</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln">from itertools import combinations</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para que la consola de Windows muestre □ y los acentos</span>
+<span class="ln"></span>
+<span class="ln"># Literales: "a" es «Alma es caballero» y "-a", su negación. Una cláusula es un frozenset de literales.</span>
+<span class="ln">neg = lambda l: l[1:] if l.startswith("-") else "-" + l</span>
+<span class="ln">mostrar = lambda c: "{" + ", ".join(sorted(c)) + "}" if c else "□"</span>
+<span class="ln"></span>
+<span class="ln">MIRADOR = [frozenset(c) for c in (</span>
+<span class="ln">    {"-a", "-b", "-c"}, {"a"},      # Alma:   a ↔ (¬a ∨ ¬b ∨ ¬c)</span>
+<span class="ln">    {"-a", "-b"}, {"a", "b"},       # Benito: b ↔ ¬a</span>
+<span class="ln">    {"-b", "-c"}, {"b", "c"},       # Celia:  c ↔ ¬b</span>
+<span class="ln">)]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def resolventes(c1, c2):</span>
+<span class="ln">    """Todas las resolventes de c1 y c2 que no son tautologías."""</span>
+<span class="ln">    out = []</span>
+<span class="ln">    for l in c1:</span>
+<span class="ln">        if neg(l) in c2:</span>
+<span class="ln">            r = (c1 - {l}) | (c2 - {neg(l)})</span>
+<span class="ln">            if not any(neg(m) in r for m in r):</span>
+<span class="ln">                out.append(r)</span>
+<span class="ln">    return out</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def refutar(clausulas):</span>
+<span class="ln">    """Satura por niveles. Devuelve la derivación de □, o None si se satura sin hallarla."""</span>
+<span class="ln">    origen = {c: None for c in clausulas}          # cláusula -&gt; (padre1, padre2)</span>
+<span class="ln">    while True:</span>
+<span class="ln">        nuevas = []</span>
+<span class="ln">        for c1, c2 in combinations(list(origen), 2):</span>
+<span class="ln">            for r in resolventes(c1, c2):</span>
+<span class="ln">                if r not in origen and r not in [n for n, _ in nuevas]:</span>
+<span class="ln">                    nuevas.append((r, (c1, c2)))</span>
+<span class="ln">        if not nuevas:</span>
+<span class="ln">            return None, len(origen)</span>
+<span class="ln">        for r, padres in nuevas:</span>
+<span class="ln">            origen[r] = padres</span>
+<span class="ln">            if not r:</span>
+<span class="ln">                return origen, len(origen)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def explicar(origen, c, hechas):</span>
+<span class="ln">    if origen[c] is None or c in hechas:</span>
+<span class="ln">        return</span>
+<span class="ln">    p1, p2 = origen[c]</span>
+<span class="ln">    explicar(origen, p1, hechas)</span>
+<span class="ln">    explicar(origen, p2, hechas)</span>
+<span class="ln">    hechas.add(c)</span>
+<span class="ln">    print(f"   {mostrar(p1)} + {mostrar(p2)}  -&gt;  {mostrar(c)}")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for pregunta, negada in [("¿Alma es caballero?", "-a"), ("¿Benito es bribón?", "b"),</span>
+<span class="ln">                         ("¿Celia es caballero?", "-c"), ("¿Celia es bribona?", "c")]:</span>
+<span class="ln">    origen, total = refutar(MIRADOR + [frozenset({negada})])</span>
+<span class="ln">    if origen:</span>
+<span class="ln">        print(f"{pregunta} Sí: agregando {{{negada}}} se llega a □ ({total} cláusulas en total)")</span>
+<span class="ln">        explicar(origen, frozenset(), set())</span>
+<span class="ln">    else:</span>
+<span class="ln">        print(f"{pregunta} No se sigue: se saturó con {total} cláusulas y sin □")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 66 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python resolucion.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 resolucion.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> las tres primeras preguntas terminan en <span class="math">\square</span>, y el programa imprime solo los pasos que llevan a ella: uno para Alma, dos para Benito y los tres de la figura para Celia. La cuarta, «¿Celia es bribona?», agrega <span class="math">\{c\}</span>, que es compatible con la solución: la saturación se detiene con 10 cláusulas y sin <span class="math">\square</span>. Es la completitud al revés: si la saturación no produce <span class="math">\square</span>, el conjunto tiene un modelo.</p></div></section>
+<section><h2>Forma prenexa y skolemización</h2><div class="prose"><p>En primer orden, el acertijo del capítulo 4 tiene cuantificadores, y una cláusula no los admite. Hay que llevar cada fórmula a <b>forma clausal</b> (<i>clausal form</i>): un conjunto de cláusulas cuyas variables se entienden cuantificadas universalmente. El camino tiene seis pasos, y los cuatro primeros conservan la equivalencia:</p><ol class="steps"><li><span>Eliminar <span class="math">\leftrightarrow</span> y <span class="math">\to</span>.</span></li><li><span>Empujar las negaciones hasta los átomos (forma normal negativa), con De Morgan y <span class="math">\neg \forall x\, \varphi \equiv \exists x\, \neg \varphi</span>.</span></li><li><span>Renombrar variables ligadas para que cada cuantificador tenga la suya.</span></li><li><span>Sacar los cuantificadores al frente: la <b>forma prenexa</b> (<i>prenex normal form</i>).</span></li><li><span>Eliminar los existenciales: la <b>skolemización</b> (<i>skolemization</i>).</span></li><li><span>Pasar la parte sin cuantificadores a forma normal conjuntiva y borrar los <span class="math">\forall</span>.</span></li></ol></div><div class="enunciado enunciado-proposicion" id="c7-prenexa"><p class="enunciado-t"><b>Proposición 7.5</b> <span class="nombre">(forma prenexa)</span></p><p>Toda fórmula de primer orden es equivalente a una de la forma <span class="math">Q_1 x_1 \cdots Q_n x_n\, \psi</span>, con cada <span class="math">Q_i \in \{\forall, \exists\}</span> y <span class="math">\psi</span> sin cuantificadores.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-prenexa">Proposición 7.5</a></summary><p>Por inducción en la fórmula, ya en forma normal negativa y con las variables ligadas renombradas para que sean distintas entre sí y de las libres. Los átomos y sus negaciones ya son prenexos. Si <span class="math">\varphi \equiv Q_1 x_1 \cdots \psi_1</span> y <span class="math">\chi \equiv Q'_1 y_1 \cdots \psi_2</span>, entonces, como ninguna <span class="math">x_i</span> aparece en <span class="math">\chi</span> ni ninguna <span class="math">y_j</span> en <span class="math">\varphi</span>, valen <span class="math">(\forall x\, \alpha) \wedge \beta \equiv \forall x\,(\alpha \wedge \beta)</span> y <span class="math">(\exists x\, \alpha) \wedge \beta \equiv \exists x\,(\alpha \wedge \beta)</span> cuando <span class="math">x</span> no está libre en <span class="math">\beta</span>, y lo mismo con <span class="math">\vee</span>. Aplicándolas una vez por cuantificador, <span class="math">\varphi \wedge \chi</span> y <span class="math">\varphi \vee \chi</span> quedan prenexas. Un cuantificador delante de una prenexa da una prenexa. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El paso 5 es el que cambia las reglas. La fórmula <span class="math">\forall x\, \exists y\, \mathrm{Acusa}(x, y)</span> dice que cada vecino acusa a alguien, quizá a uno distinto cada vez. Ese «alguien» es una función de <span class="math">x</span>, y Thoralf Skolem propuso en 1920 darle nombre. Se reemplaza <span class="math">y</span> por <span class="math">g(x)</span>, con <span class="math">g</span> un símbolo nuevo, y queda <span class="math">\forall x\, \mathrm{Acusa}(x, g(x))</span>. Si el <span class="math">\exists</span> no está bajo ningún <span class="math">\forall</span>, la función no tiene argumentos y es una <b>constante de Skolem</b> (<i>Skolem constant</i>).</p></div><div class="enunciado enunciado-teorema" id="c7-skolem"><p class="enunciado-t"><b>Teorema 7.6</b> <span class="nombre">(la skolemización preserva la satisfacibilidad)</span></p><p>Sea <span class="math">\varphi = \forall x_1 \cdots \forall x_n\, \exists y\, \psi</span> y sea <span class="math">\varphi' = \forall x_1 \cdots \forall x_n\, \psi[f(x_1, \ldots, x_n)/y]</span>, con <span class="math">f</span> un símbolo de función que no aparece en <span class="math">\varphi</span>. Entonces <span class="math">\varphi</span> es satisfacible si y solo si <span class="math">\varphi'</span> lo es.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-skolem">Teorema 7.6</a></summary><p>(<span class="math">\Leftarrow</span>) Si <span class="math">\mathcal{M} \models \varphi'</span>, para cada <span class="math">\vec a</span> del dominio, <span class="math">\psi</span> se cumple con <span class="math">y</span> igual a <span class="math">f^{\mathcal{M}}(\vec a)</span>; ese elemento es testigo del <span class="math">\exists</span>, así que <span class="math">\mathcal{M} \models \varphi</span>.</p><p>(<span class="math">\Rightarrow</span>) Si <span class="math">\mathcal{M} \models \varphi</span>, para cada tupla <span class="math">\vec a</span> el conjunto <span class="math">W_{\vec a} = \{\, b : \mathcal{M} \models \psi[\vec a, b] \,\}</span> no es vacío. Por el axioma de elección hay una función <span class="math">h</span> que elige un <span class="math">b \in W_{\vec a}</span> para cada <span class="math">\vec a</span>. La estructura <span class="math">\mathcal{M}'</span>, igual a <span class="math">\mathcal{M}</span> pero con <span class="math">f^{\mathcal{M}'} = h</span>, satisface <span class="math">\varphi'</span>. Como <span class="math">f</span> no aparecía en <span class="math">\varphi</span>, darle significado no altera nada más. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La skolemización <b>no</b> da una fórmula equivalente: <span class="math">\varphi'</span> implica <span class="math">\varphi</span>, pero no al revés, porque <span class="math">\varphi'</span> dice además que el testigo es justo <span class="math">f(\vec x)</span>. Para refutar basta la equisatisfacibilidad, la misma idea de la transformación de Tseitin del capítulo 2.</p></div><figure class="fig fig-flujo" id="07-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Los seis pasos para llevar el dicho de Alma a forma clausal: eliminar el bicondicional, empujar las negaciones, renombrar variables, sacar los cuantificadores al frente, skolemizar reemplazando el existencial por la constante k, y pasar a cláusulas. Todos conservan la equivalencia salvo la skolemización, que solo conserva la satisfacibilidad. Resultan tres cláusulas.">
+<defs><marker id="c7d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">PASO</text>
+<text x="190" y="22" class="t t-xs t-b k-red">EL DICHO DE ALMA DESPUÉS DEL PASO</text>
+<text x="842" y="22" class="t t-xs t-b k-red" text-anchor="middle">CONSERVA</text>
+<rect x="16" y="34" width="160" height="40" rx="8" class="caja"/><text x="96" y="58" class="t t-s t-b" text-anchor="middle">fórmula original</text>
+<text x="190" y="58" class="t t-s t-mono">Cab(alma) ↔ ∃x (Est(x) ∧ ¬Cab(x))</text>
+<path d="M96 76L96 90" class="ln" marker-end="url(#c7d2-m)"/>
+<rect x="16" y="92" width="160" height="40" rx="8" class="c-red"/><text x="96" y="110" class="t t-s t-b" text-anchor="middle">1. sin ↔ ni →</text><text x="96" y="125" class="t t-s t-m" text-anchor="middle">dos implicaciones</text>
+<text x="190" y="116" class="t t-s t-mono">(¬Cab(alma) ∨ ∃x (Est(x) ∧ ¬Cab(x))) ∧ (¬∃x (Est(x) ∧ ¬Cab(x)) ∨ Cab(alma))</text>
+<rect x="788" y="100" width="108" height="24" rx="12" class="c-enl"/><text x="842" y="116" class="t t-s t-b" text-anchor="middle">equivalencia</text>
+<path d="M96 134L96 148" class="ln" marker-end="url(#c7d2-m)"/>
+<rect x="16" y="150" width="160" height="40" rx="8" class="c-red"/><text x="96" y="168" class="t t-s t-b" text-anchor="middle">2. negaciones adentro</text><text x="96" y="183" class="t t-s t-m" text-anchor="middle">¬∃ pasa a ∀¬</text>
+<text x="190" y="174" class="t t-s t-mono">(¬Cab(alma) ∨ ∃x (Est(x) ∧ ¬Cab(x))) ∧ (∀x (¬Est(x) ∨ Cab(x)) ∨ Cab(alma))</text>
+<rect x="788" y="158" width="108" height="24" rx="12" class="c-enl"/><text x="842" y="174" class="t t-s t-b" text-anchor="middle">equivalencia</text>
+<path d="M96 192L96 206" class="ln" marker-end="url(#c7d2-m)"/>
+<rect x="16" y="208" width="160" height="40" rx="8" class="c-red"/><text x="96" y="226" class="t t-s t-b" text-anchor="middle">3. renombrar</text><text x="96" y="241" class="t t-s t-m" text-anchor="middle">una variable por ∀ o ∃</text>
+<text x="190" y="232" class="t t-s t-mono">(¬Cab(alma) ∨ ∃x (Est(x) ∧ ¬Cab(x))) ∧ (∀y (¬Est(y) ∨ Cab(y)) ∨ Cab(alma))</text>
+<rect x="788" y="216" width="108" height="24" rx="12" class="c-enl"/><text x="842" y="232" class="t t-s t-b" text-anchor="middle">equivalencia</text>
+<path d="M96 250L96 264" class="ln" marker-end="url(#c7d2-m)"/>
+<rect x="16" y="266" width="160" height="40" rx="8" class="c-red"/><text x="96" y="284" class="t t-s t-b" text-anchor="middle">4. forma prenexa</text><text x="96" y="299" class="t t-s t-m" text-anchor="middle">cuantificadores al frente</text>
+<text x="190" y="290" class="t t-s t-mono">∃x ∀y ((¬Cab(alma) ∨ (Est(x) ∧ ¬Cab(x))) ∧ (¬Est(y) ∨ Cab(y) ∨ Cab(alma)))</text>
+<rect x="788" y="274" width="108" height="24" rx="12" class="c-enl"/><text x="842" y="290" class="t t-s t-b" text-anchor="middle">equivalencia</text>
+<path d="M96 308L96 322" class="ln" marker-end="url(#c7d2-m)"/>
+<rect x="16" y="324" width="160" height="40" rx="8" class="c-fis"/><text x="96" y="342" class="t t-s t-b" text-anchor="middle">5. skolemizar</text><text x="96" y="357" class="t t-s t-m" text-anchor="middle">∃x se vuelve la constante k</text>
+<text x="190" y="348" class="t t-s t-mono">∀y ((¬Cab(alma) ∨ (Est(<tspan class="k-fis t-b">k</tspan>) ∧ ¬Cab(<tspan class="k-fis t-b">k</tspan>))) ∧ (¬Est(y) ∨ Cab(y) ∨ Cab(alma)))</text>
+<rect x="788" y="332" width="108" height="24" rx="12" class="c-fis"/><text x="842" y="348" class="t t-s t-b" text-anchor="middle">satisfacibilidad</text>
+<path d="M96 366L96 380" class="ln" marker-end="url(#c7d2-m)"/>
+<rect x="16" y="382" width="160" height="40" rx="8" class="c-red"/><text x="96" y="400" class="t t-s t-b" text-anchor="middle">6. FNC y sin ∀</text><text x="96" y="415" class="t t-s t-m" text-anchor="middle">distribuir y borrar ∀y</text>
+<rect x="190" y="388" width="168" height="30" rx="8" class="c-tra"/><text x="274" y="408" class="t t-s t-b t-mono" text-anchor="middle">{¬Cab(alma), Est(k)}</text>
+<rect x="368" y="388" width="176" height="30" rx="8" class="c-tra"/><text x="456" y="408" class="t t-s t-b t-mono" text-anchor="middle">{¬Cab(alma), ¬Cab(k)}</text>
+<rect x="554" y="388" width="226" height="30" rx="8" class="c-tra"/><text x="667" y="408" class="t t-s t-b t-mono" text-anchor="middle">{¬Est(y), Cab(y), Cab(alma)}</text>
+<rect x="788" y="390" width="108" height="24" rx="12" class="c-enl"/><text x="842" y="406" class="t t-s t-b" text-anchor="middle">equivalencia</text>
+<text x="190" y="446" class="t t-s t-m">Se elige ∃x antes que ∀y al sacar los cuantificadores: así el testigo no depende de y y basta una constante.</text>
+<text x="190" y="462" class="t t-s t-m">Las tres cláusulas son A₁, A₂ y A₃ del capítulo; sus variables se leen como universales.</text>
+</svg></div><figcaption><b>De una fórmula a cláusulas.</b> Los seis pasos de arriba abajo, aplicados al dicho de Alma. A la izquierda, el nombre del paso; al centro, la fórmula después de aplicarlo; a la derecha, si conserva la equivalencia (verde) o solo la satisfacibilidad (ámbar). El único paso ámbar es la skolemización, que reemplaza el <span class="math">\exists x</span> por la constante nueva <span class="math">k</span>. Abajo, las tres cláusulas que resultan.</figcaption></figure><div class="prose"><p>Hagamos el dicho de Alma del capítulo 4, <span class="math">\mathrm{Cab}(\mathsf{alma}) \leftrightarrow \exists x\,(\mathrm{Est}(x) \wedge \neg \mathrm{Cab}(x))</span>. Las dos direcciones se tratan por separado:</p><ul><li>Ida: <span class="math">\neg \mathrm{Cab}(\mathsf{alma}) \vee \exists x\,(\mathrm{Est}(x) \wedge \neg \mathrm{Cab}(x))</span>. El <span class="math">\exists</span> no está bajo ningún <span class="math">\forall</span>: <span class="math">x</span> pasa a ser una constante nueva, <span class="math">k</span>, «el bribón del que habla Alma». Quedan <span class="math">\{\neg \mathrm{Cab}(\mathsf{alma}), \mathrm{Est}(k)\}</span> y <span class="math">\{\neg \mathrm{Cab}(\mathsf{alma}), \neg \mathrm{Cab}(k)\}</span>.</li><li>Vuelta: <span class="math">\neg \exists x\,(\mathrm{Est}(x) \wedge \neg \mathrm{Cab}(x)) \vee \mathrm{Cab}(\mathsf{alma})</span>, que con la negación adentro es <span class="math">\forall x\,(\neg \mathrm{Est}(x) \vee \mathrm{Cab}(x) \vee \mathrm{Cab}(\mathsf{alma}))</span>. No hay nada que skolemizar: la cláusula es <span class="math">\{\neg \mathrm{Est}(x), \mathrm{Cab}(x), \mathrm{Cab}(\mathsf{alma})\}</span>.</li></ul><p>La regla (A), <span class="math">\forall x\, \forall y\,(\mathrm{Acusa}(x,y) \to (\mathrm{Cab}(x) \leftrightarrow \neg \mathrm{Cab}(y)))</span>, da dos cláusulas, y los hechos, cinco unitarias. En forma clausal:</p><div class="math-display" id="eq:c7-clausal">\begin{aligned}
+A_1 &amp;= \{\neg \mathrm{Cab}(\mathsf{alma}), \mathrm{Est}(k)\} \qquad A_2 = \{\neg \mathrm{Cab}(\mathsf{alma}), \neg \mathrm{Cab}(k)\}\\
+A_3 &amp;= \{\neg \mathrm{Est}(x), \mathrm{Cab}(x), \mathrm{Cab}(\mathsf{alma})\}\\
+R_1 &amp;= \{\neg \mathrm{Acusa}(x,y), \neg \mathrm{Cab}(x), \neg \mathrm{Cab}(y)\}\\
+R_2 &amp;= \{\neg \mathrm{Acusa}(x,y), \mathrm{Cab}(x), \mathrm{Cab}(y)\}\\
+&amp;\mathrm{Est}(\mathsf{alma}),\ \mathrm{Est}(\mathsf{benito}),\ \mathrm{Est}(\mathsf{celia}),\ \mathrm{Acusa}(\mathsf{benito}, \mathsf{alma}),\ \mathrm{Acusa}(\mathsf{celia}, \mathsf{benito})
+\end{aligned}\tag{7.2}</div><p><span class="math">R_1</span> dice «si <span class="math">x</span> acusa a <span class="math">y</span>, no son los dos caballeros» y <span class="math">R_2</span>, «si <span class="math">x</span> acusa a <span class="math">y</span>, no son los dos bribones». Los hechos <span class="math">\mathrm{Est}</span> salen del axioma de la estación del capítulo 4, sin su parte con igualdad.</p></div></section>
+<section><h2>El teorema de Herbrand</h2><div class="prose"><p>Las cláusulas de primer orden tienen variables, y la resolución proposicional no sabe qué hacer con ellas. La primera idea, de Jacques Herbrand en su tesis de 1930, es reemplazarlas por todos los términos posibles y caer de nuevo en el caso proposicional.</p></div><div class="enunciado enunciado-definicion" id="c7-def-herbrand"><p class="enunciado-t"><b>Definición 7.7</b> <span class="nombre">(universo y base de Herbrand)</span></p><p>Sea <span class="math">S</span> un conjunto de cláusulas. El <b>universo de Herbrand</b> (<i>Herbrand universe</i>) <span class="math">H_S</span> es el conjunto de todos los términos sin variables que se arman con las constantes y funciones de <span class="math">S</span> (si <span class="math">S</span> no tiene constantes, se agrega una). Una <b>instancia base</b> (<i>ground instance</i>) de una cláusula es el resultado de sustituir todas sus variables por términos de <span class="math">H_S</span>. Una <b>estructura de Herbrand</b> (<i>Herbrand structure</i>) tiene a <span class="math">H_S</span> como dominio y cada término se interpreta como sí mismo; solo falta decir qué átomos base son verdaderos.</p></div><div class="prose"><p>Para el acertijo, <span class="math">H_S = \{\mathsf{alma}, \mathsf{benito}, \mathsf{celia}, k\}</span>: cuatro términos, porque no hay símbolos de función. Si agregamos la ronda de la junta del capítulo 4, con la función <span class="math">\mathrm{der}</span>, el universo se vuelve infinito: <span class="math">\mathsf{alma}</span>, <span class="math">\mathrm{der}(\mathsf{alma})</span>, <span class="math">\mathrm{der}(\mathrm{der}(\mathsf{alma}))</span>, y así sin fin.</p></div><figure class="fig fig-esquema" id="07-diagrama-3"><div class="lienzo"><svg viewBox="0 0 800 450" style="min-width:660px" role="img" aria-label="Dos universos de Herbrand. A la izquierda, el del acertijo en forma clausal, con cuatro términos: alma, benito, celia y la constante de Skolem k. A la derecha, el de la ronda de la junta, infinito: desde cada constante se aplica der una y otra vez. Abajo, la cláusula R2 y tres de sus instancias base; la que usa la refutación, con x igual a celia e y igual a benito, está destacada.">
+<defs><marker id="c7d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="16" y="16" width="290" height="236" rx="12" class="caja"/>
+<text x="32" y="40" class="t t-xs t-b k-red">EL ACERTIJO: UNIVERSO FINITO</text>
+<rect x="40" y="62" width="110" height="34" rx="8" class="c-red"/><text x="95" y="84" class="t t-b t-mono" text-anchor="middle">alma</text>
+<rect x="172" y="62" width="110" height="34" rx="8" class="c-red"/><text x="227" y="84" class="t t-b t-mono" text-anchor="middle">benito</text>
+<rect x="40" y="112" width="110" height="34" rx="8" class="c-red"/><text x="95" y="134" class="t t-b t-mono" text-anchor="middle">celia</text>
+<rect x="172" y="112" width="110" height="34" rx="8" class="c-fis"/><text x="227" y="134" class="t t-b t-mono" text-anchor="middle">k</text>
+<text x="161" y="174" class="t t-s t-m" text-anchor="middle">tres constantes y la de Skolem;</text>
+<text x="161" y="190" class="t t-s t-m" text-anchor="middle">no hay funciones: 4 términos</text>
+<text x="161" y="222" class="t t-s t-b" text-anchor="middle">H = {alma, benito, celia, k}</text>
+<rect x="322" y="16" width="462" height="236" rx="12" class="caja"/>
+<text x="338" y="40" class="t t-xs t-b k-tra">LA RONDA DE LA JUNTA: UNIVERSO INFINITO</text>
+<rect x="340" y="56" width="132" height="30" rx="8" class="c-red"/><text x="406" y="76" class="t t-s t-b t-mono" text-anchor="middle">alma</text>
+<rect x="488" y="56" width="132" height="30" rx="8" class="c-red"/><text x="554" y="76" class="t t-s t-b t-mono" text-anchor="middle">benito</text>
+<rect x="636" y="56" width="132" height="30" rx="8" class="c-red"/><text x="702" y="76" class="t t-s t-b t-mono" text-anchor="middle">celia</text>
+<path d="M406 88L406 104" class="ln" marker-end="url(#c7d3-m)"/><path d="M554 88L554 104" class="ln" marker-end="url(#c7d3-m)"/><path d="M702 88L702 104" class="ln" marker-end="url(#c7d3-m)"/>
+<rect x="340" y="106" width="132" height="30" rx="8" class="c-tra"/><text x="406" y="126" class="t t-s t-b t-mono" text-anchor="middle">der(alma)</text>
+<rect x="488" y="106" width="132" height="30" rx="8" class="c-tra"/><text x="554" y="126" class="t t-s t-b t-mono" text-anchor="middle">der(benito)</text>
+<rect x="636" y="106" width="132" height="30" rx="8" class="c-tra"/><text x="702" y="126" class="t t-s t-b t-mono" text-anchor="middle">der(celia)</text>
+<path d="M406 138L406 154" class="ln" marker-end="url(#c7d3-m)"/><path d="M554 138L554 154" class="ln" marker-end="url(#c7d3-m)"/><path d="M702 138L702 154" class="ln" marker-end="url(#c7d3-m)"/>
+<rect x="340" y="156" width="132" height="30" rx="8" class="c-tra"/><text x="406" y="176" class="t t-s t-b t-mono" text-anchor="middle">der(der(alma))</text>
+<rect x="488" y="156" width="132" height="30" rx="8" class="c-tra"/><text x="554" y="176" class="t t-s t-b t-mono" text-anchor="middle">der(der(benito))</text>
+<rect x="636" y="156" width="132" height="30" rx="8" class="c-tra"/><text x="702" y="176" class="t t-s t-b t-mono" text-anchor="middle">der(der(celia))</text>
+<path d="M406 188L406 204" class="ln ln-d"/><path d="M554 188L554 204" class="ln ln-d"/><path d="M702 188L702 204" class="ln ln-d"/>
+<text x="406" y="220" class="t t-b" text-anchor="middle">…</text><text x="554" y="220" class="t t-b" text-anchor="middle">…</text><text x="702" y="220" class="t t-b" text-anchor="middle">…</text>
+<text x="553" y="242" class="t t-s t-m" text-anchor="middle">cada nivel aplica der una vez más: nunca termina</text>
+<text x="16" y="290" class="t t-xs t-b k-red">UNA CLÁUSULA Y TRES DE SUS INSTANCIAS BASE</text>
+<rect x="16" y="302" width="300" height="34" rx="8" class="caja"/><text x="166" y="324" class="t t-s t-b t-mono" text-anchor="middle">R₂ = {¬Acusa(x,y), Cab(x), Cab(y)}</text>
+<path d="M318 319L370 319" class="ln" marker-end="url(#c7d3-m)"/>
+<text x="344" y="310" class="t t-s t-m" text-anchor="middle">x, y ∈ H</text>
+<rect x="374" y="296" width="410" height="30" rx="8" class="c-red" style="stroke-width:2"/><text x="579" y="316" class="t t-s t-b t-mono" text-anchor="middle">{¬Acusa(celia,benito), Cab(celia), Cab(benito)}</text>
+<rect x="374" y="334" width="410" height="30" rx="8" class="caja"/><text x="579" y="354" class="t t-s t-mono" text-anchor="middle">{¬Acusa(alma,alma), Cab(alma), Cab(alma)}</text>
+<rect x="374" y="372" width="410" height="30" rx="8" class="caja"/><text x="579" y="392" class="t t-s t-mono" text-anchor="middle">{¬Acusa(k,celia), Cab(k), Cab(celia)}</text>
+<text x="579" y="424" class="t t-s t-m" text-anchor="middle">… y 13 más: 4 × 4 = 16 instancias. La destacada es la que usa la refutación.</text>
+</svg></div><figcaption><b>El universo de Herbrand.</b> A la izquierda, el del acertijo: cuatro términos, las tres constantes y la constante de Skolem <span class="math">k</span>. A la derecha, el de la ronda de la junta: un árbol que empieza en <span class="math">\mathsf{alma}</span> y crece aplicando <span class="math">\mathrm{der}</span> una y otra vez, sin terminar. Abajo, una cláusula con variables, <span class="math">R_2</span>, y tres de sus instancias base: la que usa la refutación aparece en azul.</figcaption></figure><div class="enunciado enunciado-teorema" id="c7-herbrand"><p class="enunciado-t"><b>Teorema 7.8</b> <span class="nombre">(Herbrand)</span></p><p>Un conjunto <span class="math">S</span> de cláusulas es insatisfacible si y solo si algún conjunto finito de instancias base de cláusulas de <span class="math">S</span> es insatisfacible como conjunto de cláusulas proposicionales (cada átomo base, una variable).</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-herbrand">Teorema 7.8</a></summary><p>(<span class="math">\Leftarrow</span>) Cada instancia base es consecuencia de su cláusula, porque las variables de una cláusula se leen universales. Si un modelo satisficiera <span class="math">S</span>, satisfaría todas las instancias, y estas no tendrían un subconjunto insatisfacible.</p><p>(<span class="math">\Rightarrow</span>) Supongamos que todo conjunto finito de instancias base es satisfacible. Por la compacidad proposicional (capítulo 6), el conjunto <span class="math">G</span> de <b>todas</b> las instancias base es satisfacible: hay una valuación <span class="math">v</span> de los átomos base que las hace verdaderas. Definimos la estructura de Herbrand <span class="math">\mathcal{H}</span> en la que un átomo base es verdadero si y solo si <span class="math">v</span> lo hace verdadero. Sea <span class="math">C</span> una cláusula de <span class="math">S</span> con variables <span class="math">\vec x</span>. En <span class="math">\mathcal{H}</span>, el dominio es <span class="math">H_S</span> y cada término se interpreta como sí mismo, así que asignar a <span class="math">\vec x</span> los términos <span class="math">\vec t</span> hace que <span class="math">C</span> valga lo mismo que su instancia <span class="math">C[\vec t/\vec x]</span>, que <span class="math">v</span> satisface. Entonces <span class="math">\mathcal{H} \models \forall \vec x\, C</span> para cada <span class="math">C \in S</span>, y <span class="math">S</span> es satisfacible. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El teorema da un procedimiento: generar instancias base cada vez más grandes y probar cada lote con un método proposicional. Paul Gilmore lo programó en 1960. Para el acertijo bastan cinco instancias:</p><div class="math-display">A_3[\mathsf{alma}/x], \quad R_2[\mathsf{celia}/x, \mathsf{benito}/y], \quad R_1[\mathsf{benito}/x, \mathsf{alma}/y],</div><p>más los hechos <span class="math">\mathrm{Est}(\mathsf{alma})</span>, <span class="math">\mathrm{Acusa}(\mathsf{celia}, \mathsf{benito})</span> y <span class="math">\mathrm{Acusa}(\mathsf{benito}, \mathsf{alma})</span>, y la negación de lo que se quiere probar, <span class="math">\neg \mathrm{Cab}(\mathsf{celia})</span>. El problema es encontrarlas: con un símbolo de función el universo es infinito, y generar a ciegas se vuelve inútil muy pronto. Hace falta elegir las instancias <b>mientras</b> se resuelve, y para eso está la unificación.</p></div></section>
+<section><h2>Unificación y el unificador más general de Robinson (1965)</h2><div class="prose"><p>Para resolver <span class="math">\neg \mathrm{Cab}(\mathsf{celia})</span> con <span class="math">R_2 = \{\neg \mathrm{Acusa}(x, y), \mathrm{Cab}(x), \mathrm{Cab}(y)\}</span> no hay que probar instancias al azar: basta preguntar qué valor de <span class="math">x</span> hace iguales <span class="math">\mathrm{Cab}(x)</span> y <span class="math">\mathrm{Cab}(\mathsf{celia})</span>. La respuesta, <span class="math">x := \mathsf{celia}</span>, es un <b>unificador</b> (<i>unifier</i>).</p></div><div class="analogia"><b>Imagínalo así</b><p>Dos formularios con casilleros en blanco: uno dice «Acusa( \_\_ , alma)» y el otro «Acusa(benito, \_\_ )». Unificarlos es llenar los casilleros en blanco de los dos con lo mínimo necesario para que queden idénticos: «benito» en el primero y «alma» en el segundo. Llenar de más también los iguala, pero quita generalidad.</p></div><div class="prose"><p>Una <b>sustitución</b> (<i>substitution</i>) <span class="math">\sigma = \{x_1 \mapsto t_1, \ldots, x_n \mapsto t_n\}</span> reemplaza a la vez cada variable <span class="math">x_i</span> por el término <span class="math">t_i</span>; <span class="math">t\sigma</span> es el resultado de aplicarla a <span class="math">t</span>. La <b>composición</b> <span class="math">\sigma\theta</span> aplica primero <span class="math">\sigma</span> y después <span class="math">\theta</span>.</p></div><div class="enunciado enunciado-definicion" id="c7-def-mgu"><p class="enunciado-t"><b>Definición 7.9</b> <span class="nombre">(unificador más general)</span></p><p>Un <b>unificador</b> de las ecuaciones <span class="math">s_1 \doteq t_1, \ldots, s_n \doteq t_n</span> es una sustitución <span class="math">\sigma</span> con <span class="math">s_i\sigma = t_i\sigma</span> para todo <span class="math">i</span>. Un unificador <span class="math">\sigma</span> es <b>más general</b> (<i>most general unifier</i>, mgu) si todo unificador <span class="math">\theta</span> se escribe como <span class="math">\theta = \sigma\lambda</span> para alguna sustitución <span class="math">\lambda</span>.</p></div><div class="prose"><p>Para <span class="math">\mathrm{Acusa}(x, \mathsf{alma}) \doteq \mathrm{Acusa}(\mathsf{benito}, y)</span>, el mgu es <span class="math">\{x \mapsto \mathsf{benito}, y \mapsto \mathsf{alma}\}</span>. Para <span class="math">\mathrm{Cab}(x) \doteq \mathrm{Cab}(y)</span>, <span class="math">\{x \mapsto \mathsf{alma}, y \mapsto \mathsf{alma}\}</span> es un unificador, pero no el más general: <span class="math">\{x \mapsto y\}</span> lo es, y el primero se obtiene de él componiendo con <span class="math">\{y \mapsto \mathsf{alma}\}</span>.</p><p>John Alan Robinson publicó en 1965 el primer algoritmo de unificación, junto con la regla de resolución. Esta es la versión de Alberto Martelli y Ugo Montanari (1982), que aplica a un conjunto de ecuaciones la primera regla que corresponda hasta que ninguna se aplique:</p><ol class="steps"><li><span><b>Borrar</b> (<i>delete</i>): <span class="math">t \doteq t</span> se quita.</span></li><li><span><b>Descomponer</b> (<i>decompose</i>): <span class="math">f(s_1, \ldots, s_n) \doteq f(t_1, \ldots, t_n)</span> se reemplaza por <span class="math">s_1 \doteq t_1, \ldots, s_n \doteq t_n</span>.</span></li><li><span><b>Choque</b> (<i>conflict</i>): <span class="math">f(\ldots) \doteq g(\ldots)</span> con <span class="math">f \neq g</span>, o con distinta aridad: <b>falla</b>.</span></li><li><span><b>Orientar</b> (<i>swap</i>): <span class="math">t \doteq x</span>, con <span class="math">t</span> que no es variable, pasa a <span class="math">x \doteq t</span>.</span></li><li><span><b>Eliminar</b> (<i>eliminate</i>): <span class="math">x \doteq t</span>, con <span class="math">x</span> que no aparece en <span class="math">t</span> y sí en otras ecuaciones: se aplica <span class="math">\{x \mapsto t\}</span> a todas las demás.</span></li><li><span><b>Prueba de ocurrencia</b> (<i>occurs check</i>): <span class="math">x \doteq t</span> con <span class="math">x</span> dentro de <span class="math">t</span> y <span class="math">t \neq x</span>: <b>falla</b>.</span></li></ol><p>Si no falla, termina en un conjunto <b>resuelto</b> <span class="math">\{x_1 \doteq t_1, \ldots, x_n \doteq t_n\}</span>, con variables <span class="math">x_i</span> distintas que no aparecen en ningún <span class="math">t_j</span>, y ese conjunto, leído como sustitución, es el mgu.</p></div><figure class="fig fig-flujo" id="07-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:760px" role="img" aria-label="El algoritmo de unificación de Martelli y Montanari. A la izquierda, el bucle: se toma una ecuación y, según su forma, se borra, se descompone, se orienta, se elimina la variable, o se falla por choque de símbolos o por la prueba de ocurrencia; cuando ninguna regla se aplica, el conjunto resuelto es el unificador más general. A la derecha, dos corridas: Acusa(x, alma) con Acusa(benito, y) da x igual a benito e y igual a alma; f(x, g(x)) con f(g(y), y) falla por la prueba de ocurrencia.">
+<defs><marker id="c7d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="16" y="16" width="380" height="36" rx="8" class="c-tra"/><text x="206" y="39" class="t t-b" text-anchor="middle">E: el conjunto de ecuaciones</text>
+<path d="M206 54L206 70" class="ln" marker-end="url(#c7d4-m)"/>
+<rect x="16" y="72" width="380" height="34" rx="8" class="caja"/><text x="206" y="94" class="t t-s t-b" text-anchor="middle">toma una ecuación s ≐ t y mira su forma</text>
+<path d="M206 108L206 122" class="ln" marker-end="url(#c7d4-m)"/>
+<text x="20" y="138" class="t t-xs t-b t-m">SI LA ECUACIÓN ES…</text><text x="214" y="138" class="t t-xs t-b t-m">…SE APLICA</text>
+<rect x="16" y="146" width="186" height="34" rx="8" class="caja"/><text x="109" y="168" class="t t-s t-mono" text-anchor="middle">t ≐ t</text>
+<rect x="210" y="146" width="186" height="34" rx="8" class="c-red"/><text x="303" y="168" class="t t-s t-b" text-anchor="middle">1. borrar: se quita</text>
+<rect x="16" y="188" width="186" height="34" rx="8" class="caja"/><text x="109" y="210" class="t t-s t-mono" text-anchor="middle">f(s₁…sₙ) ≐ f(t₁…tₙ)</text>
+<rect x="210" y="188" width="186" height="34" rx="8" class="c-red"/><text x="303" y="210" class="t t-s t-b" text-anchor="middle">2. descomponer: sᵢ ≐ tᵢ</text>
+<rect x="16" y="230" width="186" height="34" rx="8" class="caja"/><text x="109" y="252" class="t t-s t-mono" text-anchor="middle">f(…) ≐ g(…), f ≠ g</text>
+<rect x="210" y="230" width="186" height="34" rx="8" class="caja s-warm" style="stroke-width:2"/><text x="303" y="252" class="t t-s t-b k-warm" text-anchor="middle">3. choque: FALLA</text>
+<rect x="16" y="272" width="186" height="34" rx="8" class="caja"/><text x="109" y="294" class="t t-s t-mono" text-anchor="middle">t ≐ x, t no variable</text>
+<rect x="210" y="272" width="186" height="34" rx="8" class="c-red"/><text x="303" y="294" class="t t-s t-b" text-anchor="middle">4. orientar: x ≐ t</text>
+<rect x="16" y="314" width="186" height="34" rx="8" class="caja"/><text x="109" y="336" class="t t-s t-mono" text-anchor="middle">x ≐ t, x fuera de t</text>
+<rect x="210" y="314" width="186" height="34" rx="8" class="c-red"/><text x="303" y="330" class="t t-s t-b" text-anchor="middle">5. eliminar: aplicar</text><text x="303" y="343" class="t t-s t-b" text-anchor="middle">{x ↦ t} a las demás</text>
+<rect x="16" y="356" width="186" height="34" rx="8" class="caja"/><text x="109" y="378" class="t t-s t-mono" text-anchor="middle">x ≐ t, x dentro de t</text>
+<rect x="210" y="356" width="186" height="34" rx="8" class="caja s-warm" style="stroke-width:2"/><text x="303" y="378" class="t t-s t-b k-warm" text-anchor="middle">6. ocurrencia: FALLA</text>
+<path d="M398 163L414 163L414 34L398 34" class="ln" marker-end="url(#c7d4-m)"/>
+<path d="M398 205L414 205" class="ln"/><path d="M398 289L414 289" class="ln"/><path d="M398 331L414 331L414 205" class="ln"/>
+<text x="420" y="110" class="t t-s t-m" transform="rotate(90 420 110)">repetir</text>
+<path d="M206 392L206 420" class="ln" marker-end="url(#c7d4-m)"/>
+<rect x="16" y="422" width="380" height="50" rx="8" class="c-enl"/><text x="206" y="443" class="t t-s t-b" text-anchor="middle">ninguna regla se aplica: conjunto resuelto</text><text x="206" y="461" class="t t-s t-mono" text-anchor="middle">{x₁ ≐ t₁, …, xₙ ≐ tₙ} es el mgu</text>
+<rect x="452" y="16" width="432" height="196" rx="12" class="caja"/>
+<text x="468" y="40" class="t t-xs t-b k-enl">CORRIDA 1: TERMINA</text>
+<text x="468" y="64" class="t t-s t-mono">{Acusa(x, alma) ≐ Acusa(benito, y)}</text>
+<text x="468" y="88" class="t t-s t-m">2. descomponer</text><text x="580" y="88" class="t t-s t-mono">{x ≐ benito, alma ≐ y}</text>
+<text x="468" y="112" class="t t-s t-m">4. orientar</text><text x="580" y="112" class="t t-s t-mono">{x ≐ benito, y ≐ alma}</text>
+<text x="468" y="136" class="t t-s t-m">resuelto</text><text x="580" y="136" class="t t-s t-mono">ninguna regla se aplica</text>
+<rect x="468" y="152" width="400" height="40" rx="8" class="c-enl"/><text x="668" y="177" class="t t-s t-b t-mono" text-anchor="middle">mgu = {x ↦ benito, y ↦ alma}</text>
+<rect x="452" y="228" width="432" height="244" rx="12" class="caja"/>
+<text x="468" y="252" class="t t-xs t-b k-warm">CORRIDA 2: FALLA</text>
+<text x="468" y="276" class="t t-s t-mono">{f(x, g(x)) ≐ f(g(y), y)}</text>
+<text x="468" y="300" class="t t-s t-m">2. descomponer</text><text x="580" y="300" class="t t-s t-mono">{x ≐ g(y), g(x) ≐ y}</text>
+<text x="468" y="324" class="t t-s t-m">4. orientar</text><text x="580" y="324" class="t t-s t-mono">{x ≐ g(y), y ≐ g(x)}</text>
+<text x="468" y="348" class="t t-s t-m">5. eliminar x</text><text x="580" y="348" class="t t-s t-mono">{x ≐ g(y), y ≐ g(g(y))}</text>
+<text x="468" y="372" class="t t-s t-m">6. ocurrencia</text><text x="580" y="372" class="t t-s t-mono">y aparece dentro de g(g(y))</text>
+<rect x="468" y="390" width="400" height="40" rx="8" class="caja s-warm" style="stroke-width:2"/><text x="668" y="415" class="t t-s t-b k-warm" text-anchor="middle">FALLA: no hay unificador</text>
+<text x="668" y="456" class="t t-s t-m" text-anchor="middle">Sin la prueba, Prolog ligaría y a un término infinito.</text>
+</svg></div><figcaption><b>El algoritmo de unificación, paso a paso.</b> A la izquierda, el bucle: tomar una ecuación, preguntar de qué forma es y aplicar la regla que corresponde; las dos salidas rojas son las fallas (choque de símbolos y prueba de ocurrencia) y la verde es el conjunto resuelto. A la derecha, dos corridas: <span class="math">\mathrm{Acusa}(x, \mathsf{alma}) \doteq \mathrm{Acusa}(\mathsf{benito}, y)</span> termina en <span class="math">\{x \mapsto \mathsf{benito}, y \mapsto \mathsf{alma}\}</span> después de descomponer; <span class="math">f(x, g(x)) \doteq f(g(y), y)</span> falla en la prueba de ocurrencia, porque pediría <span class="math">y = g(g(y))</span>.</figcaption></figure><div class="enunciado enunciado-teorema" id="c7-unificacion"><p class="enunciado-t"><b>Teorema 7.10</b> <span class="nombre">(corrección del algoritmo de unificación)</span></p><p>Para todo conjunto finito de ecuaciones <span class="math">E</span>, el algoritmo termina. Si <span class="math">E</span> tiene unificador, termina en un conjunto resuelto que es un mgu de <span class="math">E</span>; si no lo tiene, falla.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-unificacion">Teorema 7.10</a></summary><p><b>Invariante.</b> Cada regla que no falla conserva el conjunto de unificadores. Para borrar, descomponer y orientar es inmediato: <span class="math">f(\vec s)\theta = f(\vec t)\theta</span> si y solo si <span class="math">s_i\theta = t_i\theta</span> para cada <span class="math">i</span>. Para eliminar: si <span class="math">\theta</span> unifica <span class="math">x \doteq t</span>, entonces <span class="math">x\theta = t\theta</span>, y aplicar primero <span class="math">\{x \mapsto t\}</span> no cambia lo que <span class="math">\theta</span> hace con las demás ecuaciones; la recíproca es igual.</p><p><b>Las fallas son legítimas.</b> Ninguna sustitución hace iguales dos términos que empiezan con símbolos distintos. Si <span class="math">x</span> aparece estrictamente dentro de <span class="math">t</span>, el término <span class="math">t\theta</span> es más largo que <span class="math">x\theta</span> para toda <span class="math">\theta</span>, y no pueden ser iguales.</p><p><b>Terminación.</b> A cada conjunto le asignamos la terna <span class="math">(n_1, n_2, n_3)</span>: <span class="math">n_1</span> es el número de variables que no están <b>resueltas</b> (una variable está resuelta si aparece una sola vez, como lado izquierdo de una ecuación <span class="math">x \doteq t</span> con <span class="math">x</span> fuera de <span class="math">t</span>); <span class="math">n_2</span>, el total de símbolos de los lados izquierdos y derechos; <span class="math">n_3</span>, el número de ecuaciones de la forma <span class="math">t \doteq x</span> con <span class="math">t</span> que no es variable. Eliminar resuelve una variable y no crea variables nuevas: baja <span class="math">n_1</span>. Borrar y descomponer no aumentan <span class="math">n_1</span> y bajan <span class="math">n_2</span>. Orientar no cambia <span class="math">n_1</span> ni <span class="math">n_2</span> y baja <span class="math">n_3</span>. En el orden lexicográfico la terna siempre baja, y ese orden no tiene cadenas descendentes infinitas.</p><p><b>Resultado.</b> Si ninguna regla se aplica y no hubo falla, el conjunto está resuelto, y su sustitución <span class="math">\sigma</span> lo unifica. Si <span class="math">\theta</span> es otro unificador, como <span class="math">x_i\theta = t_i\theta</span> para cada ecuación, se cumple <span class="math">\theta = \sigma\theta</span>, así que <span class="math">\sigma</span> es más general. Por el invariante, eso vale para el <span class="math">E</span> original. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La prueba de ocurrencia cuesta: hay que recorrer <span class="math">t</span> cada vez. Prolog, por velocidad, <b>no la hace</b> por omisión: en SWI-Prolog, <code>X = f(X)</code> tiene éxito y crea un término cíclico; el estándar ISO ofrece <code>unify_with_occurs_check/2</code>. Mike Paterson y Mark Wegman publicaron en 1978 un algoritmo de tiempo lineal.</p></div><div class="lab" id="07-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El unificador paso a paso: escribe dos términos y mira las sustituciones, o la falla por la prueba de ocurrencia</h3></div><p class="hint">Escribe dos términos o elige un ejemplo. Las variables empiezan con mayúscula, como en Prolog: <code>X</code>, <code>Y</code>, <code>Z</code>; las constantes y funciones, con minúscula. Pulsa «Paso» y mira qué regla se aplica y cómo cambia el conjunto de ecuaciones. Prueba <code>f(X, g(X))</code> con <code>f(g(Y), Y)</code> y apaga la prueba de ocurrencia: el laboratorio muestra la ligadura cíclica que dejaría Prolog.</p><style>
+[id="07-lab-2"] .c7l2-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+[id="07-lab-2"] .c7l2-in label{display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="07-lab-2"] .c7l2-in input[type=text]{font:500 .95rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:0}
+[id="07-lab-2"] .c7l2-chk{display:flex;align-items:center;gap:8px;font:500 .88rem var(--f-display)}
+[id="07-lab-2"] .c7l2-arb{overflow-x:auto;background:var(--paper);border-radius:8px}
+[id="07-lab-2"] .c7l2-arb svg{display:block;margin:0 auto;height:auto;max-width:none}
+[id="07-lab-2"] .c7l2-pasos{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:500 .84rem var(--f-mono)}
+[id="07-lab-2"] .c7l2-pasos li{padding:6px 8px;border-radius:6px;background:var(--paper);overflow-x:auto}
+[id="07-lab-2"] .c7l2-pasos li b{font-family:var(--f-display);color:var(--c-tra)}
+[id="07-lab-2"] .c7l2-pasos li.mal b{color:var(--warm)}
+[id="07-lab-2"] .c7l2-pasos li.bien b{color:var(--good)}
+</style>
+<div class="opciones">
+  <label>Ejemplo
+    <select id="c7l2-ej">
+      <option value="0">acusa(X, alma) con acusa(benito, Y)</option>
+      <option value="1">f(X, g(X)) con f(g(Y), Y)</option>
+      <option value="2">g(X, f(Y), Y) con g(f(Z), f(f(W)), Z)</option>
+      <option value="3">p(X, X) con p(alma, benito)</option>
+      <option value="4">cab(X) con acusa(X, Y)</option>
+      <option value="5">X con f(X)</option>
+      <option value="6">cab(der(X)) con cab(der(der(alma)))</option>
+    </select>
+  </label>
+</div>
+<div class="c7l2-in">
+  <label>Primer término <input type="text" id="c7l2-s" spellcheck="false" autocomplete="off"></label>
+  <label>Segundo término <input type="text" id="c7l2-t" spellcheck="false" autocomplete="off"></label>
+</div>
+<label class="c7l2-chk"><input type="checkbox" id="c7l2-oc" checked> Hacer la prueba de ocurrencia</label>
+<div class="btns">
+  <button type="button" id="c7l2-paso">Paso</button>
+  <button type="button" id="c7l2-todo">Hasta el final</button>
+  <button type="button" id="c7l2-rei">Reiniciar</button>
+</div>
+<div class="c7l2-arb" id="c7l2-arb" aria-label="Los dos términos como árboles, con las variables ligadas hasta ahora"></div>
+<div class="readout texto" id="c7l2-out" aria-live="polite"></div>
+<ol class="c7l2-pasos" id="c7l2-pasos" aria-label="Pasos del algoritmo"></ol>
+<p class="hint">Las variables empiezan con mayúscula, como en Prolog (X, Y, Z, W); las constantes y funciones, con minúscula. Cada paso aplica la primera regla que corresponda a la primera ecuación pendiente.</p></div></section>
+<section><h2>Resolución de primer orden y sus estrategias</h2><div class="prose"><p>Con la unificación, la regla se levanta a primer orden. Antes de resolver, se renombran las variables para que las dos cláusulas no compartan ninguna.</p></div><div class="enunciado enunciado-definicion" id="c7-def-res-po"><p class="enunciado-t"><b>Definición 7.11</b> <span class="nombre">(resolución binaria y factorización)</span></p><p>Sean <span class="math">C_1 = C \cup \{L_1\}</span> y <span class="math">C_2 = D \cup \{\neg L_2\}</span> cláusulas sin variables en común, con <span class="math">L_1</span> y <span class="math">L_2</span> átomos unificables y mgu <span class="math">\sigma</span>. Su <b>resolvente</b> es <span class="math">(C \cup D)\sigma</span>. Si dos literales <span class="math">L, L'</span> de una misma cláusula <span class="math">C</span> tienen mgu <span class="math">\sigma</span>, la cláusula <span class="math">C\sigma</span> es un <b>factor</b> (<i>factor</i>) de <span class="math">C</span>.</p></div><div class="prose"><p>La factorización hace falta. Con <span class="math">\{P(x), P(y)\}</span> y <span class="math">\{\neg P(u), \neg P(v)\}</span>, que juntas son insatisfacibles, toda resolvente binaria tiene dos literales, y nunca se llega a <span class="math">\square</span> sin antes fundir los dos literales de una cláusula en uno.</p></div><div class="enunciado enunciado-lema" id="c7-levantamiento"><p class="enunciado-t"><b>Lema 7.12</b> <span class="nombre">(levantamiento)</span></p><p>Si <span class="math">C'_1</span> y <span class="math">C'_2</span> son instancias base de <span class="math">C_1</span> y <span class="math">C_2</span>, y <span class="math">R'</span> es una resolvente proposicional de <span class="math">C'_1</span> y <span class="math">C'_2</span>, entonces hay una resolvente <span class="math">R</span> de factores de <span class="math">C_1</span> y <span class="math">C_2</span> tal que <span class="math">R'</span> es una instancia de <span class="math">R</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-levantamiento">Lema 7.12</a></summary><p>Sean <span class="math">C'_i = C_i\theta_i</span> y sea <span class="math">L</span> el átomo base sobre el que se resuelve. Como <span class="math">C_1</span> y <span class="math">C_2</span> no comparten variables, <span class="math">\theta = \theta_1 \cup \theta_2</span> es una sola sustitución. Los literales de <span class="math">C_1</span> que <span class="math">\theta</span> manda a <span class="math">L</span> tienen a <span class="math">\theta</span> como unificador, así que tienen un mgu, y factorizar con él los funde en uno, <span class="math">L_1</span>; lo mismo con los de <span class="math">C_2</span> que van a <span class="math">\neg L</span>, fundidos en <span class="math">\neg L_2</span>. Ahora <span class="math">L_1\theta = L_2\theta = L</span>: <span class="math">\theta</span> unifica <span class="math">L_1</span> y <span class="math">L_2</span>, que tienen un mgu <span class="math">\sigma</span> con <span class="math">\theta = \sigma\lambda</span>. La resolvente <span class="math">R</span> sobre <span class="math">L_1</span> y <span class="math">L_2</span> cumple <span class="math">R\lambda = R'</span>, porque <span class="math">\theta</span> quita exactamente los literales que se resuelven y deja los demás como en <span class="math">R'</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-teorema" id="c7-robinson"><p class="enunciado-t"><b>Teorema 7.13</b> <span class="nombre">(Robinson, 1965)</span></p><p>Un conjunto <span class="math">S</span> de cláusulas de primer orden es insatisfacible si y solo si <span class="math">\square</span> se deriva de <span class="math">S</span> con resolución binaria y factorización.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c7-robinson">Teorema 7.13</a></summary><p>La corrección es la del caso proposicional: cada resolvente y cada factor son consecuencia de sus padres. Para la completitud, si <span class="math">S</span> es insatisfacible, por Herbrand (<a class="ref" href="#c7-herbrand">Teorema 7.8</a>) hay un conjunto finito de instancias base insatisfacible, y por <a class="ref" href="#c7-completitud">Teorema 7.4</a> hay una refutación proposicional desde ellas. Con el lema de levantamiento, paso a paso desde las hojas, cada cláusula de esa refutación es instancia de una cláusula derivable desde <span class="math">S</span>. La última es <span class="math">\square</span>, y la única cláusula que tiene a <span class="math">\square</span> como instancia es <span class="math">\square</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Ahora sí, la refutación de primer orden de «Celia es caballero». Agregamos <span class="math">\neg \mathrm{Cab}(\mathsf{celia})</span> a las cláusulas de la ecuación <a class="ref" href="#eq:c7-clausal">(7.2)</a>:</p><ol class="steps"><li><span><span class="math">\neg \mathrm{Cab}(\mathsf{celia})</span> con <span class="math">R_2</span>, mgu <span class="math">\{x \mapsto \mathsf{celia}\}</span>: <span class="math">\{\neg \mathrm{Acusa}(\mathsf{celia}, y), \mathrm{Cab}(y)\}</span>.</span></li><li><span>Con <span class="math">\mathrm{Acusa}(\mathsf{celia}, \mathsf{benito})</span>, mgu <span class="math">\{y \mapsto \mathsf{benito}\}</span>: <span class="math">\{\mathrm{Cab}(\mathsf{benito})\}</span>.</span></li><li><span>Con <span class="math">R_1</span> (renombrada), mgu <span class="math">\{x \mapsto \mathsf{benito}\}</span>: <span class="math">\{\neg \mathrm{Acusa}(\mathsf{benito}, y), \neg \mathrm{Cab}(y)\}</span>.</span></li><li><span>Con <span class="math">\mathrm{Acusa}(\mathsf{benito}, \mathsf{alma})</span>: <span class="math">\{\neg \mathrm{Cab}(\mathsf{alma})\}</span>.</span></li><li><span>Aparte, <span class="math">A_3</span> con <span class="math">\mathrm{Est}(\mathsf{alma})</span>, mgu <span class="math">\{x \mapsto \mathsf{alma}\}</span>: <span class="math">\{\mathrm{Cab}(\mathsf{alma}), \mathrm{Cab}(\mathsf{alma})\}</span>, que como conjunto ya es <span class="math">\{\mathrm{Cab}(\mathsf{alma})\}</span>: la factorización trivial.</span></li><li><span>Los pasos 4 y 5 dan <span class="math">\square</span>.</span></li></ol><p><span class="math">A_1</span> y <span class="math">A_2</span>, con la constante <span class="math">k</span>, no se usaron: no hace falta saber quién es el bribón del que habla Alma.</p></div><figure class="fig fig-esquema" id="07-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 540" style="min-width:720px" role="img" aria-label="Árbol de la refutación de primer orden de ¬Cab(celia). Con R2 y x igual a celia sale ¬Acusa(celia, y) o Cab(y); con Acusa(celia, benito) e y igual a benito sale Cab(benito); con R1 y x igual a benito sale ¬Acusa(benito, y) o ¬Cab(y); con Acusa(benito, alma) e y igual a alma sale ¬Cab(alma). Aparte, A3 con Est(alma) y x igual a alma da Cab(alma). ¬Cab(alma) y Cab(alma) dan la cláusula vacía.">
+<defs><marker id="c7d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">LAS ACUSACIONES: DE CELIA A BENITO Y DE BENITO A ALMA</text>
+<rect x="16" y="34" width="170" height="32" rx="8" class="c-apl"/><text x="101" y="55" class="t t-s t-b t-mono" text-anchor="middle">{¬Cab(celia)}</text>
+<rect x="216" y="34" width="290" height="32" rx="8" class="c-red"/><text x="361" y="55" class="t t-s t-b t-mono" text-anchor="middle">R₂ {¬Acusa(x,y), Cab(x), Cab(y)}</text>
+<path d="M101 68L150 112" class="ln" marker-end="url(#c7d5-m)"/><path d="M361 68L250 112" class="ln" marker-end="url(#c7d5-m)"/>
+<text x="290" y="96" class="t t-s t-b k-tra">x ↦ celia</text>
+<rect x="60" y="114" width="250" height="32" rx="8" class="c-tra"/><text x="185" y="135" class="t t-s t-b t-mono" text-anchor="middle">{¬Acusa(celia,y), Cab(y)}</text>
+<rect x="340" y="114" width="210" height="32" rx="8" class="c-red"/><text x="445" y="135" class="t t-s t-b t-mono" text-anchor="middle">Acusa(celia, benito)</text>
+<path d="M185 148L185 192" class="ln" marker-end="url(#c7d5-m)"/><path d="M445 148L230 192" class="ln" marker-end="url(#c7d5-m)"/>
+<text x="330" y="176" class="t t-s t-b k-tra">y ↦ benito</text>
+<rect x="100" y="194" width="170" height="32" rx="8" class="c-tra"/><text x="185" y="215" class="t t-s t-b t-mono" text-anchor="middle">{Cab(benito)}</text>
+<rect x="300" y="194" width="300" height="32" rx="8" class="c-red"/><text x="450" y="215" class="t t-s t-b t-mono" text-anchor="middle">R₁ {¬Acusa(x,y), ¬Cab(x), ¬Cab(y)}</text>
+<path d="M185 228L185 272" class="ln" marker-end="url(#c7d5-m)"/><path d="M450 228L240 272" class="ln" marker-end="url(#c7d5-m)"/>
+<text x="340" y="256" class="t t-s t-b k-tra">x ↦ benito</text>
+<rect x="50" y="274" width="270" height="32" rx="8" class="c-tra"/><text x="185" y="295" class="t t-s t-b t-mono" text-anchor="middle">{¬Acusa(benito,y), ¬Cab(y)}</text>
+<rect x="350" y="274" width="210" height="32" rx="8" class="c-red"/><text x="455" y="295" class="t t-s t-b t-mono" text-anchor="middle">Acusa(benito, alma)</text>
+<path d="M185 308L185 352" class="ln" marker-end="url(#c7d5-m)"/><path d="M455 308L230 352" class="ln" marker-end="url(#c7d5-m)"/>
+<text x="330" y="336" class="t t-s t-b k-tra">y ↦ alma</text>
+<rect x="100" y="354" width="170" height="32" rx="8" class="c-tra"/><text x="185" y="375" class="t t-s t-b t-mono" text-anchor="middle">{¬Cab(alma)}</text>
+<text x="604" y="22" class="t t-xs t-b k-red">EL DICHO DE ALMA</text>
+<rect x="720" y="194" width="124" height="32" rx="8" class="c-red"/><text x="782" y="215" class="t t-s t-b t-mono" text-anchor="middle">Est(alma)</text>
+<rect x="578" y="274" width="240" height="32" rx="8" class="c-red"/><text x="698" y="295" class="t t-s t-b t-mono" text-anchor="middle">A₃ {¬Est(x), Cab(x), Cab(alma)}</text>
+<path d="M698 308L698 352" class="ln" marker-end="url(#c7d5-m)"/><path d="M834 228L834 330L790 352" class="ln" marker-end="url(#c7d5-m)"/>
+<text x="716" y="336" class="t t-s t-b k-tra">x ↦ alma</text>
+<rect x="610" y="354" width="190" height="32" rx="8" class="c-tra"/><text x="705" y="375" class="t t-s t-b t-mono" text-anchor="middle">{Cab(alma)}</text>
+<text x="705" y="404" class="t t-s t-m" text-anchor="middle">los dos Cab(alma) se funden en uno</text>
+<path d="M185 388L420 452" class="ln" marker-end="url(#c7d5-m)"/><path d="M705 388L470 452" class="ln" marker-end="url(#c7d5-m)"/>
+<rect x="410" y="454" width="70" height="38" rx="8" class="caja s-warm" style="stroke-width:2"/>
+<text x="445" y="480" class="t t-b k-warm" text-anchor="middle" style="font-size:18px">□</text>
+<text x="445" y="520" class="t t-s t-b" text-anchor="middle">contradicción: Celia es caballero</text>
+<text x="16" y="520" class="t t-s t-m">En morado, el unificador de cada paso</text>
+</svg></div><figcaption><b>La refutación de primer orden.</b> El árbol de la refutación de <span class="math">\neg \mathrm{Cab}(\mathsf{celia})</span>, de arriba abajo. Cada resolvente lleva al costado, en morado, el unificador que la hizo posible. La rama de la izquierda sigue las acusaciones, de Celia a Benito y de Benito a Alma; la de la derecha deduce, desde el dicho de Alma, que ella es caballero. Las dos se encuentran en <span class="math">\square</span>.</figcaption></figure><div class="prose"><p>La resolución de primer orden es completa, pero no decide: si <span class="math">S</span> es satisfacible, la saturación puede no terminar nunca, porque el universo de Herbrand es infinito. Por el teorema de Church y Turing del capítulo 6, ningún método puede decidir la validez en primer orden; la demostración está en <a href="https://aaramirez.github.io/teoria-de-la-computacion/temario.html" target="_blank" rel="noopener">Teoría de la computación</a>. Lo que queda es buscar bien, y las <b>estrategias</b> (<i>strategies</i>) recortan la búsqueda sin perder completitud:</p><ul><li><b>Conjunto de soporte</b> (<i>set of support</i>), de Larry Wos, George Robinson y Daniel Carson (1965): toda resolución usa al menos una cláusula que viene de la negación de lo que se quiere probar. Si los axiomas son consistentes, sigue siendo completa.</li><li><b>Preferencia unitaria</b> (<i>unit preference</i>): primero las cláusulas unitarias.</li><li><b>Resolución lineal</b> (<i>linear resolution</i>): cada paso usa la resolvente anterior. Su versión para cláusulas de Horn, la resolución SLD, es el motor de Prolog del capítulo 8.</li><li><b>Resolución ordenada</b> (<i>ordered resolution</i>): solo sobre el literal mayor de cada cláusula, según un orden fijo.</li><li><b>Subsunción</b> (<i>subsumption</i>): se borra toda cláusula que otra más general ya implica.</li></ul><p>Demostradores como Vampire, E y Prover9 combinan estas estrategias con la <b>superposición</b> (<i>superposition</i>), una regla para la igualdad, y compiten cada año en la CASC sobre la biblioteca de problemas TPTP.</p></div><div class="caso"><b>Un caso real</b><p>En la década de 1930, Herbert Robbins propuso tres ecuaciones y preguntó si alcanzaban para definir el álgebra de Boole. Durante sesenta años nadie lo resolvió. En 1996, William McCune, del Laboratorio Nacional Argonne, dejó corriendo EQP, un demostrador de la familia de la resolución para ecuaciones, y tras unos ocho días encontró la demostración: toda álgebra de Robbins es booleana. Los matemáticos la revisaron a mano y la confirmaron: fue uno de los primeros problemas abiertos resueltos por un demostrador automático.</p></div><div class="ml"><b>En la práctica</b><p><b>Martillos para asistentes de demostración.</b> Quien formaliza matemática en Isabelle, un asistente de demostración como los del capítulo 13, puede escribir <code>sledgehammer</code> en cualquier meta pendiente. La herramienta traduce la meta y cientos de lemas a primer orden, los manda a demostradores como Vampire y E, y, si alguno encuentra una refutación, la reconstruye dentro de Isabelle para que el núcleo la verifique. La resolución busca y el asistente pone la garantía: es lo que hoy se llama un <b>martillo</b> (<i>hammer</i>).</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c7-ejr-1"><p class="enunciado-t"><b>Ejercicio 7.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Escribe el conjunto de cláusulas de la variante del acertijo en la que Celia dice «Alma miente» en lugar de «Benito miente», y decide por resolución si Celia es caballero.</p></div><details class="pista"><summary>Pista</summary><p>El dicho de Celia ahora es <span class="math">c \leftrightarrow \neg a</span>. Usa <span class="math">\{a\}</span>, que no cambia.</p></details><details class="solucion"><summary>Solución</summary><p>Celia aporta <span class="math">\{\neg c, \neg a\}</span> y <span class="math">\{a, c\}</span>. Con <span class="math">\{a\}</span> y <span class="math">\{\neg c, \neg a\}</span> sale <span class="math">\{\neg c\}</span>: Celia es bribona. Para confirmar que no es caballero, agrega <span class="math">\{c\}</span> y resuelve con <span class="math">\{\neg c\}</span>: <span class="math">\square</span>.</p></details><div class="ejercicio" id="c7-ejr-2"><p class="enunciado-t"><b>Ejercicio 7.2</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Calcula, con las reglas de Martelli y Montanari, el mgu de <span class="math">g(x, f(y), y) \doteq g(f(z), f(f(w)), z)</span>, o explica por qué falla.</p></div><details class="pista"><summary>Pista</summary><p>Descompón primero; después elimina <span class="math">x</span> y orienta lo que haga falta.</p></details><details class="solucion"><summary>Solución</summary><p>Descomponer da <span class="math">x \doteq f(z)</span>, <span class="math">f(y) \doteq f(f(w))</span> e <span class="math">y \doteq z</span>. La segunda se descompone en <span class="math">y \doteq f(w)</span>. Eliminar <span class="math">y</span> con <span class="math">y \doteq f(w)</span> cambia la tercera a <span class="math">f(w) \doteq z</span>, que se orienta como <span class="math">z \doteq f(w)</span>; eliminar <span class="math">z</span> cambia la primera a <span class="math">x \doteq f(f(w))</span>. El mgu es <span class="math">\{x \mapsto f(f(w)), y \mapsto f(w), z \mapsto f(w)\}</span>.</p></details><div class="ejercicio" id="c7-ejr-3"><p class="enunciado-t"><b>Ejercicio 7.3</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Demuestra que la resolución proposicional sin tautologías sigue siendo completa por refutación: si <span class="math">S</span> es insatisfacible, hay una refutación en la que ninguna cláusula contiene a la vez <span class="math">p</span> y <span class="math">\neg p</span>.</p></div><details class="pista"><summary>Pista</summary><p>Revisa la demostración de <a class="ref" href="#c7-completitud">Teorema 7.4</a>: ¿alguna vez necesita una resolvente tautológica?</p></details><details class="solucion"><summary>Solución</summary><p>Por inducción, como en el teorema. Si una refutación de <span class="math">S|_p</span> usa solo cláusulas no tautológicas, al devolver <span class="math">\neg p</span> a las cláusulas que lo perdieron, ninguna se vuelve tautología: una cláusula de <span class="math">S|_p</span> no contiene <span class="math">p</span> (las que lo contenían se borraron), así que agregarle <span class="math">\neg p</span> no crea un par opuesto. Lo mismo para <span class="math">S|_{\neg p}</span>, y el último paso resuelve <span class="math">\{p\}</span> con <span class="math">\{\neg p\}</span>.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>La resolución tiene una sola regla: de <span class="math">C \cup \{p\}</span> y <span class="math">D \cup \{\neg p\}</span> se deduce <span class="math">C \cup D</span>. Sirve para refutar: un conjunto finito de cláusulas es insatisfacible si y solo si la saturación produce la cláusula vacía. En primer orden, la skolemización lleva las fórmulas a cláusulas conservando la satisfacibilidad, Herbrand reduce todo a un conjunto finito de instancias base y la unificación las elige sobre la marcha, con el unificador más general. Así se demostró, sin ingenio, que Celia es caballero. Para demostrar algo, se niega y se busca la contradicción con una sola regla.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuál es la resolvente de <span class="math">\{a, \neg b, c\}</span> y <span class="math">\{b, \neg c\}</span>?</summary><p>Hay dos posibles: sobre <span class="math">b</span> da <span class="math">\{a, c, \neg c\}</span> y sobre <span class="math">c</span> da <span class="math">\{a, \neg b, b\}</span>. Las dos son tautologías. Resolver sobre <span class="math">b</span> y <span class="math">c</span> a la vez no vale: daría <span class="math">\{a\}</span>, que no es consecuencia.</p></details><details><summary>¿Por qué el dicho de Alma produce la cláusula <span class="math">\{a\}</span>?</summary><p>Porque la dirección <span class="math">(\neg a \vee \neg b \vee \neg c) \to a</span> equivale a <span class="math">(a \wedge b \wedge c) \vee a</span>, cuya forma normal conjuntiva es <span class="math">\{a\}, \{a, b\}, \{a, c\}</span>, y las dos últimas están subsumidas por <span class="math">\{a\}</span>. Un bribón no puede decir una verdad.</p></details><details><summary>¿Qué conserva la skolemización y qué no?</summary><p>Conserva la satisfacibilidad, no la equivalencia: la skolemizada implica la original, pero no al revés.</p></details><details><summary>¿Por qué falla la unificación de <span class="math">x</span> con <span class="math">f(x)</span>?</summary><p>Por la prueba de ocurrencia: <span class="math">f(x)\theta</span> siempre es más largo que <span class="math">x\theta</span>.</p></details><details><summary>¿La resolución de primer orden decide si una fórmula es válida?</summary><p>No. Es completa por refutación (si hay contradicción, la encuentra), pero si el conjunto es satisfacible puede no terminar. Por Church y Turing, ningún método decide la validez en primer orden.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la paramodulación y por qué la igualdad necesita una regla propia en los demostradores?<small>Pista: busca «paramodulation Robinson Wos 1969 equality».</small></li><li>¿Qué es la eliminación de variables de Davis y Putnam de 1960 y por qué consumía tanta memoria?<small>Pista: busca «Davis-Putnam procedure variable elimination memory».</small></li><li>¿Qué es el método de tableaux y en qué se diferencia de la resolución?<small>Pista: busca «analytic tableaux Smullyan».</small></li><li>¿Qué es la unificación de orden superior y por qué es indecidible?<small>Pista: busca «higher-order unification undecidable Huet Goldfarb».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://en.wikipedia.org/wiki/Resolution_(logic)" target="_blank" rel="noopener">Resolution (logic) <small>la regla y la forma clausal, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Unification_(computer_science)" target="_blank" rel="noopener">Unification (computer science) <small>el algoritmo de Martelli y Montanari, en inglés</small></a><a class="vid" href="https://www.tptp.org/" target="_blank" rel="noopener">The TPTP Problem Library <small>los problemas y la competencia CASC, en inglés</small></a><a class="vid" href="https://vprover.github.io/" target="_blank" rel="noopener">Vampire <small>uno de los demostradores que más veces ha ganado la CASC, en inglés</small></a><a class="vid" href="https://leanprover-community.github.io/logic_and_proof/" target="_blank" rel="noopener">Logic and Proof <small>el libro abierto de Avigad, Lewis y van Doorn, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const MIR=[[['¬a','¬b','¬c'],'Alma (→)'],[['a'],'Alma (←)'],[['¬a','¬b'],'Benito (→)'],[['a','b'],'Benito (←)'],[['¬b','¬c'],'Celia (→)'],[['b','c'],'Celia (←)']];
+  const PROB={
+    c:{base:MIR,neg:['¬c'],txt:'Celia es caballero'},
+    b:{base:MIR,neg:['b'],txt:'Benito es bribón'},
+    a:{base:MIR,neg:['¬a'],txt:'Alma es caballero'},
+    nc:{base:MIR,neg:['c'],txt:'Celia es bribona'},
+    php:{base:[[['p11','p12'],'paloma 1'],[['p21','p22'],'paloma 2'],[['p31','p32'],'paloma 3'],
+      [['¬p11','¬p21'],'nido 1'],[['¬p11','¬p31'],'nido 1'],[['¬p21','¬p31'],'nido 1'],
+      [['¬p12','¬p22'],'nido 2'],[['¬p12','¬p32'],'nido 2'],[['¬p22','¬p32'],'nido 2']],neg:null,txt:'que las 3 palomas no caben'}
+  };
+  const neg=l=>l[0]==='¬'?l.slice(1):'¬'+l;
+  const ord=(x,y)=>{const a=x.replace('¬',''),b=y.replace('¬','');return a<b?-1:a>b?1:(x[0]==='¬'?1:-1);};
+  const key=c=>c.slice().sort(ord).join(',');
+  const show=c=>c.length?'{'+c.slice().sort(ord).join(', ')+'}':'□';
+  let cls=[],sel=[],reciente=-1,fin=false;
+  function cargar(){
+    const P=PROB[$('#c7l1-preg').value];
+    cls=P.base.map(([c,o])=>({c:c.slice(),o,tipo:'base'}));
+    if(P.neg)cls.push({c:P.neg.slice(),o:'negación',tipo:'neg'});
+    sel=[];reciente=-1;fin=false;
+    dibujar();
+    $('#c7l1-out').innerHTML='<span>Para demostrar «'+P.txt+'», '+(P.neg?'se agregó su negación, '+show(P.neg)+', y ahora hay que llegar a □.':'basta llegar a □: las cláusulas ya dicen que caben.')+' Toca dos cláusulas con un literal opuesto.</span>';
+  }
+  function resolventes(c1,c2){
+    const pares=c1.filter(l=>c2.includes(neg(l)));
+    return pares.map(l=>{const r=[...new Set(c1.filter(m=>m!==l).concat(c2.filter(m=>m!==neg(l))))];return {l,r,taut:r.some(m=>r.includes(neg(m)))};});
+  }
+  function dibujar(){
+    const L=$('#c7l1-lista');L.innerHTML='';
+    cls.forEach((k,i)=>{
+      const b=document.createElement('button');b.type='button';
+      b.className='c7l1-cl'+(k.tipo==='neg'?' neg':k.tipo==='nueva'?' nueva':'')+(k.c.length===0?' vacia':'')+(i===reciente?' reciente':'');
+      b.setAttribute('aria-pressed',sel.includes(i)?'true':'false');
+      b.innerHTML=(i+1)+'. '+show(k.c)+'<small>'+k.o+'</small>';
+      b.addEventListener('click',()=>{if(fin)return;const j=sel.indexOf(i);if(j>=0)sel.splice(j,1);else{sel.push(i);if(sel.length>2)sel.shift();}dibujar();});
+      L.appendChild(b);
+    });
+    $('#c7l1-barra').innerHTML='<span>Cláusulas: <b>'+cls.length+'</b></span><span>Elegidas: <b>'+(sel.length?sel.map(i=>i+1).join(' y '):'ninguna')+'</b></span>';
+  }
+  function agregar(r,o){
+    const k=key(r);const j=cls.findIndex(x=>key(x.c)===k);
+    if(j>=0)return j;
+    cls.push({c:r,o,tipo:'nueva'});return cls.length-1;
+  }
+  function exito(){fin=true;$('#c7l1-out').innerHTML+='<span class="ok">Apareció □: el conjunto es insatisfacible, así que «'+PROB[$('#c7l1-preg').value].txt+'» queda demostrado.</span>';}
+  function resolver(){
+    if(fin)return;
+    if(sel.length<2){$('#c7l1-out').innerHTML='<span>Elige dos cláusulas primero.</span>';return;}
+    const [i,j]=sel,R=resolventes(cls[i].c,cls[j].c),out=$('#c7l1-out');
+    if(!R.length){out.innerHTML='<span class="warn">'+show(cls[i].c)+' y '+show(cls[j].c)+' no tienen un literal opuesto: no se pueden resolver.</span>';return;}
+    if(R.length>1){out.innerHTML='<span class="warn">Hay '+R.length+' pares opuestos ('+R.map(x=>x.l.replace('¬','')).join(' y ')+'). Cualquier resolvente conserva el otro par y es una tautología, que no ayuda: no se agrega. Y resolver sobre los dos a la vez no es válido.</span>';return;}
+    const {l,r,taut}=R[0];
+    if(taut){out.innerHTML='<span class="warn">La resolvente '+show(r)+' es una tautología: no se agrega.</span>';return;}
+    const antes=cls.length,k=agregar(r,'de '+(i+1)+' y '+(j+1)+' sobre '+l.replace('¬',''));
+    reciente=k;sel=[];
+    out.innerHTML='<span>'+show(cls[i].c)+' y '+show(cls[j].c)+' se resuelven sobre <b>'+l.replace('¬','')+'</b>: queda <b>'+show(r)+'</b>.</span>'+(cls.length===antes?'<span>Esa cláusula ya estaba en la lista (número '+(k+1)+').</span>':'');
+    dibujar();
+    if(!r.length)exito();
+  }
+  function saturarCopia(base){
+    const L=base.map(x=>({c:x.c,p:null}));const ks=new Set(L.map(x=>key(x.c)));
+    for(let nivel=0;nivel<12;nivel++){
+      const nuevas=[];
+      for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
+        const R=resolventes(L[i].c,L[j].c);if(R.length!==1||R[0].taut)continue;
+        const k=key(R[0].r);if(ks.has(k))continue;ks.add(k);nuevas.push({c:R[0].r,p:[i,j],l:R[0].l});
+        if(!R[0].r.length){L.push(...nuevas);return {L,vacia:L.length-1};}
+      }
+      if(!nuevas.length)return {L,vacia:-1};
+      L.push(...nuevas);if(L.length>600)return {L,vacia:-1,tope:true};
+    }
+    return {L,vacia:-1,tope:true};
+  }
+  function pista(){
+    if(fin)return;
+    const S=saturarCopia(cls);
+    if(S.vacia<0){$('#c7l1-out').innerHTML='<span>No hay pista: '+(S.tope?'la búsqueda llegó al tope.':'saturando no se llega a □. Este conjunto tiene un modelo.')+'</span>';return;}
+    let n=S.vacia;
+    while(S.L[n].p){const [i,j]=S.L[n].p;if(!S.L[i].p&&!S.L[j].p)break;n=S.L[i].p?i:j;}
+    sel=S.L[n].p.slice();reciente=-1;dibujar();
+    $('#c7l1-out').innerHTML='<span>Pista: elegí '+(sel[0]+1)+' y '+(sel[1]+1)+'. Se resuelven sobre '+S.L[n].l.replace('¬','')+'. Pulsa «Resolver».</span>';
+  }
+  function saturar(){
+    if(fin)return;
+    const out=$('#c7l1-out');let msg='',nivel=0;
+    while(true){
+      nivel++;const nuevas=[];const ks=new Set(cls.map(x=>key(x.c)));
+      for(let i=0;i<cls.length;i++)for(let j=i+1;j<cls.length;j++){
+        const R=resolventes(cls[i].c,cls[j].c);if(R.length!==1||R[0].taut)continue;
+        const k=key(R[0].r);if(ks.has(k))continue;ks.add(k);
+        nuevas.push({c:R[0].r,o:'de '+(i+1)+' y '+(j+1)+' sobre '+R[0].l.replace('¬',''),tipo:'nueva'});
+      }
+      if(!nuevas.length){msg+='<span class="warn">Nivel '+nivel+': ninguna resolvente nueva. Se saturó con '+cls.length+' cláusulas y sin □: el conjunto es satisfacible, así que la afirmación no se sigue.</span>';break;}
+      const v=nuevas.findIndex(x=>!x.c.length);
+      if(v>=0){cls.push(...nuevas.slice(0,v+1));msg+='<span>Nivel '+nivel+': +'+(v+1)+' cláusulas.</span>';reciente=cls.length-1;sel=[];dibujar();out.innerHTML=msg;exito();return;}
+      cls.push(...nuevas);msg+='<span>Nivel '+nivel+': +'+nuevas.length+' cláusulas (van '+cls.length+').</span>';
+      if(cls.length>400){msg+='<span class="warn">Tope de 400 cláusulas.</span>';break;}
+    }
+    sel=[];reciente=-1;dibujar();out.innerHTML=msg;
+  }
+  $('#c7l1-preg').addEventListener('change',cargar);
+  $('#c7l1-res').addEventListener('click',resolver);
+  $('#c7l1-pista').addEventListener('click',pista);
+  $('#c7l1-sat').addEventListener('click',saturar);
+  $('#c7l1-rei').addEventListener('click',cargar);
+  cargar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const EJ=[['acusa(X, alma)','acusa(benito, Y)'],['f(X, g(X))','f(g(Y), Y)'],['g(X, f(Y), Y)','g(f(Z), f(f(W)), Z)'],['p(X, X)','p(alma, benito)'],['cab(X)','acusa(X, Y)'],['X','f(X)'],['cab(der(X))','cab(der(der(alma)))']];
+  function parse(src){
+    let i=0;const s=src.replace(/\s+/g,'');
+    function nombre(){const m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(s.slice(i));if(!m)throw new Error('se esperaba un nombre en la posición '+(i+1));i+=m[0].length;return m[0];}
+    function term(){
+      const n=nombre();
+      if(/^[A-Z_]/.test(n)){if(s[i]==='(')throw new Error('una variable ('+n+') no lleva argumentos');return {v:n};}
+      const a=[];
+      if(s[i]==='('){i++;a.push(term());while(s[i]===','){i++;a.push(term());}if(s[i]!==')')throw new Error('falta «)» en la posición '+(i+1));i++;}
+      return {f:n,a};
+    }
+    const t=term();if(i<s.length)throw new Error('sobra «'+s.slice(i)+'»');return t;
+  }
+  const str=t=>t.v?t.v:t.a.length?t.f+'('+t.a.map(str).join(', ')+')':t.f;
+  const igual=(x,y)=>x.v?(y.v===x.v):(!y.v&&x.f===y.f&&x.a.length===y.a.length&&x.a.every((u,k)=>igual(u,y.a[k])));
+  const ocurre=(x,t)=>t.v?t.v===x:t.a.some(u=>ocurre(x,u));
+  const subst=(t,x,r)=>t.v?(t.v===x?r:t):{f:t.f,a:t.a.map(u=>subst(u,x,r))};
+  let E=[],pasos=[],estado='',s0=null,t0=null,ciclicas=[];
+  const cic=()=>E.some(e=>e.cic);
+  function reiniciar(){
+    pasos=[];estado='';
+    const out=$('#c7l2-out');
+    try{s0=parse($('#c7l2-s').value);t0=parse($('#c7l2-t').value);}
+    catch(e){E=[];s0=t0=null;out.innerHTML='<span class="warn">No se pudo leer el término: '+e.message+'.</span>';$('#c7l2-pasos').innerHTML='';$('#c7l2-arb').innerHTML='';return;}
+    E=[{a:s0,b:t0}];
+    pasos.push({r:'inicio',txt:'',cls:''});
+    pintar();
+  }
+  const conj=()=>'{'+E.map(e=>str(e.a)+' ≐ '+str(e.b)).join(', ')+'}';
+  function sustitucion(){const m={};E.forEach(e=>{if(e.a.v)m[e.a.v]=e.b;});return m;}
+  function paso(){
+    if(!s0||estado)return false;
+    for(let k=0;k<E.length;k++){
+      const a=E[k].a,b=E[k].b;
+      if(E[k].cic)continue;
+      if(igual(a,b)){E.splice(k,1);pasos.push({r:'1. borrar',txt:str(a)+' ≐ '+str(b)+' se quita'});return true;}
+      if(!a.v&&!b.v){
+        if(a.f!==b.f||a.a.length!==b.a.length){estado='choque';pasos.push({r:'3. choque',txt:a.f+'/'+a.a.length+' contra '+b.f+'/'+b.a.length+': no hay unificador',cls:'mal'});return true;}
+        E.splice(k,1,...a.a.map((u,j)=>({a:u,b:b.a[j]})));pasos.push({r:'2. descomponer',txt:str(a)+' ≐ '+str(b)+' se parte en '+a.a.length+(a.a.length===1?' ecuación':' ecuaciones')});return true;
+      }
+      if(!a.v&&b.v){E[k]={a:b,b:a};pasos.push({r:'4. orientar',txt:'se da vuelta: '+b.v+' ≐ '+str(a)});return true;}
+      const x=a.v;
+      if(ocurre(x,b)){
+        if($('#c7l2-oc').checked){estado='ocurrencia';pasos.push({r:'6. ocurrencia',txt:x+' aparece dentro de '+str(b)+': no hay unificador',cls:'mal'});return true;}
+        E[k].cic=true;pasos.push({r:'sin prueba',txt:'Prolog liga '+x+' a '+str(b)+' aunque '+x+' esté adentro: '+x+' = '+str(subst(b,x,b)).replace(x,'…')+' (un término cíclico)',cls:'mal'});return true;
+      }
+      const otras=E.some((e,j)=>j!==k&&(ocurre(x,e.a)||ocurre(x,e.b)));
+      if(otras){E=E.map((e,j)=>j===k?e:{a:subst(e.a,x,b),b:subst(e.b,x,b),cic:e.cic});pasos.push({r:'5. eliminar',txt:'se aplica {'+x+' ↦ '+str(b)+'} a las demás ecuaciones'});return true;}
+    }
+    estado='resuelto';
+    pasos.push({r:'resuelto',txt:'ninguna regla se aplica',cls:'bien'});return true;
+  }
+  function pintar(){
+    const out=$('#c7l2-out'),ol=$('#c7l2-pasos');
+    ol.innerHTML=pasos.map((p,k)=>'<li class="'+(p.cls||'')+'"><b>'+p.r+'</b> '+(k===0?conj0():p.txt)+'</li>').join('');
+    let h='<span>Ecuaciones: '+(E.length?conj():'{} (vacío)')+'</span>';
+    if(estado==='resuelto'){
+      const m=sustitucion();const ks=Object.keys(m);
+      h+=(cic()?'<span class="warn">Prolog lo da por unificado con {':'<span class="ok">Unificables. mgu = {')+ks.map(v=>v+' ↦ '+str(m[v])).join(', ')+'}'+(ks.length?'':' (la sustitución vacía: ya eran iguales)')+'</span>';
+      if(cic())h+='<span class="warn">Sin la prueba de ocurrencia, el «unificador» contiene una ligadura cíclica: no es una sustitución de términos finitos. Con la prueba, este par no se unifica.</span>';
+      else h+='<span>Aplicado a los dos términos: '+str(aplicar(s0))+'</span>';
+    }else if(estado==='choque')h+='<span class="warn">Falla por choque de símbolos: ninguna sustitución iguala dos términos que empiezan distinto.</span>';
+    else if(estado==='ocurrencia')h+='<span class="warn">Falla por la prueba de ocurrencia. Apágala para ver lo que haría Prolog con =/2.</span>';
+    else h+='<span>Pulsa «Paso» para aplicar la siguiente regla.</span>';
+    out.innerHTML=h;
+    arboles();
+  }
+  const conj0=()=>'{'+str(s0)+' ≐ '+str(t0)+'}';
+  function aplicar(t){const m=sustitucion();let r=t;for(let n=0;n<8;n++){let c=false;const f=u=>u.v?(m[u.v]&&!cic()?(c=true,m[u.v]):u):{f:u.f,a:u.a.map(f)};r=f(r);if(!c)break;}return r;}
+  function arboles(){
+    if(!s0){$('#c7l2-arb').innerHTML='';return;}
+    const m=sustitucion();
+    const nodos=[],aristas=[];let hoja=0;
+    function lay(t,d,dx){
+      const yo={t,d};nodos.push(yo);
+      if(t.v||!t.a.length){yo.x=dx+hoja++;return yo;}
+      const hs=t.a.map(u=>lay(u,d+1,dx));
+      yo.x=(hs[0].x+hs[hs.length-1].x)/2;hs.forEach(h=>aristas.push([yo,h]));return yo;
+    }
+    lay(s0,0,0);const corte=hoja;hoja+=1;lay(t0,0,0);
+    const W=Math.max(520,hoja*86+40),prof=Math.max(...nodos.map(n=>n.d))+1,H=prof*58+40;
+    const X=x=>30+x*86+43,Y=d=>30+d*58;
+    let svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Árboles de '+str(s0)+' y de '+str(t0)+'">';
+    svg+='<line x1="'+(X(corte)-0)+'" y1="10" x2="'+X(corte)+'" y2="'+(H-10)+'" stroke="var(--line)" stroke-dasharray="4 4"/>';
+    aristas.forEach(([p,h])=>{svg+='<line x1="'+X(p.x)+'" y1="'+(Y(p.d)+12)+'" x2="'+X(h.x)+'" y2="'+(Y(h.d)-12)+'" stroke="var(--muted)" stroke-width="1.3"/>';});
+    nodos.forEach(n=>{
+      const t=n.t,esv=!!t.v,lig=esv&&m[t.v]&&estado!=='choque'&&estado!=='ocurrencia';
+      const txt=esv?t.v:t.f;const w=Math.max(34,txt.length*8+14);
+      svg+='<rect x="'+(X(n.x)-w/2)+'" y="'+(Y(n.d)-12)+'" width="'+w+'" height="24" rx="'+(esv?12:6)+'" fill="'+(esv?'var(--c-tra-s)':'var(--c-red-s)')+'" stroke="'+(esv?'var(--c-tra)':'var(--c-red)')+'"/>';
+      svg+='<text x="'+X(n.x)+'" y="'+(Y(n.d)+5)+'" text-anchor="middle" font-family="var(--f-mono)" font-size="13" font-weight="700" fill="var(--ink)">'+txt+'</text>';
+      if(lig){const b=str(m[t.v]);svg+='<text x="'+X(n.x)+'" y="'+(Y(n.d)+27)+'" text-anchor="middle" font-family="var(--f-mono)" font-size="11" fill="var(--c-tra)">↦ '+(b.length>14?b.slice(0,13)+'…':b)+'</text>';}
+    });
+    svg+='</svg>';$('#c7l2-arb').innerHTML=svg;
+  }
+  function cargarEj(){const e=EJ[+$('#c7l2-ej').value];$('#c7l2-s').value=e[0];$('#c7l2-t').value=e[1];reiniciar();}
+  $('#c7l2-ej').addEventListener('change',cargarEj);
+  $('#c7l2-paso').addEventListener('click',()=>{if(paso())pintar();});
+  $('#c7l2-todo').addEventListener('click',()=>{let n=0;while(n++<60&&paso());pintar();});
+  $('#c7l2-rei').addEventListener('click',reiniciar);
+  $('#c7l2-oc').addEventListener('change',reiniciar);
+  ['#c7l2-s','#c7l2-t'].forEach(id=>$(id).addEventListener('change',reiniciar));
+  cargarEj();
+})();
+</script>
+</body>
+</html>

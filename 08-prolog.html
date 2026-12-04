@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prolog · Lógica simbólica · Lógica simbólica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La lógica como sistema formal y como herramienta de cómputo: sintaxis y semántica, deducción natural, lógica de predicados, corrección y completitud, resolución y Prolog, SAT y SMT, lógica modal y temporal, verificación de modelos y asistentes de demostración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="prolog">
+<header class="topbar"><a class="brand" href="index.html">Lógica <b>simbólica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 08 DE 13</span><h1>Programación lógica con Prolog</h1><p class="lede">Si las cláusulas se restringen a una forma muy simple, la resolución deja de ser un demostrador y se vuelve un lenguaje de programación. Así nació Prolog en Marsella, en 1972. Este capítulo muestra que un programa lógico es un conjunto de cláusulas de Horn, que ejecutarlo es buscar una refutación, que el orden de las cláusulas importa aunque la lógica diga que no, y que el acertijo de Mirador cabe en diez líneas.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Cláusulas de Horn: hechos, reglas y consultas</h2><div class="prose"><p>En el capítulo 7, la resolución buscaba una contradicción entre cláusulas cualesquiera, y la búsqueda podía crecer sin control. Robert Kowalski, en Edimburgo, y Alain Colmerauer, en Marsella, notaron a comienzos de la década de 1970 que con una clase restringida de cláusulas la búsqueda se vuelve ordenada y predecible, tanto que se puede leer como la ejecución de un programa. En 1972, Colmerauer y Philippe Roussel escribieron el primer intérprete de <b>Prolog</b> (<i>PROgrammation en LOGique</i>, programación en lógica).</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el reglamento de una biblioteca: «un socio puede retirar un libro si está al día con sus cuotas y no tiene préstamos vencidos». Para saber si un socio puede retirar un libro, el bibliotecario no razona en general: toma la regla, la aplica a ese socio y verifica las dos condiciones, cada una con otra regla o con un registro. Un programa en Prolog es ese reglamento escrito con precisión, y la consulta es la pregunta del bibliotecario.</p></div><div class="prose"><p>Una <b>cláusula de Horn</b> (<i>Horn clause</i>), por Alfred Horn, que las estudió en 1951, es una cláusula con <b>a lo sumo un</b> literal positivo. Hay tres formas:</p><ul><li><b>Hecho</b> (<i>fact</i>): un solo literal positivo, <span class="math">\{A\}</span>. En Prolog: <code>siguiente(puerto, centro).</code></li><li><b>Regla</b> (<i>rule</i>): un positivo y uno o más negativos, <span class="math">\{A, \neg B_1, \ldots, \neg B_n\}</span>, que es la implicación <span class="math">B_1 \wedge \cdots \wedge B_n \to A</span>. En Prolog se escribe al revés, con la conclusión primero: <code>A :- B1, ..., Bn.</code> y se lee «A, si B1 y … y Bn».</li><li><b>Consulta</b> u <b>objetivo</b> (<i>goal</i>): solo negativos, <span class="math">\{\neg B_1, \ldots, \neg B_n\}</span>. En Prolog: <code>?- B1, ..., Bn.</code></li></ul><p>Los hechos y las reglas son <b>cláusulas definidas</b> (<i>definite clauses</i>): tienen exactamente un positivo. Un <b>programa lógico definido</b> es un conjunto finito de ellas. Por convención de Prolog, las variables empiezan con mayúscula y las constantes con minúscula.</p><p>La línea 1 del metro de Ciudad Ejemplo tiene cinco estaciones: Puerto, Centro, Mirador, San Rafael y Bellavista. Este programa la describe y define cuándo una estación viene después de otra:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">siguiente(puerto, centro).</span>
+<span class="ln">siguiente(centro, mirador).</span>
+<span class="ln">siguiente(mirador, san_rafael).</span>
+<span class="ln">siguiente(san_rafael, bellavista).</span>
+<span class="ln"></span>
+<span class="ln">despues(X, Y) :- siguiente(X, Y).</span>
+<span class="ln">despues(X, Y) :- siguiente(X, Z), despues(Z, Y).</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Las dos reglas son una definición recursiva: <span class="math">Y</span> viene después de <span class="math">X</span> si es la siguiente, o si es posterior a la siguiente. La consulta <code>?- despues(centro, Y).</code> pregunta qué estaciones vienen después de Centro, y Prolog responde <code>Y = mirador</code>, luego <code>Y = san_rafael</code> y luego <code>Y = bellavista</code>.</p></div><figure class="fig fig-comparacion" id="08-diagrama-1"><div class="lienzo"><svg viewBox="0 0 820 330" style="min-width:680px" role="img" aria-label="Las tres formas de una cláusula de Horn. Hecho: un solo literal positivo, siguiente(puerto, centro), que en Prolog se escribe con un punto. Regla: un literal positivo y negativos, despues(X, Y) si siguiente(X, Y), escrita con :-. Consulta: solo literales negativos, la negación de despues(centro, Y), escrita con ?-.">
+<text x="140" y="26" class="t t-xs t-b k-enl" text-anchor="middle">HECHO</text>
+<text x="410" y="26" class="t t-xs t-b k-red" text-anchor="middle">REGLA</text>
+<text x="680" y="26" class="t t-xs t-b k-apl" text-anchor="middle">CONSULTA</text>
+<rect x="16" y="38" width="248" height="270" rx="12" class="caja"/>
+<rect x="286" y="38" width="248" height="270" rx="12" class="caja"/>
+<rect x="556" y="38" width="248" height="270" rx="12" class="caja"/>
+<text x="30" y="62" class="t t-xs t-m">COMO CLÁUSULA</text><text x="300" y="62" class="t t-xs t-m">COMO CLÁUSULA</text><text x="570" y="62" class="t t-xs t-m">COMO CLÁUSULA</text>
+<rect x="30" y="72" width="220" height="30" rx="8" class="c-enl"/><text x="140" y="92" class="t t-s t-b t-mono" text-anchor="middle">{siguiente(puerto, centro)}</text>
+<rect x="300" y="72" width="104" height="30" rx="8" class="c-enl"/><text x="352" y="92" class="t t-s t-b t-mono" text-anchor="middle">despues(X,Y)</text>
+<rect x="410" y="72" width="112" height="30" rx="8" class="c-apl"/><text x="466" y="92" class="t t-s t-b t-mono" text-anchor="middle">¬siguiente(X,Y)</text>
+<rect x="570" y="72" width="220" height="30" rx="8" class="c-apl"/><text x="680" y="92" class="t t-s t-b t-mono" text-anchor="middle">{¬despues(centro, Y)}</text>
+<text x="140" y="122" class="t t-s t-m" text-anchor="middle">1 positivo, 0 negativos</text>
+<text x="410" y="122" class="t t-s t-m" text-anchor="middle">1 positivo, 1 o más negativos</text>
+<text x="680" y="122" class="t t-s t-m" text-anchor="middle">0 positivos</text>
+<text x="30" y="160" class="t t-xs t-m">COMO IMPLICACIÓN</text><text x="300" y="160" class="t t-xs t-m">COMO IMPLICACIÓN</text><text x="570" y="160" class="t t-xs t-m">COMO IMPLICACIÓN</text>
+<text x="140" y="190" class="t t-s t-mono" text-anchor="middle">⊤ → siguiente(puerto, centro)</text>
+<text x="410" y="190" class="t t-s t-mono" text-anchor="middle">siguiente(X,Y) → despues(X,Y)</text>
+<text x="680" y="190" class="t t-s t-mono" text-anchor="middle">despues(centro, Y) → ⊥</text>
+<text x="140" y="210" class="t t-s t-m" text-anchor="middle">siempre es verdad</text>
+<text x="410" y="210" class="t t-s t-m" text-anchor="middle">si el cuerpo vale, vale la cabeza</text>
+<text x="680" y="210" class="t t-s t-m" text-anchor="middle">«no hay tal Y»: se busca refutarla</text>
+<text x="30" y="248" class="t t-xs t-m">EN PROLOG</text><text x="300" y="248" class="t t-xs t-m">EN PROLOG</text><text x="570" y="248" class="t t-xs t-m">EN PROLOG</text>
+<rect x="30" y="258" width="220" height="34" rx="8" class="c-tra"/><text x="140" y="280" class="t t-s t-b t-mono" text-anchor="middle">siguiente(puerto, centro).</text>
+<rect x="300" y="258" width="220" height="34" rx="8" class="c-tra"/><text x="410" y="280" class="t t-s t-b t-mono" text-anchor="middle">despues(X,Y) :- siguiente(X,Y).</text>
+<rect x="570" y="258" width="220" height="34" rx="8" class="c-tra"/><text x="680" y="280" class="t t-s t-b t-mono" text-anchor="middle">?- despues(centro, Y).</text>
+<text x="410" y="322" class="t t-s t-m" text-anchor="middle">Verde: el literal positivo (la cabeza). Rosa: los negativos (el cuerpo o la consulta).</text>
+</svg></div><figcaption><b>Tres formas de una cláusula de Horn.</b> Tres columnas: hecho, regla y consulta. En cada una, arriba, la cláusula como conjunto de literales, con el positivo en verde y los negativos en rosa; al medio, la misma cláusula como implicación; abajo, cómo se escribe en Prolog. La consulta no tiene positivo: es la negación de lo que se quiere demostrar, como en la refutación del capítulo 7.</figcaption></figure><div class="prose"><p>¿Qué significa un programa así? Como en el capítulo 7, basta mirar las estructuras de Herbrand, y para los programas definidos hay una muy especial.</p></div><div class="enunciado enunciado-teorema" id="c8-modelo-minimo"><p class="enunciado-t"><b>Teorema 8.1</b> <span class="nombre">(modelo mínimo de Herbrand)</span></p><p>Sea <span class="math">P</span> un programa definido. La intersección de cualquier familia no vacía de modelos de Herbrand de <span class="math">P</span> es un modelo de Herbrand de <span class="math">P</span>. En particular, la intersección <span class="math">M_P</span> de todos ellos es el <b>menor modelo de Herbrand</b> (<i>least Herbrand model</i>), y para todo átomo base <span class="math">A</span>, <span class="math">P \models A</span> si y solo si <span class="math">A \in M_P</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-modelo-minimo">Teorema 8.1</a></summary><p>Identificamos cada estructura de Herbrand con el conjunto de átomos base que hace verdaderos. Sea <span class="math">\{M_i\}</span> una familia de modelos y <span class="math">M = \bigcap_i M_i</span>. Tomemos una instancia base <span class="math">A \leftarrow B_1, \ldots, B_n</span> de una cláusula de <span class="math">P</span>. Si todos los <span class="math">B_j</span> están en <span class="math">M</span>, están en cada <span class="math">M_i</span>, y como cada <span class="math">M_i</span> satisface la cláusula, <span class="math">A \in M_i</span> para todo <span class="math">i</span>: <span class="math">A \in M</span>. Así <span class="math">M</span> satisface todas las instancias base y, por el argumento de Herbrand del capítulo 7, todas las cláusulas. (Para un hecho, <span class="math">n = 0</span> y <span class="math">A</span> está en todos los <span class="math">M_i</span>.) Para la segunda parte: si <span class="math">P \models A</span>, <span class="math">A</span> es verdadero en todo modelo, en particular en todo modelo de Herbrand, y <span class="math">A \in M_P</span>. Si <span class="math">P \not\models A</span>, el conjunto de cláusulas <span class="math">P \cup \{\neg A\}</span> es satisfacible y, por el teorema de Herbrand, tiene un modelo de Herbrand, que es un modelo de <span class="math">P</span> sin <span class="math">A</span>; entonces <span class="math">A \notin M_P</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p><span class="math">M_P</span> es «lo que el programa dice», y nada más. Para el metro, contiene los cuatro hechos de <code>siguiente</code> y los diez pares de <code>despues</code>. Maarten van Emden y Kowalski mostraron en 1976 que <span class="math">M_P</span> también se obtiene desde abajo: se parte de los hechos y se aplican las reglas una y otra vez hasta que no aparece nada nuevo. Esa idea vuelve al final del capítulo con Datalog.</p><p>Las cláusulas de Horn tienen otra ventaja: su satisfacibilidad proposicional se decide en tiempo lineal (William Dowling y Jean Gallier, 1984), mientras que para cláusulas cualesquiera es el problema SAT del capítulo 9. Basta propagar los hechos: si un conjunto de cláusulas de Horn es satisfacible, el conjunto de átomos que se deducen así es su menor modelo.</p></div></section>
+<section><h2>La resolución SLD y el árbol de búsqueda</h2><div class="prose"><p>Ejecutar <code>?- despues(centro, Y).</code> es refutar la cláusula <span class="math">\{\neg\, \mathrm{despues}(\mathsf{centro}, Y)\}</span> junto con el programa. Con cláusulas de Horn, la refutación tiene una forma fija: cada paso toma la consulta del momento, elige un literal, lo resuelve con una cláusula del programa y produce una consulta nueva. Esa estrategia lineal se llama <b>resolución SLD</b> (<i>SLD resolution</i>, resolución lineal con función de selección para cláusulas definidas): la variante de la resolución lineal de Kowalski y Donald Kuehner (1971) para cláusulas definidas. El nombre se lo pusieron Krzysztof Apt y van Emden en 1982.</p></div><div class="enunciado enunciado-definicion" id="c8-def-sld"><p class="enunciado-t"><b>Definición 8.2</b> <span class="nombre">(paso SLD)</span></p><p>Sea <span class="math">G = \leftarrow A_1, \ldots, A_m</span> una consulta y <span class="math">A_i</span> el literal elegido por la <b>regla de selección</b> (<i>selection rule</i>). Si <span class="math">C = B \leftarrow B_1, \ldots, B_k</span> es una cláusula del programa con variables renombradas, y <span class="math">\theta</span> es el mgu de <span class="math">A_i</span> y <span class="math">B</span>, la consulta siguiente es</p><div class="math-display">G' = \leftarrow (A_1, \ldots, A_{i-1}, B_1, \ldots, B_k, A_{i+1}, \ldots, A_m)\,\theta.</div><p>Una <b>refutación SLD</b> es una sucesión de pasos que termina en la consulta vacía, <span class="math">\square</span>. La composición de los unificadores, restringida a las variables de la consulta original, es la <b>respuesta calculada</b> (<i>computed answer</i>).</p></div><div class="prose"><p>Prolog usa la regla de selección más simple: siempre el literal de la izquierda. Con eso, cada paso reemplaza la primera meta por el cuerpo de una cláusula, como una llamada a un procedimiento reemplaza la llamada por las instrucciones del procedimiento. Esa es la <b>lectura procedural</b> (<i>procedural interpretation</i>) de Kowalski (1974): una regla <code>A :- B1, B2.</code> se lee «para resolver A, resuelve B1 y después B2».</p></div><div class="enunciado enunciado-teorema" id="c8-sld-correcta"><p class="enunciado-t"><b>Teorema 8.3</b> <span class="nombre">(corrección de la resolución SLD)</span></p><p>Si <span class="math">P \cup \{G\}</span>, con <span class="math">G = \leftarrow A_1, \ldots, A_m</span>, tiene una refutación SLD con respuesta calculada <span class="math">\theta</span>, entonces <span class="math">P \models \forall\,(A_1 \wedge \cdots \wedge A_m)\theta</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-sld-correcta">Teorema 8.3</a></summary><p>Por inducción en la longitud <span class="math">n</span> de la refutación. Si <span class="math">n = 1</span>, <span class="math">G</span> tiene un solo literal <span class="math">A_1</span>, que se resuelve con un hecho <span class="math">B</span> con mgu <span class="math">\theta</span>; como <span class="math">B</span> se lee universal, <span class="math">P \models \forall\, B\theta</span>, y <span class="math">A_1\theta = B\theta</span>. Si <span class="math">n &gt; 1</span>, el primer paso usa la cláusula <span class="math">B \leftarrow B_1, \ldots, B_k</span> con mgu <span class="math">\theta_1</span> y produce <span class="math">G'</span>, que tiene una refutación de largo <span class="math">n - 1</span> con respuesta <span class="math">\theta'</span>. Por hipótesis, <span class="math">P</span> implica la clausura universal de cada literal de <span class="math">G'\theta'</span>, es decir, de <span class="math">A_j\theta_1\theta'</span> para <span class="math">j \neq i</span> y de <span class="math">B_l\theta_1\theta'</span> para cada <span class="math">l</span>. Como la cláusula es parte de <span class="math">P</span>, de los <span class="math">B_l\theta_1\theta'</span> se sigue <span class="math">B\theta_1\theta' = A_i\theta_1\theta'</span>. Con <span class="math">\theta = \theta_1\theta'</span>, todos los <span class="math">A_j\theta</span> son consecuencia de <span class="math">P</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La recíproca también vale: Keith Clark demostró en 1979 que, si <span class="math">P \models \forall\, G\sigma</span>, hay una refutación SLD cuya respuesta calculada es al menos tan general como <span class="math">\sigma</span>, con cualquier regla de selección. La demostración levanta una refutación base, como el lema de levantamiento del capítulo 7.</p><p>Todas las maneras de resolver una consulta forman el <b>árbol SLD</b> (<i>SLD tree</i>). La raíz es la consulta; cada nodo tiene un hijo por cada cláusula cuya cabeza unifica con la meta de la izquierda; las hojas son éxitos, <span class="math">\square</span>, o fracasos, cuando ninguna cláusula unifica. Prolog recorre ese árbol <b>en profundidad</b> (<i>depth-first</i>), probando las cláusulas en el orden en que están escritas.</p></div><figure class="fig fig-esquema" id="08-diagrama-2"><div class="lienzo"><svg viewBox="0 0 820 520" style="min-width:680px" role="img" aria-label="Árbol SLD de despues(centro, Y) dibujado como un esquema con sangría: la raíz arriba y cada hijo más a la derecha, en el orden en que Prolog visita los nodos. Hay tres éxitos, con Y igual a mirador, san_rafael y bellavista, y dos fracasos en despues(bellavista, Y), porque Bellavista no tiene siguiente.">
+<text x="16" y="22" class="t t-xs t-b k-red">ORDEN</text><text x="70" y="22" class="t t-xs t-b k-red">CLÁUSULA</text><text x="150" y="22" class="t t-xs t-b k-red">CONSULTA EN CADA NODO (LA META DE LA IZQUIERDA SE RESUELVE PRIMERO)</text>
+<g id="c8d2-filas">
+<circle cx="30" cy="48" r="11" class="caja"/><text x="30" y="52" class="t t-s t-b" text-anchor="middle">1</text>
+<rect x="150" y="34" width="190" height="28" rx="7" class="c-apl"/><text x="160" y="53" class="t t-s t-b t-mono">despues(centro, Y)</text>
+<circle cx="30" cy="80" r="11" class="caja"/><text x="30" y="84" class="t t-s t-b" text-anchor="middle">2</text><text x="86" y="84" class="t t-s t-b k-tra" text-anchor="middle">c5</text>
+<rect x="180" y="66" width="200" height="28" rx="7" class="c-red"/><text x="190" y="85" class="t t-s t-mono">siguiente(centro, Y)</text>
+<circle cx="30" cy="112" r="11" class="caja"/><text x="30" y="116" class="t t-s t-b" text-anchor="middle">3</text><text x="86" y="116" class="t t-s t-b k-tra" text-anchor="middle">c2</text>
+<rect x="210" y="98" width="40" height="28" rx="7" class="c-enl"/><text x="230" y="117" class="t t-b k-enl" text-anchor="middle">□</text><text x="262" y="117" class="t t-s t-b k-enl">Y = mirador</text>
+<circle cx="30" cy="144" r="11" class="caja"/><text x="30" y="148" class="t t-s t-b" text-anchor="middle">4</text><text x="86" y="148" class="t t-s t-b k-tra" text-anchor="middle">c6</text>
+<rect x="180" y="130" width="320" height="28" rx="7" class="c-red"/><text x="190" y="149" class="t t-s t-mono">siguiente(centro, Z1), despues(Z1, Y)</text>
+<circle cx="30" cy="176" r="11" class="caja"/><text x="30" y="180" class="t t-s t-b" text-anchor="middle">5</text><text x="86" y="180" class="t t-s t-b k-tra" text-anchor="middle">c2</text>
+<rect x="210" y="162" width="190" height="28" rx="7" class="c-red"/><text x="220" y="181" class="t t-s t-mono">despues(mirador, Y)</text>
+<circle cx="30" cy="208" r="11" class="caja"/><text x="30" y="212" class="t t-s t-b" text-anchor="middle">6</text><text x="86" y="212" class="t t-s t-b k-tra" text-anchor="middle">c5</text>
+<rect x="240" y="194" width="200" height="28" rx="7" class="c-red"/><text x="250" y="213" class="t t-s t-mono">siguiente(mirador, Y)</text>
+<circle cx="30" cy="240" r="11" class="caja"/><text x="30" y="244" class="t t-s t-b" text-anchor="middle">7</text><text x="86" y="244" class="t t-s t-b k-tra" text-anchor="middle">c3</text>
+<rect x="270" y="226" width="40" height="28" rx="7" class="c-enl"/><text x="290" y="245" class="t t-b k-enl" text-anchor="middle">□</text><text x="322" y="245" class="t t-s t-b k-enl">Y = san_rafael</text>
+<circle cx="30" cy="272" r="11" class="caja"/><text x="30" y="276" class="t t-s t-b" text-anchor="middle">8</text><text x="86" y="276" class="t t-s t-b k-tra" text-anchor="middle">c6</text>
+<rect x="240" y="258" width="330" height="28" rx="7" class="c-red"/><text x="250" y="277" class="t t-s t-mono">siguiente(mirador, Z2), despues(Z2, Y)</text>
+<circle cx="30" cy="304" r="11" class="caja"/><text x="30" y="308" class="t t-s t-b" text-anchor="middle">9</text><text x="86" y="308" class="t t-s t-b k-tra" text-anchor="middle">c3</text>
+<rect x="270" y="290" width="210" height="28" rx="7" class="c-red"/><text x="280" y="309" class="t t-s t-mono">despues(san_rafael, Y)</text>
+<circle cx="30" cy="336" r="11" class="caja"/><text x="30" y="340" class="t t-s t-b" text-anchor="middle">10</text><text x="86" y="340" class="t t-s t-b k-tra" text-anchor="middle">c5</text>
+<rect x="300" y="322" width="220" height="28" rx="7" class="c-red"/><text x="310" y="341" class="t t-s t-mono">siguiente(san_rafael, Y)</text>
+<circle cx="30" cy="368" r="11" class="caja"/><text x="30" y="372" class="t t-s t-b" text-anchor="middle">11</text><text x="86" y="372" class="t t-s t-b k-tra" text-anchor="middle">c4</text>
+<rect x="330" y="354" width="40" height="28" rx="7" class="c-enl"/><text x="350" y="373" class="t t-b k-enl" text-anchor="middle">□</text><text x="382" y="373" class="t t-s t-b k-enl">Y = bellavista</text>
+<circle cx="30" cy="400" r="11" class="caja"/><text x="30" y="404" class="t t-s t-b" text-anchor="middle">12</text><text x="86" y="404" class="t t-s t-b k-tra" text-anchor="middle">c6</text>
+<rect x="300" y="386" width="350" height="28" rx="7" class="c-red"/><text x="310" y="405" class="t t-s t-mono">siguiente(san_rafael, Z3), despues(Z3, Y)</text>
+<circle cx="30" cy="432" r="11" class="caja"/><text x="30" y="436" class="t t-s t-b" text-anchor="middle">13</text><text x="86" y="436" class="t t-s t-b k-tra" text-anchor="middle">c4</text>
+<rect x="330" y="418" width="210" height="28" rx="7" class="c-red"/><text x="340" y="437" class="t t-s t-mono">despues(bellavista, Y)</text>
+<circle cx="30" cy="464" r="11" class="caja"/><text x="30" y="468" class="t t-s t-b" text-anchor="middle">14</text><text x="86" y="468" class="t t-s t-b k-tra" text-anchor="middle">c5</text>
+<rect x="360" y="450" width="220" height="28" rx="7" class="caja s-warm" style="stroke-width:2"/><text x="370" y="469" class="t t-s t-mono">siguiente(bellavista, Y)</text><text x="592" y="469" class="t t-s t-b k-warm">✗ ninguna cláusula</text>
+<circle cx="30" cy="496" r="11" class="caja"/><text x="30" y="500" class="t t-s t-b" text-anchor="middle">15</text><text x="86" y="500" class="t t-s t-b k-tra" text-anchor="middle">c6</text>
+<rect x="360" y="482" width="360" height="28" rx="7" class="caja s-warm" style="stroke-width:2"/><text x="370" y="501" class="t t-s t-mono">siguiente(bellavista, Z4), despues(Z4, Y)</text><text x="732" y="501" class="t t-s t-b k-warm">✗</text>
+</g>
+<path d="M160 62V80H180M160 80V144H180M190 94V112H210M190 158V176H210M220 190V208H240M220 208V272H240M250 222V240H270M250 286V304H270M280 318V336H300M280 336V400H300M310 350V368H330M310 414V432H330M340 446V464H360M340 464V496H360" class="ln"/>
+</svg></div><figcaption><b>El árbol SLD de <code>despues(centro, Y)</code>.</b> El árbol, dibujado como un índice con sangría: cada nodo cuelga de su padre y queda una columna más a la derecha. Las filas están en el orden en que Prolog visita los nodos (la columna de la izquierda) y la segunda columna dice qué cláusula del programa se usó para llegar a cada una: c5 es la regla de la siguiente estación, c6 la recursiva y c1 a c4 los hechos. Las tres hojas verdes, <span class="math">\square</span>, son éxitos, con su respuesta. Las dos hojas rojas del final son fracasos: Bellavista no tiene siguiente, así que ninguna cláusula unifica.</figcaption></figure><div class="lab" id="08-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El árbol SLD animado: lanza una consulta y mira la búsqueda, los retrocesos y las respuestas</h3></div><p class="hint">Elige un programa y una consulta, y pulsa «Paso». Cada paso agrega un nodo al árbol: el nodo actual se marca en azul, los éxitos en verde y los fracasos en rojo. Cuando una rama falla, el laboratorio vuelve al último nodo con alternativas pendientes: es el retroceso. «Siguiente respuesta» corre hasta el próximo éxito. Prueba el acertijo de Mirador y cuenta cuántas ramas recorre Prolog antes de encontrar la única solución.</p><style>
+[id="08-lab-1"] .c8l1-prog{font:500 .8rem/1.5 var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;margin:0;overflow-x:auto;white-space:pre}
+[id="08-lab-1"] .c8l1-prog b{color:var(--c-tra)}
+[id="08-lab-1"] .c8l1-arbol{max-height:380px;overflow:auto;background:var(--paper);border-radius:8px;padding:6px 0}
+[id="08-lab-1"] .c8l1-n{display:flex;align-items:center;gap:6px;font:500 .8rem var(--f-mono);padding:2px 8px;white-space:nowrap}
+[id="08-lab-1"] .c8l1-n .via{color:var(--c-tra);font-weight:700;min-width:2.6em;text-align:right}
+[id="08-lab-1"] .c8l1-n .g{padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:var(--card)}
+[id="08-lab-1"] .c8l1-n.exito .g{border-color:var(--good);background:var(--good-soft);color:var(--good);font-weight:700}
+[id="08-lab-1"] .c8l1-n.falla .g{border-color:var(--warm);background:var(--warm-soft)}
+[id="08-lab-1"] .c8l1-n.podado .g{border-style:dashed;opacity:.6}
+[id="08-lab-1"] .c8l1-n.actual .g{outline:3px solid var(--accent);outline-offset:1px}
+[id="08-lab-1"] .c8l1-resp{font:600 .84rem var(--f-mono);color:var(--good)}
+</style>
+<div class="opciones">
+  <label>Programa
+    <select id="c8l1-prog">
+      <option value="metro">La línea 1 del metro</option>
+      <option value="mirador">El acertijo de Mirador</option>
+      <option value="corte">El metro con un corte</option>
+    </select>
+  </label>
+  <label>Consulta
+    <select id="c8l1-q"></select>
+  </label>
+</div>
+<pre class="c8l1-prog" id="c8l1-texto" aria-label="El programa, con el número de cada cláusula"></pre>
+<div class="btns">
+  <button type="button" id="c8l1-paso">Paso</button>
+  <button type="button" id="c8l1-sig">Siguiente respuesta</button>
+  <button type="button" id="c8l1-todo">Todo</button>
+  <button type="button" id="c8l1-rei">Reiniciar</button>
+</div>
+<div class="c8l1-arbol" id="c8l1-arbol" aria-label="El árbol SLD: cada nodo es una consulta, con sangría según su profundidad"></div>
+<div class="readout texto" id="c8l1-out" aria-live="polite"></div>
+<p class="hint">Cada fila es un nodo del árbol, en el orden en que Prolog lo visita; la sangría es la profundidad y el número morado, la cláusula usada. Azul: el nodo actual. Verde: éxito (□). Rojo: fracaso. Punteado: alternativas que un corte descartó.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>La línea 1 del metro en SWISH, con la traza</h3></div><p>Vas a cargar el programa del metro en SWISH, el Prolog de SWI-Prolog que corre en el navegador sin instalar nada ni registrarse, y a seguir la búsqueda con el depurador.</p><ol class="steps"><li><span>Abre <a href="https://swish.swi-prolog.org/" target="_blank" rel="noopener">swish.swi-prolog.org</a> y elige «Program» para crear un programa nuevo.</span></li><li><span>Pega el programa del metro de esta sección y agrega esta regla, que dice que <span class="math">Y</span> está dos estaciones después de <span class="math">X</span>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">a_dos(X, Y) :- siguiente(X, Z), siguiente(Z, Y).</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>En el cuadro de consultas, abajo a la derecha, escribe <code>despues(centro, Y).</code> y pulsa «Run!». Pide más respuestas con «Next» hasta que no haya más.</span></li><li><span>Ahora escribe <code>trace, a_dos(X, Y).</code> y avanza con el botón de «paso hacia adentro» (la flecha que entra) del depurador gráfico.</span></li></ol><p><b>Qué observar:</b> el depurador muestra cada <b>puerto</b> (<i>port</i>) de la traza: <code>call</code> cuando Prolog intenta una meta, <code>exit</code> cuando la resuelve, <code>redo</code> cuando vuelve a ella para buscar otra respuesta y <code>fail</code> cuando se agotan las alternativas. En <code>a_dos(X, Y)</code> verás que primero liga <code>X = puerto</code> y <code>Z = centro</code>, resuelve el segundo <code>siguiente</code> con <code>Y = mirador</code>, y al pedir otra respuesta hace <code>redo</code> sobre el segundo <code>siguiente</code>, falla y vuelve al primero, que prueba la cláusula siguiente. Es el recorrido en profundidad del árbol SLD, con las cláusulas en el orden en que las escribiste.</p></div></section>
+<section><h2>Retroceso, el corte y el orden de las cláusulas</h2><div class="prose"><p>Cuando una rama falla, Prolog deshace las ligaduras hechas desde la última decisión y prueba la cláusula siguiente en ese nodo. Ese mecanismo es el <b>retroceso</b> (<i>backtracking</i>), y cada nodo con alternativas pendientes es un <b>punto de elección</b> (<i>choice point</i>). Para deshacer rápido, Prolog anota en una pila llamada <b>rastro</b> (<i>trail</i>) qué variables ligó, y al retroceder las desliga hasta la marca del punto de elección. David H. D. Warren organizó todo esto en 1983 en una máquina abstracta, la <b>WAM</b> (<i>Warren Abstract Machine</i>), que todavía es la base de casi todas las implementaciones.</p><p>Recorrer el árbol en profundidad tiene un costo lógico. La resolución SLD es completa, pero un árbol puede tener ramas infinitas, y el recorrido en profundidad se mete en la primera que encuentre y nunca sale, aunque haya un éxito en otra rama. Por eso, en Prolog, <b>el orden importa</b>. Compara cuatro versiones de <code>despues</code>:</p><div class="tbl"><table><thead><tr><th>Versión</th><th>Primera regla</th><th>Segunda regla</th><th>Con <code>despues(puerto, Y)</code></th></tr></thead><tbody><tr><td>A</td><td>caso base</td><td><code>siguiente(X, Z), despues(Z, Y)</code></td><td>las 4 respuestas, en orden, y termina</td></tr><tr><td>B</td><td><code>siguiente(X, Z), despues(Z, Y)</code></td><td>caso base</td><td>las 4, de la más lejana a la más cercana, y termina</td></tr><tr><td>C</td><td>caso base</td><td><code>despues(X, Z), siguiente(Z, Y)</code></td><td>las 4, pero al pedir una quinta no termina</td></tr><tr><td>D</td><td><code>despues(X, Z), siguiente(Z, Y)</code></td><td>caso base</td><td>no termina y no da ninguna</td></tr></tbody></table></div><p>Lógicamente, las cuatro son el mismo conjunto de cláusulas y tienen el mismo modelo mínimo. Lo que cambia es el árbol. En C y D, la regla empieza con <code>despues(X, Z)</code>: para resolverla, Prolog vuelve a llamar a <code>despues</code> con los mismos argumentos, sin haber avanzado ni una estación. Es la <b>recursión por la izquierda</b> (<i>left recursion</i>), el mismo problema que tienen los analizadores sintácticos descendentes con una gramática recursiva por la izquierda.</p></div><div class="lab" id="08-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Reordena las cláusulas y mira cómo la misma consulta termina, tarda o no termina</h3></div><p class="hint">Elige el programa del metro e intercambia el orden de las dos reglas o el orden de las metas en la regla recursiva. Pulsa «Ejecutar» y mira las respuestas, el número de pasos y la gráfica de profundidad: si la profundidad sube sin parar, la búsqueda se metió en una rama infinita y el laboratorio la corta en 2.000 pasos. Después elige el acertijo de Mirador y compara generar las tres identidades antes de probar los dichos con probar cada dicho apenas se puede.</p><style>
+[id="08-lab-2"] .c8l2-prog{font:500 .8rem/1.5 var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;margin:0;overflow-x:auto;white-space:pre}
+[id="08-lab-2"] .c8l2-prog .cambia{background:var(--mark);border-radius:3px}
+[id="08-lab-2"] canvas{width:100%;display:block;background:var(--paper);border-radius:8px}
+[id="08-lab-2"] table{border-collapse:collapse;font:500 .8rem var(--f-display);width:100%}
+[id="08-lab-2"] td,[id="08-lab-2"] th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+[id="08-lab-2"] .c8l2-hist{overflow-x:auto}
+</style>
+<div class="opciones">
+  <label>Programa
+    <select id="c8l2-prog">
+      <option value="metro">despues/2 en la línea 1 (consulta: despues(puerto, Y))</option>
+      <option value="mirador">El acertijo de Mirador (consulta: mirador(A, B, C))</option>
+    </select>
+  </label>
+</div>
+<div class="btns" id="c8l2-btn-metro">
+  <button type="button" id="c8l2-orden" aria-pressed="false">Regla recursiva primero</button>
+  <button type="button" id="c8l2-izq" aria-pressed="false">Recursión por la izquierda</button>
+</div>
+<div class="opciones" id="c8l2-opt-mir" hidden>
+  <label>Orden de las metas en mirador/3
+    <select id="c8l2-mir">
+      <option value="0">generar los tres tipos y después probar los dichos</option>
+      <option value="1">probar cada dicho apenas se puede</option>
+      <option value="2">generar todo y dejar el dicho de Alma al final</option>
+    </select>
+  </label>
+</div>
+<pre class="c8l2-prog" id="c8l2-texto" aria-label="Las reglas que cambian"></pre>
+<div class="btns"><button type="button" id="c8l2-run">Ejecutar (hasta 2.000 pasos)</button></div>
+<canvas id="c8l2-cv" aria-label="Profundidad del nodo actual en cada paso de la búsqueda"></canvas>
+<div class="readout texto" id="c8l2-out" aria-live="polite"></div>
+<div class="c8l2-hist"><table id="c8l2-hist" aria-label="Corridas anteriores"></table></div>
+<p class="hint">La gráfica muestra la profundidad del nodo en que está Prolog en cada paso. Una búsqueda que termina sube y baja; una que se metió en una rama infinita sube en línea recta hasta el tope.</p></div><div class="prose"><p>A veces el programador sabe que, una vez encontrada una respuesta, las demás alternativas no sirven. El <b>corte</b> (<i>cut</i>), que se escribe <code>!</code>, lo dice: cuando se ejecuta, descarta los puntos de elección pendientes desde que se eligió la cláusula que lo contiene. Por ejemplo:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">primera_parada(X) :- siguiente(X, _), !.</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Sin el corte, <code>primera_parada(X)</code> daría cuatro respuestas, una por cada estación que tiene siguiente. Con el corte, da solo <code>X = puerto</code> y no vuelve a buscar. Se distinguen dos usos. Un <b>corte verde</b> (<i>green cut</i>) solo poda ramas que no tenían más respuestas: ahorra trabajo sin cambiar lo que el programa calcula. Un <b>corte rojo</b> (<i>red cut</i>) poda respuestas que sí existían: el programa deja de significar lo que dicen sus cláusulas leídas como lógica. El corte de <code>primera_parada</code> es rojo.</p></div><figure class="fig fig-esquema" id="08-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:720px" role="img" aria-label="El árbol de primera_parada(X) sin corte y con corte. Sin corte, la consulta siguiente(X, _) tiene cuatro ramas y cuatro éxitos: puerto, centro, mirador y san_rafael. Con corte, la primera rama llega al corte, que descarta las otras tres; aparecen punteadas y en gris, con una tijera. Una flecha punteada marca que el corte llega hasta el nodo donde se eligió la cláusula de primera_parada.">
+<defs><marker id="c8d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="200" y="22" class="t t-xs t-b k-red" text-anchor="middle">SIN CORTE: primera_parada(X) :- siguiente(X, _).</text>
+<text x="640" y="22" class="t t-xs t-b k-red" text-anchor="middle">CON CORTE: primera_parada(X) :- siguiente(X, _), !.</text>
+<line x1="420" y1="10" x2="420" y2="390" class="vida"/>
+<rect x="120" y="38" width="160" height="30" rx="8" class="c-apl"/><text x="200" y="58" class="t t-s t-b t-mono" text-anchor="middle">primera_parada(X)</text>
+<path d="M200 70V96" class="ln" marker-end="url(#c8d3-m)"/>
+<rect x="110" y="98" width="180" height="30" rx="8" class="c-red"/><text x="200" y="118" class="t t-s t-mono" text-anchor="middle">siguiente(X, _)</text>
+<path d="M200 130L60 196M200 130L150 196M200 130L250 196M200 130L340 196" class="ln"/>
+<text x="112" y="166" class="t t-s t-b k-tra">c1</text><text x="160" y="176" class="t t-s t-b k-tra">c2</text><text x="228" y="176" class="t t-s t-b k-tra">c3</text><text x="282" y="166" class="t t-s t-b k-tra">c4</text>
+<rect x="36" y="198" width="48" height="30" rx="8" class="c-enl"/><text x="60" y="219" class="t t-b k-enl" text-anchor="middle">□</text>
+<rect x="126" y="198" width="48" height="30" rx="8" class="c-enl"/><text x="150" y="219" class="t t-b k-enl" text-anchor="middle">□</text>
+<rect x="226" y="198" width="48" height="30" rx="8" class="c-enl"/><text x="250" y="219" class="t t-b k-enl" text-anchor="middle">□</text>
+<rect x="316" y="198" width="48" height="30" rx="8" class="c-enl"/><text x="340" y="219" class="t t-b k-enl" text-anchor="middle">□</text>
+<text x="60" y="248" class="t t-s t-mono" text-anchor="middle">puerto</text><text x="150" y="248" class="t t-s t-mono" text-anchor="middle">centro</text><text x="250" y="248" class="t t-s t-mono" text-anchor="middle">mirador</text><text x="340" y="248" class="t t-s t-mono" text-anchor="middle">san_rafael</text>
+<text x="200" y="290" class="t t-s t-b" text-anchor="middle">4 respuestas</text>
+<text x="200" y="308" class="t t-s t-m" text-anchor="middle">Prolog las da todas al pedir más</text>
+<rect x="560" y="38" width="160" height="30" rx="8" class="c-apl"/><text x="640" y="58" class="t t-s t-b t-mono" text-anchor="middle">primera_parada(X)</text>
+<path d="M640 70V96" class="ln" marker-end="url(#c8d3-m)"/>
+<rect x="540" y="98" width="200" height="30" rx="8" class="c-red"/><text x="640" y="118" class="t t-s t-mono" text-anchor="middle">siguiente(X, _), !</text>
+<path d="M640 130L500 196" class="ln"/>
+<g class="apagado"><path d="M640 130L590 196M640 130L690 196M640 130L780 196" class="ln ln-d"/>
+<rect x="566" y="198" width="48" height="30" rx="8" class="caja ln-d"/><text x="590" y="219" class="t t-s t-mono" text-anchor="middle">c2</text>
+<rect x="666" y="198" width="48" height="30" rx="8" class="caja ln-d"/><text x="690" y="219" class="t t-s t-mono" text-anchor="middle">c3</text>
+<rect x="756" y="198" width="48" height="30" rx="8" class="caja ln-d"/><text x="780" y="219" class="t t-s t-mono" text-anchor="middle">c4</text></g>
+<text x="690" y="170" class="t t-b k-warm" style="font-size:20px">✂</text>
+<text x="552" y="166" class="t t-s t-b k-tra">c1</text>
+<rect x="460" y="198" width="80" height="30" rx="8" class="c-red"/><text x="500" y="218" class="t t-s t-b t-mono" text-anchor="middle">!</text>
+<path d="M500 230V256" class="ln" marker-end="url(#c8d3-m)"/>
+<rect x="476" y="258" width="48" height="30" rx="8" class="c-enl"/><text x="500" y="279" class="t t-b k-enl" text-anchor="middle">□</text>
+<text x="500" y="306" class="t t-s t-mono" text-anchor="middle">puerto</text>
+<path d="M546 206C640 186 820 150 724 56" class="ln ln-d s-warm" marker-end="url(#c8d3-m)"/>
+<text x="752" y="96" class="t t-s t-b k-warm">el corte llega</text>
+<text x="752" y="111" class="t t-s t-b k-warm">hasta aquí</text>
+<text x="640" y="346" class="t t-s t-b" text-anchor="middle">1 respuesta: las ramas c2, c3 y c4 se descartan</text>
+<text x="640" y="364" class="t t-s t-m" text-anchor="middle">sin probarlas. Es un corte rojo: cambia lo que el</text>
+<text x="640" y="382" class="t t-s t-m" text-anchor="middle">programa responde.</text>
+</svg></div><figcaption><b>El corte poda el árbol.</b> El árbol de <code>primera_parada(X)</code>. A la izquierda, sin corte: cuatro ramas, una por cada hecho de <code>siguiente</code>, y cuatro éxitos. A la derecha, con corte: la primera rama llega al <code>!</code>, que descarta las otras tres; aparecen punteadas y grises, con una tijera sobre la arista que las une al punto de elección. La flecha punteada muestra hasta dónde llega el corte: el nodo donde se eligió la cláusula de <code>primera_parada</code>.</figcaption></figure></section>
+<section><h2>Listas y recursión en Prolog</h2><div class="prose"><p>Prolog no tiene bucles. Lo que en otros lenguajes es un <code>for</code> aquí es una definición recursiva sobre una estructura de datos, casi siempre una lista. Una lista es el átomo <code>[]</code> (la lista vacía) o un par <code>[Cabeza|Cola]</code>, donde la cola es otra lista. <code>[puerto, centro, mirador]</code> abrevia <code>[puerto|[centro|[mirador|[]]]]</code>.</p><p>Las definiciones siguen la forma de la inducción estructural de Matemáticas discretas: un caso para <code>[]</code> y un caso para <code>[H|T]</code> que usa el resultado para <code>T</code>.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">member(X, [X|_]).</span>
+<span class="ln">member(X, [_|T]) :- member(X, T).</span>
+<span class="ln"></span>
+<span class="ln">append([], L, L).</span>
+<span class="ln">append([H|T], L, [H|R]) :- append(T, L, R).</span>
+<span class="ln"></span>
+<span class="ln">ruta(X, X, [X]).</span>
+<span class="ln">ruta(X, Y, [X|R]) :- siguiente(X, Z), ruta(Z, Y, R).</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>member(X, L)</code> dice que <span class="math">X</span> es un elemento de <span class="math">L</span>: o es la cabeza, o está en la cola. <code>append(A, B, C)</code> dice que <span class="math">C</span> es <span class="math">A</span> seguida de <span class="math">B</span>. <code>ruta(X, Y, R)</code> dice que <span class="math">R</span> es la lista de estaciones del viaje de <span class="math">X</span> a <span class="math">Y</span>.</p><p>Lo notable es que estas definiciones son <b>relaciones</b>, no funciones: no tienen entradas y salidas fijas. <code>append([puerto], [centro], C)</code> calcula <code>C = [puerto, centro]</code>. Pero <code>append(A, B, [puerto, centro, mirador])</code> pregunta de qué maneras se parte la lista en dos, y Prolog da las cuatro: <code>A = []</code> con <code>B = [puerto, centro, mirador]</code>, después <code>A = [puerto]</code>, y así. <code>ruta(puerto, Y, R)</code> enumera todos los viajes que salen de Puerto con su lista de estaciones, y <code>ruta(X, bellavista, [_, _, _])</code> pregunta desde dónde se llega a Bellavista pasando por exactamente tres estaciones: <code>X = mirador</code>.</p></div><figure class="fig fig-esquema" id="08-diagrama-4"><div class="lienzo"><svg viewBox="0 0 820 420" style="min-width:680px" role="img" aria-label="Arriba, la lista [puerto, centro, mirador] como una cadena de tres pares: cada par tiene la cabeza y una flecha a la cola, y el último apunta a la lista vacía. Abajo, las cuatro respuestas de append(A, B, [puerto, centro, mirador]): cada una corta la cadena en un lugar distinto, desde A vacía hasta B vacía.">
+<defs><marker id="c8d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="24" class="t t-xs t-b k-red">UNA LISTA ES UNA CADENA DE PARES [CABEZA | COLA]</text>
+<rect x="40" y="40" width="100" height="36" rx="6" class="c-red"/><line x1="110" y1="40" x2="110" y2="76" class="ln"/><text x="75" y="63" class="t t-s t-b t-mono" text-anchor="middle">puerto</text><circle cx="125" cy="58" r="3" class="fl-muted"/>
+<path d="M128 58H196" class="ln" marker-end="url(#c8d4-m)"/>
+<rect x="200" y="40" width="100" height="36" rx="6" class="c-red"/><line x1="270" y1="40" x2="270" y2="76" class="ln"/><text x="235" y="63" class="t t-s t-b t-mono" text-anchor="middle">centro</text><circle cx="285" cy="58" r="3" class="fl-muted"/>
+<path d="M288 58H356" class="ln" marker-end="url(#c8d4-m)"/>
+<rect x="360" y="40" width="100" height="36" rx="6" class="c-red"/><line x1="430" y1="40" x2="430" y2="76" class="ln"/><text x="395" y="63" class="t t-s t-b t-mono" text-anchor="middle">mirador</text><circle cx="445" cy="58" r="3" class="fl-muted"/>
+<path d="M448 58H516" class="ln" marker-end="url(#c8d4-m)"/>
+<rect x="520" y="40" width="44" height="36" rx="6" class="caja"/><text x="542" y="63" class="t t-s t-b t-mono" text-anchor="middle">[]</text>
+<text x="590" y="54" class="t t-s t-mono">[puerto|[centro|[mirador|[]]]]</text>
+<text x="590" y="72" class="t t-s t-m">se escribe [puerto, centro, mirador]</text>
+<text x="16" y="124" class="t t-xs t-b k-red">append(A, B, [puerto, centro, mirador]): LAS CUATRO MANERAS DE CORTARLA</text>
+<g>
+<text x="16" y="166" class="t t-s t-b">1</text>
+<line x1="36" y1="146" x2="36" y2="182" class="s-apl" style="stroke-width:3"/>
+<rect x="44" y="148" width="86" height="30" rx="6" class="c-enl"/><text x="87" y="168" class="t t-s t-mono" text-anchor="middle">puerto</text>
+<rect x="134" y="148" width="86" height="30" rx="6" class="c-enl"/><text x="177" y="168" class="t t-s t-mono" text-anchor="middle">centro</text>
+<rect x="224" y="148" width="86" height="30" rx="6" class="c-enl"/><text x="267" y="168" class="t t-s t-mono" text-anchor="middle">mirador</text>
+<text x="340" y="168" class="t t-s t-mono">A = []   B = [puerto, centro, mirador]</text>
+</g>
+<g>
+<text x="16" y="220" class="t t-s t-b">2</text>
+<rect x="30" y="202" width="86" height="30" rx="6" class="c-tra"/><text x="73" y="222" class="t t-s t-mono" text-anchor="middle">puerto</text>
+<line x1="124" y1="200" x2="124" y2="236" class="s-apl" style="stroke-width:3"/>
+<rect x="134" y="202" width="86" height="30" rx="6" class="c-enl"/><text x="177" y="222" class="t t-s t-mono" text-anchor="middle">centro</text>
+<rect x="224" y="202" width="86" height="30" rx="6" class="c-enl"/><text x="267" y="222" class="t t-s t-mono" text-anchor="middle">mirador</text>
+<text x="340" y="222" class="t t-s t-mono">A = [puerto]   B = [centro, mirador]</text>
+</g>
+<g>
+<text x="16" y="274" class="t t-s t-b">3</text>
+<rect x="30" y="256" width="86" height="30" rx="6" class="c-tra"/><text x="73" y="276" class="t t-s t-mono" text-anchor="middle">puerto</text>
+<rect x="120" y="256" width="86" height="30" rx="6" class="c-tra"/><text x="163" y="276" class="t t-s t-mono" text-anchor="middle">centro</text>
+<line x1="214" y1="254" x2="214" y2="290" class="s-apl" style="stroke-width:3"/>
+<rect x="224" y="256" width="86" height="30" rx="6" class="c-enl"/><text x="267" y="276" class="t t-s t-mono" text-anchor="middle">mirador</text>
+<text x="340" y="276" class="t t-s t-mono">A = [puerto, centro]   B = [mirador]</text>
+</g>
+<g>
+<text x="16" y="328" class="t t-s t-b">4</text>
+<rect x="30" y="310" width="86" height="30" rx="6" class="c-tra"/><text x="73" y="330" class="t t-s t-mono" text-anchor="middle">puerto</text>
+<rect x="120" y="310" width="86" height="30" rx="6" class="c-tra"/><text x="163" y="330" class="t t-s t-mono" text-anchor="middle">centro</text>
+<rect x="210" y="310" width="86" height="30" rx="6" class="c-tra"/><text x="253" y="330" class="t t-s t-mono" text-anchor="middle">mirador</text>
+<line x1="304" y1="308" x2="304" y2="344" class="s-apl" style="stroke-width:3"/>
+<text x="340" y="330" class="t t-s t-mono">A = [puerto, centro, mirador]   B = []</text>
+</g>
+<rect x="30" y="368" width="14" height="14" rx="3" class="c-tra"/><text x="50" y="380" class="t t-s">en A</text>
+<rect x="100" y="368" width="14" height="14" rx="3" class="c-enl"/><text x="120" y="380" class="t t-s">en B</text>
+<line x1="176" y1="366" x2="176" y2="384" class="s-apl" style="stroke-width:3"/><text x="184" y="380" class="t t-s">el corte</text>
+<text x="16" y="408" class="t t-s t-m">La misma definición calcula C a partir de A y B, o encuentra todos los A y B que forman C: es una relación, no una función.</text>
+</svg></div><figcaption><b>Listas y relaciones.</b> Arriba, la lista <code>[puerto, centro, mirador]</code> como una cadena de pares: cada caja tiene la cabeza a la izquierda y una flecha a la cola a la derecha; la última apunta a <code>[]</code>. Abajo, la relación <code>append(A, B, [puerto, centro, mirador])</code> usada «al revés»: las cuatro maneras de cortar la cadena en dos, cada una con un corte rosa entre dos cajas.</figcaption></figure><div class="prose"><p>Las listas de Prolog se procesan con <b>recursión de cola</b> (<i>tail recursion</i>) cuando la llamada recursiva es la última meta, y la WAM la ejecuta sin acumular marcos en la pila, como un bucle. Por eso se usan <b>acumuladores</b> (<i>accumulators</i>): <code>invertir(L, R)</code> con un tercer argumento donde se va armando el resultado recorre la lista una sola vez, mientras que la definición ingenua con <code>append</code> tarda un tiempo cuadrático.</p></div></section>
+<section><h2>La negación como falla y la hipótesis del mundo cerrado</h2><div class="prose"><p>Las cláusulas definidas no pueden tener conclusiones negativas: su modelo mínimo dice qué es verdadero y nada más. Pero un programa a menudo necesita preguntar «¿no es cierto que…?». Prolog ofrece <code>\+ G</code>, que se lee «no se puede demostrar G». Si la búsqueda de <code>G</code> falla después de recorrer todo su árbol, <code>\+ G</code> tiene éxito; si <code>G</code> tiene alguna demostración, <code>\+ G</code> falla. Keith Clark la llamó en 1978 <b>negación como falla</b> (<i>negation as failure</i>).</p></div><div class="analogia"><b>Imagínalo así</b><p>Llamas a la estación y preguntas si hay un tren directo de Puerto a Bellavista. El encargado revisa el horario, no encuentra ninguno y te dice «no hay». No te dice «quizá hay uno que no está en el horario»: da por hecho que el horario está completo. Ese «no está anotado, así que es falso» es la negación como falla.</p></div><div class="prose"><p>La negación como falla supone la <b>hipótesis del mundo cerrado</b> (<i>closed world assumption</i>), que Raymond Reiter formuló en 1978 para las bases de datos: lo que no se puede deducir es falso. Es la misma convención de una base de datos relacional: si un vuelo no está en la tabla, no existe. La lógica clásica, en cambio, supone un mundo abierto: si algo no se deduce, es desconocido, y quizá verdadero en algún modelo.</p></div><figure class="fig fig-comparacion" id="08-diagrama-5"><div class="lienzo"><svg viewBox="0 0 820 360" style="min-width:680px" role="img" aria-label="Mundo abierto y mundo cerrado ante la pregunta de si hay un tramo directo de Puerto a Bellavista, con los mismos cuatro hechos de la línea 1. En la lógica clásica la respuesta es no se sabe, porque hay modelos con el tramo y sin él. En Prolog, la negación como falla responde que no. Abajo: si se agrega el hecho, la respuesta de Prolog cambia de no a sí.">
+<rect x="16" y="16" width="788" height="74" rx="10" class="caja"/>
+<text x="30" y="38" class="t t-xs t-b k-red">LOS HECHOS</text>
+<text x="30" y="60" class="t t-s t-mono">siguiente(puerto, centro).  siguiente(centro, mirador).</text>
+<text x="30" y="78" class="t t-s t-mono">siguiente(mirador, san_rafael).  siguiente(san_rafael, bellavista).</text>
+<text x="610" y="60" class="t t-s t-b">¿siguiente(puerto,</text><text x="610" y="78" class="t t-s t-b">bellavista)?</text>
+<rect x="16" y="104" width="388" height="170" rx="10" class="c-red"/>
+<text x="30" y="128" class="t t-xs t-b k-red">MUNDO ABIERTO: LÓGICA CLÁSICA</text>
+<text x="30" y="152" class="t t-s">No se deduce el hecho, pero tampoco su negación.</text>
+<text x="30" y="172" class="t t-s">Hay un modelo con el tramo y otro sin él:</text>
+<rect x="40" y="184" width="160" height="28" rx="6" class="caja"/><text x="120" y="203" class="t t-s t-mono" text-anchor="middle">modelo 1: con tramo</text>
+<rect x="216" y="184" width="160" height="28" rx="6" class="caja"/><text x="296" y="203" class="t t-s t-mono" text-anchor="middle">modelo 2: sin tramo</text>
+<text x="210" y="250" class="t t-b" text-anchor="middle">Respuesta: no se sabe</text>
+<rect x="416" y="104" width="388" height="170" rx="10" class="c-tra"/>
+<text x="430" y="128" class="t t-xs t-b k-tra">MUNDO CERRADO: PROLOG</text>
+<text x="430" y="152" class="t t-s">Lo que no se puede demostrar, es falso.</text>
+<text x="430" y="172" class="t t-s">La búsqueda de la meta falla en todas sus ramas:</text>
+<rect x="440" y="184" width="340" height="28" rx="6" class="caja"/><text x="610" y="203" class="t t-s t-mono" text-anchor="middle">?- \+ siguiente(puerto, bellavista).  true</text>
+<text x="610" y="250" class="t t-b" text-anchor="middle">Respuesta: no</text>
+<rect x="16" y="288" width="788" height="58" rx="10" class="c-fis"/>
+<text x="30" y="310" class="t t-xs t-b k-fis">NO MONÓTONA</text>
+<text x="30" y="332" class="t t-s">Si se agrega siguiente(puerto, bellavista)., Prolog pasa de «no» a «sí»: una conclusión desaparece al agregar un hecho.</text>
+</svg></div><figcaption><b>Mundo abierto y mundo cerrado.</b> La misma base de hechos, los cuatro tramos de la línea 1, y la misma pregunta: «¿hay un tramo directo de Puerto a Bellavista?». A la izquierda, la lógica clásica (mundo abierto): el hecho no se deduce, pero tampoco su negación; la respuesta es «no se sabe», porque hay modelos con el tramo y modelos sin él. A la derecha, Prolog (mundo cerrado): <code>\+ siguiente(puerto, bellavista)</code> tiene éxito y la respuesta es «no». Abajo, lo que cambia al agregar un hecho nuevo: en el mundo cerrado, una respuesta «no» puede volverse «sí».</figcaption></figure><div class="prose"><p>Hay tres cosas que conviene saber de <code>\+</code>:</p><ul><li><b>No es monótona</b> (<i>non-monotonic</i>). En la lógica clásica, agregar premisas nunca quita conclusiones. Con negación como falla, sí: si mañana se agrega el hecho <code>siguiente(puerto, bellavista)</code>, la conclusión <code>\+ siguiente(puerto, bellavista)</code> deja de valer.</li><li><b>Solo es segura con metas sin variables libres.</b> <code>\+ siguiente(X, centro)</code> no pregunta «¿hay un <span class="math">X</span> que no llega a Centro?», sino «¿es falso que alguna estación llegue a Centro?», y falla, porque Puerto llega. Llamar a <code>\+</code> con variables sin ligar se llama <b>floundering</b> (<i>tambaleo</i>). La regla práctica es generar primero los valores y negar después: <code>estacion(X), \+ siguiente(X, centro)</code>.</li><li><b>Tiene una lectura lógica.</b> Clark mostró que la negación como falla es correcta respecto de la <b>completación</b> (<i>completion</i>) del programa: leer cada predicado como un «si y solo si», de modo que las cláusulas de <code>siguiente</code> pasen a decir «<span class="math">\mathrm{siguiente}(x, y)</span> si y solo si <span class="math">(x, y)</span> es uno de los cuatro pares». Con esa lectura, lo que no está, es falso.</li></ul></div></section>
+<section><h2>El acertijo de Mirador en Prolog</h2><div class="prose"><p>Los acertijos de lógica son el terreno natural de Prolog: se escribe qué es una solución y la búsqueda con retroceso la encuentra. Cada vecino de Mirador es <code>caballero</code> o <code>bribon</code>, y lo que dice un caballero es verdad y lo que dice un bribón es mentira:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">tipo(caballero).</span>
+<span class="ln">tipo(bribon).</span>
+<span class="ln"></span>
+<span class="ln">% coincide(T, V): un caballero dice lo verdadero y un bribón, lo falso.</span>
+<span class="ln">coincide(caballero, verdad).</span>
+<span class="ln">coincide(bribon, mentira).</span>
+<span class="ln"></span>
+<span class="ln">% es_bribon(T, V): V es el valor de verdad de «alguien de tipo T es bribón».</span>
+<span class="ln">es_bribon(bribon, verdad).</span>
+<span class="ln">es_bribon(caballero, mentira).</span>
+<span class="ln"></span>
+<span class="ln">% alguno_bribon(Ts, V): V es el valor de «al menos uno de la lista Ts es bribón».</span>
+<span class="ln">alguno_bribon(Ts, verdad) :- member(bribon, Ts).</span>
+<span class="ln">alguno_bribon(Ts, mentira) :- \+ member(bribon, Ts).</span>
+<span class="ln"></span>
+<span class="ln">mirador(A, B, C) :-</span>
+<span class="ln">    tipo(A), tipo(B), tipo(C),</span>
+<span class="ln">    alguno_bribon([A, B, C], VA), coincide(A, VA),   % Alma: «al menos uno es bribón»</span>
+<span class="ln">    es_bribon(A, VB), coincide(B, VB),               % Benito: «Alma es bribona»</span>
+<span class="ln">    es_bribon(B, VC), coincide(C, VC).               % Celia: «Benito miente»</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>La consulta <code>?- mirador(A, B, C).</code> responde <code>A = caballero, B = bribon, C = caballero</code>, y al pedir otra, <code>false</code>: la solución es única. El programa es un <b>generar y probar</b> (<i>generate and test</i>): las tres primeras metas generan las 8 combinaciones de tipos y las siguientes descartan las que no cumplen los dichos. Fíjate en <code>alguno_bribon</code>: la segunda cláusula usa negación como falla sobre una lista ya generada, sin variables libres, así que es segura.</p><p>Lo bueno de tenerlo como programa es que el acertijo se agranda sin rehacer nada. Darío, un cuarto vecino, dice «Alma y yo somos del mismo tipo». Basta una relación para «del mismo tipo» y una regla más:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">% igual(X, Y, V): V es el valor de «X e Y son del mismo tipo».</span>
+<span class="ln">igual(T, T, verdad).</span>
+<span class="ln">igual(X, Y, mentira) :- X \= Y.</span>
+<span class="ln"></span>
+<span class="ln">con_dario(A, B, C, D) :-</span>
+<span class="ln">    mirador(A, B, C),</span>
+<span class="ln">    tipo(D), igual(A, D, VD), coincide(D, VD).   % Darío: «Alma y yo somos del mismo tipo»</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Ahora <code>?- con_dario(A, B, C, D).</code> da <b>dos</b> respuestas: Darío puede ser caballero o bribón. La razón es lógica, no de Prolog: el dicho de Darío es <span class="math">d \leftrightarrow (a \leftrightarrow d)</span>, que equivale a <span class="math">a</span>, y no dice nada sobre <span class="math">d</span>. Un caballero que lo dice dice la verdad; un bribón que lo dice miente, porque él y Alma son de tipos distintos. Ninguno de los dos se delata.</p><p>El acertijo de la cebra, con cinco casas y catorce pistas, se programa del mismo modo, con <code>member</code> sobre una lista de casas; en el capítulo 9 lo resolvemos como fórmula proposicional.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Mirador en SWISH: todas las soluciones, y un vecino que lo contradice</h3></div><p>Vas a resolver el acertijo de Mirador en SWISH, pedir todas las soluciones y ver qué pasa al agregar un vecino cuyo dicho no puede cumplirse.</p><ol class="steps"><li><span>Abre <a href="https://swish.swi-prolog.org/" target="_blank" rel="noopener">swish.swi-prolog.org</a>, crea un programa nuevo y pega el programa de Mirador de esta sección. En SWISH, <code>member/2</code> ya viene incluido.</span></li><li><span>Consulta <code>mirador(A, B, C).</code> y pide otra respuesta con «Next». Después consulta <code>findall(A-B-C, mirador(A, B, C), L).</code>, que junta todas las soluciones en una lista.</span></li><li><span>Agrega <code>igual/3</code> y <code>con_dario/4</code>, y consulta <code>findall(D, con_dario(_, _, _, D), L).</code></span></li><li><span>Ahora agrega un vecino más que dice «Alma y yo somos de distinto tipo»:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">niega(verdad, mentira).</span>
+<span class="ln">niega(mentira, verdad).</span>
+<span class="ln"></span>
+<span class="ln">con_otro(A, B, C, E) :-</span>
+<span class="ln">    mirador(A, B, C),</span>
+<span class="ln">    tipo(E), igual(A, E, V), niega(V, VE), coincide(E, VE).</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="5" style="counter-reset:st 4"><li><span>Consulta <code>con_otro(A, B, C, E).</code></span></li></ol><p><b>Qué observar:</b> <code>mirador</code> tiene una sola respuesta: «Next» contesta <code>false</code> y <code>findall</code> devuelve <code>L = [caballero-bribon-caballero]</code>. Con Darío, <code>findall</code> devuelve <code>[caballero, bribon]</code>: dos soluciones, porque su dicho no lo compromete. Con el vecino nuevo la respuesta es <code>false</code>: si es caballero, su dicho («Alma y yo somos distintos») es falso; si es bribón, su dicho es verdadero. Ninguno de los dos tipos puede pronunciarlo, así que el acertijo ampliado no tiene solución. Es la versión de Prolog de lo que en el capítulo 7 fue una refutación: el árbol SLD es finito y todas sus hojas son fracasos.</p></div></section>
+<section><h2>Datalog y la herencia de Prolog en bases de datos y en sistemas de tipos</h2><div class="prose"><p>Si a Prolog se le quitan los símbolos de función y se exige que toda variable de la cabeza aparezca también en el cuerpo, queda <b>Datalog</b> (<i>Datalog</i>), un lenguaje de consultas que se estudió a fondo en los años ochenta. Sin funciones, el universo de Herbrand es finito: son las constantes del programa. El modelo mínimo es finito y se calcula siempre, en tiempo polinomial en el tamaño de los datos.</p><p>Datalog no se ejecuta como Prolog, de arriba abajo, sino <b>de abajo arriba</b> (<i>bottom-up</i>), con el operador de consecuencia inmediata de van Emden y Kowalski: <span class="math">T_P(I)</span> es el conjunto de cabezas de las instancias base de reglas cuyo cuerpo está en <span class="math">I</span>, más los hechos. Se aplica desde el conjunto vacío hasta que no cambia:</p><div class="math-display">\emptyset \subseteq T_P(\emptyset) \subseteq T_P^2(\emptyset) \subseteq \cdots \subseteq T_P^n(\emptyset) = T_P^{n+1}(\emptyset) = M_P.</div><p>Como el conjunto de átomos base es finito y la sucesión crece, se estabiliza. Con el metro, la primera vuelta agrega los cuatro hechos de <code>siguiente</code>; la segunda, los cuatro pares de <code>despues</code> que salen de la regla base; la tercera, los tres pares a dos estaciones; la cuarta, los dos a tres; la quinta, el único a cuatro, de Puerto a Bellavista; la sexta no agrega nada. Una versión más eficiente, la <b>evaluación seminaive</b> (<i>semi-naive evaluation</i>), en cada vuelta solo combina los hechos nuevos de la vuelta anterior.</p></div><figure class="fig fig-esquema" id="08-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 330" style="min-width:720px" role="img" aria-label="Evaluación de abajo arriba del programa del metro. Seis columnas, una por vuelta del operador de consecuencia inmediata. Vuelta 1: los cuatro hechos de siguiente. Vuelta 2: cuatro pares de despues. Vuelta 3: tres pares a dos estaciones. Vuelta 4: dos pares a tres estaciones. Vuelta 5: despues(puerto, bellavista). Vuelta 6: nada nuevo, el punto fijo, con diez pares de despues.">
+<text x="16" y="22" class="t t-xs t-b k-red">CADA VUELTA APLICA LAS REGLAS A TODO LO CONOCIDO; EN AZUL, LO NUEVO</text>
+<g class="t-s">
+<rect x="16" y="36" width="132" height="250" rx="10" class="caja"/><text x="82" y="58" class="t t-s t-b" text-anchor="middle">vuelta 1</text>
+<rect x="24" y="70" width="116" height="24" rx="5" class="c-red"/><text x="82" y="86" class="t t-s t-mono" text-anchor="middle">sig(P, C)</text>
+<rect x="24" y="98" width="116" height="24" rx="5" class="c-red"/><text x="82" y="114" class="t t-s t-mono" text-anchor="middle">sig(C, M)</text>
+<rect x="24" y="126" width="116" height="24" rx="5" class="c-red"/><text x="82" y="142" class="t t-s t-mono" text-anchor="middle">sig(M, R)</text>
+<rect x="24" y="154" width="116" height="24" rx="5" class="c-red"/><text x="82" y="170" class="t t-s t-mono" text-anchor="middle">sig(R, B)</text>
+<text x="82" y="276" class="t t-s t-m" text-anchor="middle">+4 hechos</text>
+<rect x="156" y="36" width="132" height="250" rx="10" class="caja"/><text x="222" y="58" class="t t-s t-b" text-anchor="middle">vuelta 2</text>
+<rect x="164" y="70" width="116" height="24" rx="5" class="c-red"/><text x="222" y="86" class="t t-s t-mono" text-anchor="middle">des(P, C)</text>
+<rect x="164" y="98" width="116" height="24" rx="5" class="c-red"/><text x="222" y="114" class="t t-s t-mono" text-anchor="middle">des(C, M)</text>
+<rect x="164" y="126" width="116" height="24" rx="5" class="c-red"/><text x="222" y="142" class="t t-s t-mono" text-anchor="middle">des(M, R)</text>
+<rect x="164" y="154" width="116" height="24" rx="5" class="c-red"/><text x="222" y="170" class="t t-s t-mono" text-anchor="middle">des(R, B)</text>
+<text x="222" y="276" class="t t-s t-m" text-anchor="middle">+4 (regla base)</text>
+<rect x="296" y="36" width="132" height="250" rx="10" class="caja"/><text x="362" y="58" class="t t-s t-b" text-anchor="middle">vuelta 3</text>
+<g class="apagado"><rect x="304" y="70" width="116" height="20" rx="5" class="caja"/><text x="362" y="84" class="t t-s t-mono" text-anchor="middle">8 anteriores</text></g>
+<rect x="304" y="98" width="116" height="24" rx="5" class="c-red"/><text x="362" y="114" class="t t-s t-mono" text-anchor="middle">des(P, M)</text>
+<rect x="304" y="126" width="116" height="24" rx="5" class="c-red"/><text x="362" y="142" class="t t-s t-mono" text-anchor="middle">des(C, R)</text>
+<rect x="304" y="154" width="116" height="24" rx="5" class="c-red"/><text x="362" y="170" class="t t-s t-mono" text-anchor="middle">des(M, B)</text>
+<text x="362" y="276" class="t t-s t-m" text-anchor="middle">+3 (a dos)</text>
+<rect x="436" y="36" width="132" height="250" rx="10" class="caja"/><text x="502" y="58" class="t t-s t-b" text-anchor="middle">vuelta 4</text>
+<g class="apagado"><rect x="444" y="70" width="116" height="20" rx="5" class="caja"/><text x="502" y="84" class="t t-s t-mono" text-anchor="middle">11 anteriores</text></g>
+<rect x="444" y="98" width="116" height="24" rx="5" class="c-red"/><text x="502" y="114" class="t t-s t-mono" text-anchor="middle">des(P, R)</text>
+<rect x="444" y="126" width="116" height="24" rx="5" class="c-red"/><text x="502" y="142" class="t t-s t-mono" text-anchor="middle">des(C, B)</text>
+<text x="502" y="276" class="t t-s t-m" text-anchor="middle">+2 (a tres)</text>
+<rect x="576" y="36" width="132" height="250" rx="10" class="caja"/><text x="642" y="58" class="t t-s t-b" text-anchor="middle">vuelta 5</text>
+<g class="apagado"><rect x="584" y="70" width="116" height="20" rx="5" class="caja"/><text x="642" y="84" class="t t-s t-mono" text-anchor="middle">13 anteriores</text></g>
+<rect x="584" y="98" width="116" height="24" rx="5" class="c-red"/><text x="642" y="114" class="t t-s t-mono" text-anchor="middle">des(P, B)</text>
+<text x="642" y="276" class="t t-s t-m" text-anchor="middle">+1 (a cuatro)</text>
+<rect x="716" y="36" width="132" height="250" rx="10" class="c-enl"/><text x="782" y="58" class="t t-s t-b" text-anchor="middle">vuelta 6</text>
+<text x="782" y="118" class="t t-b k-enl" text-anchor="middle">nada nuevo</text>
+<text x="782" y="146" class="t t-s" text-anchor="middle">punto fijo:</text>
+<text x="782" y="164" class="t t-s" text-anchor="middle">el modelo mínimo</text>
+<text x="782" y="196" class="t t-s t-mono" text-anchor="middle">4 de siguiente</text>
+<text x="782" y="214" class="t t-s t-mono" text-anchor="middle">10 de despues</text>
+<text x="782" y="276" class="t t-s t-m" text-anchor="middle">+0: termina</text>
+</g>
+<text x="16" y="316" class="t t-s t-m">sig = siguiente, des = despues. P Puerto, C Centro, M Mirador, R San Rafael, B Bellavista.</text>
+</svg></div><figcaption><b>Datalog de abajo arriba.</b> Seis columnas, una por vuelta de <span class="math">T_P</span>, con los pares de <code>despues</code> del metro que se conocen en cada una. Los nuevos de cada vuelta van en azul y los anteriores en gris. La primera vuelta solo tiene los hechos de <code>siguiente</code>; la quinta agrega <code>despues(puerto, bellavista)</code>; la sexta no agrega nada: es el punto fijo, el modelo mínimo, con diez pares. A diferencia del árbol SLD, aquí no hay orden de cláusulas que pueda hacer que la búsqueda no termine.</figcaption></figure><div class="prose"><p>La herencia de Prolog y Datalog está en lugares que no llevan su nombre:</p><ul><li><b>Bases de datos.</b> SQL agregó en 1999 las consultas recursivas, <code>WITH RECURSIVE</code>, que calculan exactamente el punto fijo de una regla como <code>despues</code>. Los cierres transitivos de una red de calles, de un organigrama o de un grafo de dependencias se escriben así. Las bases de datos relacionales están en <a href="https://aaramirez.github.io/bases-de-datos/temario.html" target="_blank" rel="noopener">Bases de datos</a>.</li><li><b>Análisis de programas.</b> CodeQL, el motor con el que GitHub busca vulnerabilidades en el código, usa un lenguaje de consultas que se evalúa como Datalog sobre una base de datos que representa el programa. Soufflé, un motor de Datalog de código abierto, ejecuta análisis de punteros para Java con miles de reglas.</li><li><b>Sistemas de tipos.</b> La inferencia de tipos de Hindley y Milner, que usan Haskell y OCaml, resuelve ecuaciones entre tipos con unificación, la misma del capítulo 7. La resolución de clases de tipos en Haskell y de <i>traits</i> en Rust busca instancias como Prolog busca cláusulas: Chalk, un prototipo del solucionador de <i>traits</i> de Rust, se basa en reglas lógicas al estilo de Prolog. Los sistemas de tipos se estudian en <a href="https://aaramirez.github.io/lenguajes-de-programacion/temario.html" target="_blank" rel="noopener">Lenguajes de programación</a>.</li></ul></div><div class="caso"><b>Un caso real</b><p>En 2011, Watson, el sistema de IBM que respondía preguntas en lenguaje natural, ganó el concurso de televisión <i>Jeopardy!</i> frente a dos campeones humanos. Una parte de su análisis de las preguntas estaba escrita en Prolog. El sistema convertía cada pregunta en un árbol sintáctico y aplicaba un conjunto grande de reglas para reconocer patrones: qué tipo de respuesta se pedía, qué relaciones había entre las palabras, cuál era el foco de la pregunta. Los ingenieros de IBM explicaron en un artículo de ese año que eligieron Prolog porque esas reglas de patrones sobre árboles se escriben en él de forma directa, y que la unificación y el retroceso hacían el trabajo que en otro lenguaje habría que programar a mano.</p></div><div class="ml"><b>En la práctica</b><p><b>Dónde se usa Prolog hoy.</b> SWI-Prolog, que mantiene Jan Wielemaker desde 1987, es la implementación libre más usada; Scryer Prolog, escrita en Rust, se ciñe al estándar ISO de 1995; y Ciao y SICStus se usan en investigación y en sistemas comerciales. Prolog aparece en la configuración de productos complejos, en la planificación, en el procesamiento de lenguaje con gramáticas de cláusulas definidas y en sistemas expertos. Su principal heredero, sin embargo, es Datalog, que está detrás de herramientas de análisis de código, de políticas de autorización y de sistemas de bases de datos que nunca dicen la palabra «lógica».</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c8-ejr-1"><p class="enunciado-t"><b>Ejercicio 8.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Escribe una regla <code>entre(X, Y, Z)</code> que diga que la estación <span class="math">Y</span> está entre <span class="math">X</span> y <span class="math">Z</span> en la línea 1, usando solo <code>despues</code>. ¿Qué responde <code>entre(puerto, Y, mirador)</code>?</p></div><details class="pista"><summary>Pista</summary><p><span class="math">Y</span> viene después de <span class="math">X</span>, y <span class="math">Z</span> viene después de <span class="math">Y</span>.</p></details><details class="solucion"><summary>Solución</summary><p><code>entre(X, Y, Z) :- despues(X, Y), despues(Y, Z).</code> La consulta responde <code>Y = centro</code> y, al pedir otra, <code>false</code>: entre Puerto y Mirador solo está Centro.</p></details><div class="ejercicio" id="c8-ejr-2"><p class="enunciado-t"><b>Ejercicio 8.2</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Dibuja el árbol SLD de <code>append(A, B, [puerto, centro])</code> con el programa de la sección de listas. ¿Cuántas hojas de éxito tiene y cuáles son las respuestas?</p></div><details class="pista"><summary>Pista</summary><p>En cada nodo hay dos cláusulas posibles: la de la lista vacía y la de la cabeza.</p></details><details class="solucion"><summary>Solución</summary><p>La raíz tiene dos hijos. Con la primera cláusula, <code>A = []</code> y <code>B = [puerto, centro]</code>: éxito. Con la segunda, <code>A = [puerto|T]</code> y la meta pasa a <code>append(T, B, [centro])</code>, que se abre igual: éxito con <code>T = []</code>, <code>B = [centro]</code>, y otra rama que llega a <code>append(T', B, [])</code>, con éxito en <code>T' = []</code>, <code>B = []</code>. Ahí la segunda cláusula no unifica con <code>[]</code>, así que ese nodo tiene un solo hijo. Tres éxitos: <code>([], [puerto, centro])</code>, <code>([puerto], [centro])</code> y <code>([puerto, centro], [])</code>.</p></details><div class="ejercicio" id="c8-ejr-3"><p class="enunciado-t"><b>Ejercicio 8.3</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Demuestra que si <span class="math">P</span> es un programa definido y <span class="math">G</span> una consulta sin variables, la respuesta de Prolog a <code>\+ G</code> es correcta respecto del modelo mínimo: si el árbol SLD de <span class="math">G</span> es finito y todas sus hojas son fracasos, entonces <span class="math">G \notin M_P</span>.</p></div><details class="pista"><summary>Pista</summary><p>Usa la completitud de la resolución SLD de Clark: si <span class="math">G</span> estuviera en <span class="math">M_P</span>, ¿qué tendría que existir?</p></details><details class="solucion"><summary>Solución</summary><p>Si <span class="math">G \in M_P</span>, por el teorema <a class="ref" href="#c8-modelo-minimo">Teorema 8.1</a>, <span class="math">P \models G</span>. Por la completitud de Clark, con la regla de selección de Prolog hay una refutación SLD de <span class="math">P \cup \{\leftarrow G\}</span>, que es una rama del árbol SLD de <span class="math">G</span> que termina en <span class="math">\square</span>. Pero todas las hojas del árbol, que es finito, son fracasos, así que esa rama no existe. Entonces <span class="math">G \notin M_P</span>.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Un programa en Prolog es un conjunto de cláusulas de Horn: hechos, reglas y una consulta. Su significado es el menor modelo de Herbrand, el conjunto de átomos que el programa obliga a ser verdaderos. Ejecutarlo es buscar una refutación SLD de la consulta, siempre por la meta de la izquierda y con las cláusulas en el orden en que se escribieron, recorriendo el árbol en profundidad y retrocediendo al fallar. La búsqueda es correcta, pero puede perderse en una rama infinita, así que el orden de las cláusulas y de las metas importa aunque la lógica no lo vea. El corte poda el árbol y la negación como falla supone un mundo cerrado. Datalog, sin funciones y evaluado de abajo arriba, siempre termina y vive en bases de datos, analizadores de código y sistemas de tipos. Un programa lógico dice qué es verdad, y la búsqueda de una demostración es la ejecución.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué es una cláusula de Horn y cuáles son sus tres formas en Prolog?</summary><p>Una cláusula con a lo sumo un literal positivo. Con un positivo y nada más es un hecho; con un positivo y negativos, una regla <code>A :- B1, ..., Bn</code>; sin positivo, una consulta.</p></details><details><summary>¿Qué regla de selección usa Prolog y en qué orden prueba las cláusulas?</summary><p>Siempre elige la meta de más a la izquierda, y prueba las cláusulas de arriba abajo, en el orden en que están en el programa, recorriendo el árbol SLD en profundidad.</p></details><details><summary>¿Por qué <code>despues(X, Y) :- despues(X, Z), siguiente(Z, Y).</code> como primera regla hace que la consulta no termine?</summary><p>Porque para resolver <code>despues(X, Y)</code> la primera meta vuelve a ser <code>despues</code> con los mismos argumentos, sin haber consumido ninguna estación: el árbol SLD tiene una rama infinita a la izquierda y el recorrido en profundidad no sale de ella.</p></details><details><summary>¿Qué diferencia hay entre un corte verde y uno rojo?</summary><p>El verde solo poda ramas sin más respuestas y no cambia lo que el programa calcula; el rojo poda respuestas que existían, así que el programa deja de significar lo que dicen sus cláusulas leídas como lógica.</p></details><details><summary>¿Por qué <code>\+ siguiente(X, centro)</code> falla aunque haya estaciones que no llegan a Centro?</summary><p>Porque con <code>X</code> sin ligar, <code>siguiente(X, centro)</code> tiene una demostración (<code>X = puerto</code>), y <code>\+</code> falla en cuanto la meta tiene alguna. La negación como falla solo es segura con metas sin variables libres.</p></details><details><summary>¿Por qué un programa Datalog siempre termina?</summary><p>Porque no tiene símbolos de función: el universo de Herbrand son las constantes del programa y el conjunto de átomos base es finito. La evaluación de abajo arriba agrega átomos y nunca quita, así que llega a un punto fijo en un número finito de vueltas.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué son las gramáticas de cláusulas definidas (DCG) y cómo se usan en Prolog para analizar oraciones?<small>Pista: busca «Definite Clause Grammars Prolog phrase/2».</small></li><li>¿Qué es la tabulación (<i>tabling</i>) en Prolog y cómo evita que la recursión por la izquierda no termine?<small>Pista: busca «SWI-Prolog tabling left recursion SLG resolution».</small></li><li>¿Qué es la programación lógica con restricciones y qué hace la biblioteca CLP(FD)?<small>Pista: busca «CLP(FD) Prolog constraint logic programming».</small></li><li>¿Qué es la semántica de modelos estables y cómo se relaciona con la programación con conjuntos de respuestas (<i>answer set programming</i>)?<small>Pista: busca «stable model semantics Gelfond Lifschitz answer set programming».</small></li><li>¿Qué fue el proyecto japonés de computadoras de quinta generación y por qué eligió la programación lógica?<small>Pista: busca «Fifth Generation Computer Systems project logic programming 1982».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://swish.swi-prolog.org/" target="_blank" rel="noopener">SWISH <small>el Prolog de SWI-Prolog en el navegador, sin instalar nada, el de las prácticas</small></a><a class="vid" href="https://lpn.swi-prolog.org/" target="_blank" rel="noopener">Learn Prolog Now! <small>el curso abierto de Blackburn, Bos y Striegnitz, con ejercicios que corren en la página, en inglés</small></a><a class="vid" href="https://www.metalevel.at/prolog" target="_blank" rel="noopener">The Power of Prolog <small>el libro en línea de Markus Triska sobre Prolog moderno, con capítulos sobre el corte, la negación y la pureza, en inglés</small></a><a class="vid" href="https://souffle-lang.github.io/" target="_blank" rel="noopener">Soufflé <small>el motor de Datalog de código abierto, con tutoriales de análisis de programas, en inglés</small></a><a class="vid" href="https://www.swi-prolog.org/" target="_blank" rel="noopener">SWI-Prolog <small>el sitio de la implementación, con el manual y las descargas para Windows, macOS y Linux, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  // Mini Prolog: términos, analizador, unificación y una máquina SLD paso a paso que arma el árbol.
+  function MP(){
+    let nid=0;
+    const V=(n)=>({t:'v',n,id:++nid});
+    const C=(f,a)=>({t:'c',f,a:a||[]});
+    const NIL=C('[]');
+    function tokens(src){
+      const out=[];let i=0;src=src.replace(/%[^\n]*/g,'');
+      while(i<src.length){
+        const c=src[i];
+        if(/\s/.test(c)){i++;continue;}
+        let m;
+        if((m=/^(:-|\\\+|\\=|[(),.\[\]|=!])/.exec(src.slice(i)))){out.push(m[0]);i+=m[0].length;continue;}
+        if((m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(src.slice(i)))){out.push(m[0]);i+=m[0].length;continue;}
+        if((m=/^[0-9]+/.exec(src.slice(i)))){out.push(m[0]);i+=m[0].length;continue;}
+        throw new Error('carácter inesperado «'+c+'»');
+      }
+      return out;
+    }
+    function parser(src){
+      const tk=tokens(src);let p=0,vars={};
+      const peek=()=>tk[p],next=()=>tk[p++];
+      const want=s=>{if(tk[p]!==s)throw new Error('se esperaba «'+s+'» y vino «'+(tk[p]||'fin')+'»');p++;};
+      function term(){
+        const x=next();
+        if(x===undefined)throw new Error('término incompleto');
+        if(x==='['){
+          if(peek()===']'){p++;return NIL;}
+          const els=[term()];while(peek()===','){p++;els.push(term());}
+          let tail=NIL;if(peek()==='|'){p++;tail=term();}
+          want(']');return els.reduceRight((t,h)=>C('.',[h,t]),tail);
+        }
+        if(/^[A-Z_]/.test(x)){if(x==='_')return V('_');return vars[x]||(vars[x]=V(x));}
+        if(/^[a-z0-9]/.test(x)){
+          if(peek()==='('){p++;const a=[term()];while(peek()===','){p++;a.push(term());}want(')');return C(x,a);}
+          return C(x);
+        }
+        throw new Error('no se esperaba «'+x+'»');
+      }
+      function goal(){
+        if(peek()==='\\+'){p++;return C('\\+',[goal()]);}
+        if(peek()==='!'){p++;return C('!');}
+        if(peek()==='('){p++;const g=goal();want(')');return g;}
+        const t=term();
+        if(peek()==='='||peek()==='\\='){const op=next();return C(op,[t,term()]);}
+        return t;
+      }
+      function body(){const g=[goal()];while(peek()===','){p++;g.push(goal());}return g;}
+      return {
+        programa(){const cl=[];while(p<tk.length){vars={};const h=term();let b=[];if(peek()===':-'){p++;b=body();}want('.');cl.push({h,b,txt:''});}return cl;},
+        consulta(){vars={};const b=body();if(peek()==='.')p++;if(p<tk.length)throw new Error('sobra «'+tk[p]+'»');return {b,vars};}
+      };
+    }
+    // ligaduras con rastro
+    const B=new Map();let trail=[];
+    const deref=t=>{while(t.t==='v'&&B.has(t.id))t=B.get(t.id);return t;};
+    function bind(v,t){B.set(v.id,t);trail.push(v.id);}
+    function undo(m){while(trail.length>m)B.delete(trail.pop());}
+    function unify(a,b){
+      a=deref(a);b=deref(b);
+      if(a===b)return true;
+      if(a.t==='v'&&b.t==='v'){if(a.id>b.id)bind(a,b);else bind(b,a);return true;}
+      if(a.t==='v'){bind(a,b);return true;}
+      if(b.t==='v'){bind(b,a);return true;}
+      if(a.f!==b.f||a.a.length!==b.a.length)return false;
+      for(let i=0;i<a.a.length;i++)if(!unify(a.a[i],b.a[i]))return false;
+      return true;
+    }
+    function rename(t,m){
+      if(t.t==='v'){if(!m.has(t.id))m.set(t.id,V(t.n));return m.get(t.id);}
+      return t.a.length?C(t.f,t.a.map(x=>rename(x,m))):t;
+    }
+    let nombres=new Map(),cuenta={};
+    function show(t,d){
+      t=deref(t);d=d||0;if(d>30)return '…';
+      if(t.t==='v'){if(!nombres.has(t.id)){const b=t.n==='_'?'_G':t.n;cuenta[b]=(cuenta[b]||0)+1;nombres.set(t.id,b+cuenta[b]);}return nombres.get(t.id);}
+      if(t.f==='.'&&t.a.length===2){const els=[];let x=t,k=0;while(x.t==='c'&&x.f==='.'&&x.a.length===2&&k++<40){els.push(show(x.a[0],d+1));x=deref(x.a[1]);}return '['+els.join(', ')+(x.t==='c'&&x.f==='[]'?'':'|'+show(x,d+1))+']';}
+      if(t.f==='\\+')return '\\+ '+show(t.a[0],d+1);
+      if(t.f==='='||t.f==='\\=')return show(t.a[0],d+1)+' '+t.f+' '+show(t.a[1],d+1);
+      return t.a.length?t.f+'('+t.a.map(x=>show(x,d+1)).join(', ')+')':t.f;
+    }
+    function maquina(clausulas,consulta,opt){
+      opt=opt||{};
+      B.clear();trail=[];nombres=new Map();cuenta={};
+      const qv=consulta.vars;
+      for(const k in qv)nombres.set(qv[k].id,k);
+      let renombre=0;
+      const fresh=t=>{const m=new Map();const r=rename(t,m);return {r,m};};
+      const raiz={id:0,goals:consulta.b.map(g=>({g,cb:null})),padre:null,hijos:[],estado:'abierto',prof:0,mark:0,pend:null,via:''};
+      raiz.goals.forEach(x=>x.cb=raiz);
+      const nodos=[raiz];let actual=raiz,pasos=0,fin=false,respuestas=[],log='';
+      const txt=n=>n.goals.length?n.goals.map(x=>show(x.g)).join(', '):'□';
+      raiz.txt=txt(raiz);
+      function hijo(n,goals,via){
+        const h={id:nodos.length,goals,padre:n,hijos:[],estado:'abierto',prof:n.prof+1,mark:trail.length,pend:null,via};
+        h.txt=txt(h);n.hijos.push(h);nodos.push(h);return h;
+      }
+      function alternativas(n){
+        const g=deref(n.goals[0].g);
+        return clausulas.map((c,i)=>i).filter(i=>clausulas[i].h.f===g.f&&clausulas[i].h.a.length===g.a.length);
+      }
+      function retroceder(){
+        let n=actual;
+        while(n){
+          if(n.pend&&n.pend.length){undo(n.markAlt);actual=n;return true;}
+          n=n.padre;
+        }
+        fin=true;return false;
+      }
+      function subprueba(goal){ // para \+ : busca una sola respuesta con un tope
+        const m=trail.length;
+        const sub=maquina2(goal);undo(m);return sub;
+      }
+      function maquina2(goal){
+        // búsqueda en profundidad sin árbol, con tope
+        const pila=[{goals:[goal],cb:0}];let k=0;
+        function rec(goals,prof){
+          if(++k>5000)throw new Error('tope');
+          if(!goals.length)return true;
+          const g=deref(goals[0]),rest=goals.slice(1);
+          if(g.t==='c'&&g.f==='true')return rec(rest,prof+1);
+          if(g.t==='c'&&g.f==='='){const m=trail.length;if(unify(g.a[0],g.a[1])&&rec(rest,prof+1))return true;undo(m);return false;}
+          if(g.t==='c'&&g.f==='\\='){const m=trail.length;const u=unify(g.a[0],g.a[1]);undo(m);return u?false:rec(rest,prof+1);}
+          if(g.t==='c'&&g.f==='\\+'){const m=trail.length;const s=rec([g.a[0]],prof+1);undo(m);return s?false:rec(rest,prof+1);}
+          for(const c of clausulas){
+            if(c.h.f!==g.f||c.h.a.length!==g.a.length)continue;
+            const mm=new Map(),h=rename(c.h,mm),b=c.b.map(x=>rename(x,mm));const m=trail.length;
+            if(unify(g,h)&&rec(b.concat(rest),prof+1))return true;
+            undo(m);
+          }
+          return false;
+        }
+        return rec([goal],0);
+      }
+      function paso(){
+        if(fin)return {tipo:'fin'};
+        pasos++;
+        const n=actual;
+        if(n.estado==='exito'){ // pedir otra respuesta
+          if(!retroceder())return {tipo:'fin',txt:'No hay más ramas: la búsqueda terminó.'};
+          return paso2();
+        }
+        return paso2();
+      }
+      function paso2(){
+        const n=actual;
+        if(!n.goals.length){n.estado='exito';const r={};for(const k in qv)if(k[0]!=='_')r[k]=show(qv[k]);respuestas.push(r);return {tipo:'respuesta',r,nodo:n};}
+        const {g:g0,cb}=n.goals[0];const g=deref(g0);const rest=n.goals.slice(1);
+        if(g.t==='v'){n.estado='falla';return trasFalla('La meta es una variable sin ligar.');}
+        if(n.pend===null){
+          if(g.f==='!'){n.pend=[];const h=hijo(n,rest,'!');
+            let podadas=0,x=n.padre;while(x&&x!==cb.padre){if(x.pend&&x.pend.length){podadas+=x.pend.length;x.pend=[];x.podado=true;}x=x.padre;}
+            if(cb.pend&&cb.pend.length){podadas+=cb.pend.length;cb.pend=[];cb.podado=true;}
+            actual=h;return {tipo:'corte',txt:'El corte ! descarta '+podadas+' alternativa'+(podadas===1?'':'s')+' pendiente'+(podadas===1?'':'s')+'.',nodo:h};}
+          if(g.f==='true'&&!g.a.length){n.pend=[];actual=hijo(n,rest,'true');return {tipo:'paso',nodo:actual};}
+          if(g.f==='='&&g.a.length===2){n.pend=[];const m=trail.length;if(unify(g.a[0],g.a[1])){actual=hijo(n,rest,'=');return {tipo:'paso',nodo:actual};}undo(m);n.estado='falla';return trasFalla(show(g)+' no unifica.');}
+          if(g.f==='\\='&&g.a.length===2){n.pend=[];const m=trail.length;const u=unify(g.a[0],g.a[1]);undo(m);if(!u){actual=hijo(n,rest,'\\=');return {tipo:'paso',nodo:actual};}n.estado='falla';return trasFalla(show(g)+' falla: los dos lados unifican.');}
+          if(g.f==='\\+'){n.pend=[];let s;try{s=subprueba(g.a[0]);}catch(e){n.estado='falla';fin=true;return {tipo:'tope',txt:'La negación no terminó.'};}
+            if(s){n.estado='falla';return trasFalla(show(g.a[0])+' tiene una demostración, así que '+show(g)+' falla.');}
+            actual=hijo(n,rest,'\\+');return {tipo:'paso',txt:show(g.a[0])+' no se puede demostrar, así que '+show(g)+' tiene éxito.',nodo:actual};}
+          n.pend=alternativas(n);n.markAlt=trail.length;
+          if(!n.pend.length){n.estado='falla';return trasFalla('Ninguna cláusula de '+g.f+'/'+g.a.length+' coincide.');}
+        }
+        while(n.pend.length){
+          const i=n.pend.shift();const c=clausulas[i];
+          const mm=new Map(),h=rename(c.h,mm),b=c.b.map(x=>rename(x,mm));
+          undo(n.markAlt);
+          if(unify(g,h)){
+            const goals=b.map(x=>({g:x,cb:null})).concat(rest);
+            const hj=hijo(n,goals,'c'+(i+1));goals.forEach((x,k)=>{if(k<b.length)x.cb=n;});
+            actual=hj;return {tipo:'paso',nodo:hj,clausula:i};
+          }
+        }
+        undo(n.markAlt);
+        if(!n.hijos.length)n.estado='falla';
+        return trasFalla('Ninguna cláusula más de '+g.f+'/'+g.a.length+' unifica con '+show(g)+'.');
+      }
+      function trasFalla(msg){
+        const caido=actual;if(!caido.hijos.length)caido.estado='falla';
+        if(!retroceder())return {tipo:'falla',txt:msg+' No quedan alternativas: la búsqueda terminó.',fin:true,nodo:caido};
+        return {tipo:'falla',txt:msg+' Retroceso hasta «'+actual.txt+'».',nodo:caido,vuelve:actual};
+      }
+      return {paso,get nodos(){return nodos;},get actual(){return actual;},get fin(){return fin;},get respuestas(){return respuestas;},get pasos(){return pasos;},raiz};
+    }
+    return {parser,maquina,show};
+  }
+
+  const M=MP();
+  const PROG={
+    metro:{txt:`siguiente(puerto, centro).
+siguiente(centro, mirador).
+siguiente(mirador, san_rafael).
+siguiente(san_rafael, bellavista).
+despues(X, Y) :- siguiente(X, Y).
+despues(X, Y) :- siguiente(X, Z), despues(Z, Y).
+a_dos(X, Y) :- siguiente(X, Z), siguiente(Z, Y).`,q:['despues(centro, Y).','despues(puerto, bellavista).','a_dos(X, Y).','despues(X, centro).']},
+    mirador:{txt:`tipo(caballero).
+tipo(bribon).
+coincide(caballero, verdad).
+coincide(bribon, mentira).
+es_bribon(bribon, verdad).
+es_bribon(caballero, mentira).
+alguno_bribon(Ts, verdad) :- member(bribon, Ts).
+alguno_bribon(Ts, mentira) :- \\+ member(bribon, Ts).
+member(X, [X|_]).
+member(X, [_|T]) :- member(X, T).
+mirador(A, B, C) :- tipo(A), tipo(B), tipo(C), alguno_bribon([A, B, C], VA), coincide(A, VA), es_bribon(A, VB), coincide(B, VB), es_bribon(B, VC), coincide(C, VC).
+igual(T, T, verdad).
+igual(X, Y, mentira) :- X \\= Y.
+con_dario(A, B, C, D) :- mirador(A, B, C), tipo(D), igual(A, D, VD), coincide(D, VD).`,q:['mirador(A, B, C).','con_dario(A, B, C, D).','alguno_bribon([caballero, bribon], V).']},
+    corte:{txt:`siguiente(puerto, centro).
+siguiente(centro, mirador).
+siguiente(mirador, san_rafael).
+siguiente(san_rafael, bellavista).
+primera_parada(X) :- siguiente(X, _), !.
+alguna_parada(X) :- siguiente(X, _).`,q:['primera_parada(X).','alguna_parada(X).']}
+  };
+  let maq=null,ultimo='',retro=0;
+  function cargarProg(){
+    const P=PROG[$('#c8l1-prog').value];
+    $('#c8l1-q').innerHTML=P.q.map(q=>'<option>'+q+'</option>').join('');
+    $('#c8l1-texto').innerHTML=P.txt.split('\n').map((l,i)=>'<b>c'+(i+1)+'</b>  '+l.replace(/&/g,'&amp;').replace(/</g,'&lt;')).join('\n');
+    reiniciar();
+  }
+  function reiniciar(){
+    const P=PROG[$('#c8l1-prog').value];
+    const cl=M.parser(P.txt).programa();
+    maq=M.maquina(cl,M.parser($('#c8l1-q').value).consulta());
+    ultimo='Pulsa «Paso» para expandir la raíz.';retro=0;
+    pintar();
+  }
+  function avanzar(){
+    if(!maq||maq.fin)return null;
+    const e=maq.paso();
+    if(e.tipo==='respuesta'){const ks=Object.keys(e.r);ultimo='<span class="ok">Éxito: '+(ks.length?ks.map(k=>k+' = '+e.r[k]).join(', '):'true')+'.</span>';}
+    else if(e.tipo==='falla'){ultimo='<span class="warn">Fracaso.</span> '+e.txt;if(e.vuelve)retro++;}
+    else if(e.tipo==='corte')ultimo=e.txt;
+    else if(e.tipo==='paso')ultimo=e.txt||('Se resuelve la meta de la izquierda'+(e.clausula!==undefined?' con la cláusula c'+(e.clausula+1):'')+'.');
+    else if(e.tipo==='fin')ultimo=e.txt||'La búsqueda terminó.';
+    else if(e.tipo==='tope')ultimo=e.txt;
+    return e;
+  }
+  function pintar(){
+    const A=$('#c8l1-arbol');
+    const filas=[];
+    (function rec(n){filas.push(n);n.hijos.forEach(rec);})(maq.raiz);
+    // los podados que nunca se probaron
+    A.innerHTML=filas.map(n=>{
+      const cls=['c8l1-n',n.estado==='exito'?'exito':'',n.estado==='falla'?'falla':'',n===maq.actual&&!maq.fin?'actual':''].join(' ');
+      const txt=(n.txt||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+      let extra='';
+      if(n.podado)extra=' <span class="g" style="border-style:dashed;opacity:.65">✂ alternativas descartadas</span>';
+      return '<div class="'+cls+'" style="padding-left:'+(8+n.prof*18)+'px"><span class="via">'+(n.via||'')+'</span><span class="g">'+txt+'</span>'+extra+'</div>';
+    }).join('');
+    const act=A.querySelector('.actual');if(act)act.scrollIntoView({block:'nearest'});
+    const rs=maq.respuestas.map(r=>{const ks=Object.keys(r);return ks.length?ks.map(k=>k+' = '+r[k]).join(', '):'true';});
+    $('#c8l1-out').innerHTML='<span>'+ultimo+'</span><span>Pasos: '+maq.pasos+' · nodos: '+maq.nodos.length+' · retrocesos: '+retro+(maq.fin?' · <b>terminó</b>':'')+'</span>'+
+      '<span class="c8l1-resp">Respuestas: '+(rs.length?rs.join(' | '):'ninguna todavía')+(maq.fin?(rs.length?'':' (false)'):'')+'</span>';
+  }
+  $('#c8l1-prog').addEventListener('change',cargarProg);
+  $('#c8l1-q').addEventListener('change',reiniciar);
+  $('#c8l1-rei').addEventListener('click',reiniciar);
+  $('#c8l1-paso').addEventListener('click',()=>{avanzar();pintar();});
+  $('#c8l1-sig').addEventListener('click',()=>{let k=0,e;do{e=avanzar();}while(e&&e.tipo!=='respuesta'&&!maq.fin&&k++<3000);pintar();});
+  $('#c8l1-todo').addEventListener('click',()=>{let k=0;while(!maq.fin&&k++<3000)avanzar();pintar();});
+  cargarProg();
+})();
+</script>
+<script>
+(function(){
+  const {$,tok,canvasWidget}=window.Lab;
+  // Mini Prolog: términos, analizador, unificación y una máquina SLD paso a paso que arma el árbol.
+  function MP(){
+    let nid=0;
+    const V=(n)=>({t:'v',n,id:++nid});
+    const C=(f,a)=>({t:'c',f,a:a||[]});
+    const NIL=C('[]');
+    function tokens(src){
+      const out=[];let i=0;src=src.replace(/%[^\n]*/g,'');
+      while(i<src.length){
+        const c=src[i];
+        if(/\s/.test(c)){i++;continue;}
+        let m;
+        if((m=/^(:-|\\\+|\\=|[(),.\[\]|=!])/.exec(src.slice(i)))){out.push(m[0]);i+=m[0].length;continue;}
+        if((m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(src.slice(i)))){out.push(m[0]);i+=m[0].length;continue;}
+        if((m=/^[0-9]+/.exec(src.slice(i)))){out.push(m[0]);i+=m[0].length;continue;}
+        throw new Error('carácter inesperado «'+c+'»');
+      }
+      return out;
+    }
+    function parser(src){
+      const tk=tokens(src);let p=0,vars={};
+      const peek=()=>tk[p],next=()=>tk[p++];
+      const want=s=>{if(tk[p]!==s)throw new Error('se esperaba «'+s+'» y vino «'+(tk[p]||'fin')+'»');p++;};
+      function term(){
+        const x=next();
+        if(x===undefined)throw new Error('término incompleto');
+        if(x==='['){
+          if(peek()===']'){p++;return NIL;}
+          const els=[term()];while(peek()===','){p++;els.push(term());}
+          let tail=NIL;if(peek()==='|'){p++;tail=term();}
+          want(']');return els.reduceRight((t,h)=>C('.',[h,t]),tail);
+        }
+        if(/^[A-Z_]/.test(x)){if(x==='_')return V('_');return vars[x]||(vars[x]=V(x));}
+        if(/^[a-z0-9]/.test(x)){
+          if(peek()==='('){p++;const a=[term()];while(peek()===','){p++;a.push(term());}want(')');return C(x,a);}
+          return C(x);
+        }
+        throw new Error('no se esperaba «'+x+'»');
+      }
+      function goal(){
+        if(peek()==='\\+'){p++;return C('\\+',[goal()]);}
+        if(peek()==='!'){p++;return C('!');}
+        if(peek()==='('){p++;const g=goal();want(')');return g;}
+        const t=term();
+        if(peek()==='='||peek()==='\\='){const op=next();return C(op,[t,term()]);}
+        return t;
+      }
+      function body(){const g=[goal()];while(peek()===','){p++;g.push(goal());}return g;}
+      return {
+        programa(){const cl=[];while(p<tk.length){vars={};const h=term();let b=[];if(peek()===':-'){p++;b=body();}want('.');cl.push({h,b,txt:''});}return cl;},
+        consulta(){vars={};const b=body();if(peek()==='.')p++;if(p<tk.length)throw new Error('sobra «'+tk[p]+'»');return {b,vars};}
+      };
+    }
+    // ligaduras con rastro
+    const B=new Map();let trail=[];
+    const deref=t=>{while(t.t==='v'&&B.has(t.id))t=B.get(t.id);return t;};
+    function bind(v,t){B.set(v.id,t);trail.push(v.id);}
+    function undo(m){while(trail.length>m)B.delete(trail.pop());}
+    function unify(a,b){
+      a=deref(a);b=deref(b);
+      if(a===b)return true;
+      if(a.t==='v'&&b.t==='v'){if(a.id>b.id)bind(a,b);else bind(b,a);return true;}
+      if(a.t==='v'){bind(a,b);return true;}
+      if(b.t==='v'){bind(b,a);return true;}
+      if(a.f!==b.f||a.a.length!==b.a.length)return false;
+      for(let i=0;i<a.a.length;i++)if(!unify(a.a[i],b.a[i]))return false;
+      return true;
+    }
+    function rename(t,m){
+      if(t.t==='v'){if(!m.has(t.id))m.set(t.id,V(t.n));return m.get(t.id);}
+      return t.a.length?C(t.f,t.a.map(x=>rename(x,m))):t;
+    }
+    let nombres=new Map(),cuenta={};
+    function show(t,d){
+      t=deref(t);d=d||0;if(d>30)return '…';
+      if(t.t==='v'){if(!nombres.has(t.id)){const b=t.n==='_'?'_G':t.n;cuenta[b]=(cuenta[b]||0)+1;nombres.set(t.id,b+cuenta[b]);}return nombres.get(t.id);}
+      if(t.f==='.'&&t.a.length===2){const els=[];let x=t,k=0;while(x.t==='c'&&x.f==='.'&&x.a.length===2&&k++<40){els.push(show(x.a[0],d+1));x=deref(x.a[1]);}return '['+els.join(', ')+(x.t==='c'&&x.f==='[]'?'':'|'+show(x,d+1))+']';}
+      if(t.f==='\\+')return '\\+ '+show(t.a[0],d+1);
+      if(t.f==='='||t.f==='\\=')return show(t.a[0],d+1)+' '+t.f+' '+show(t.a[1],d+1);
+      return t.a.length?t.f+'('+t.a.map(x=>show(x,d+1)).join(', ')+')':t.f;
+    }
+    function maquina(clausulas,consulta,opt){
+      opt=opt||{};
+      B.clear();trail=[];nombres=new Map();cuenta={};
+      const qv=consulta.vars;
+      for(const k in qv)nombres.set(qv[k].id,k);
+      let renombre=0;
+      const fresh=t=>{const m=new Map();const r=rename(t,m);return {r,m};};
+      const raiz={id:0,goals:consulta.b.map(g=>({g,cb:null})),padre:null,hijos:[],estado:'abierto',prof:0,mark:0,pend:null,via:''};
+      raiz.goals.forEach(x=>x.cb=raiz);
+      const nodos=[raiz];let actual=raiz,pasos=0,fin=false,respuestas=[],log='';
+      const txt=n=>n.goals.length?n.goals.map(x=>show(x.g)).join(', '):'□';
+      raiz.txt=txt(raiz);
+      function hijo(n,goals,via){
+        const h={id:nodos.length,goals,padre:n,hijos:[],estado:'abierto',prof:n.prof+1,mark:trail.length,pend:null,via};
+        h.txt=txt(h);n.hijos.push(h);nodos.push(h);return h;
+      }
+      function alternativas(n){
+        const g=deref(n.goals[0].g);
+        return clausulas.map((c,i)=>i).filter(i=>clausulas[i].h.f===g.f&&clausulas[i].h.a.length===g.a.length);
+      }
+      function retroceder(){
+        let n=actual;
+        while(n){
+          if(n.pend&&n.pend.length){undo(n.markAlt);actual=n;return true;}
+          n=n.padre;
+        }
+        fin=true;return false;
+      }
+      function subprueba(goal){ // para \+ : busca una sola respuesta con un tope
+        const m=trail.length;
+        const sub=maquina2(goal);undo(m);return sub;
+      }
+      function maquina2(goal){
+        // búsqueda en profundidad sin árbol, con tope
+        const pila=[{goals:[goal],cb:0}];let k=0;
+        function rec(goals,prof){
+          if(++k>5000)throw new Error('tope');
+          if(!goals.length)return true;
+          const g=deref(goals[0]),rest=goals.slice(1);
+          if(g.t==='c'&&g.f==='true')return rec(rest,prof+1);
+          if(g.t==='c'&&g.f==='='){const m=trail.length;if(unify(g.a[0],g.a[1])&&rec(rest,prof+1))return true;undo(m);return false;}
+          if(g.t==='c'&&g.f==='\\='){const m=trail.length;const u=unify(g.a[0],g.a[1]);undo(m);return u?false:rec(rest,prof+1);}
+          if(g.t==='c'&&g.f==='\\+'){const m=trail.length;const s=rec([g.a[0]],prof+1);undo(m);return s?false:rec(rest,prof+1);}
+          for(const c of clausulas){
+            if(c.h.f!==g.f||c.h.a.length!==g.a.length)continue;
+            const mm=new Map(),h=rename(c.h,mm),b=c.b.map(x=>rename(x,mm));const m=trail.length;
+            if(unify(g,h)&&rec(b.concat(rest),prof+1))return true;
+            undo(m);
+          }
+          return false;
+        }
+        return rec([goal],0);
+      }
+      function paso(){
+        if(fin)return {tipo:'fin'};
+        pasos++;
+        const n=actual;
+        if(n.estado==='exito'){ // pedir otra respuesta
+          if(!retroceder())return {tipo:'fin',txt:'No hay más ramas: la búsqueda terminó.'};
+          return paso2();
+        }
+        return paso2();
+      }
+      function paso2(){
+        const n=actual;
+        if(!n.goals.length){n.estado='exito';const r={};for(const k in qv)if(k[0]!=='_')r[k]=show(qv[k]);respuestas.push(r);return {tipo:'respuesta',r,nodo:n};}
+        const {g:g0,cb}=n.goals[0];const g=deref(g0);const rest=n.goals.slice(1);
+        if(g.t==='v'){n.estado='falla';return trasFalla('La meta es una variable sin ligar.');}
+        if(n.pend===null){
+          if(g.f==='!'){n.pend=[];const h=hijo(n,rest,'!');
+            let podadas=0,x=n.padre;while(x&&x!==cb.padre){if(x.pend&&x.pend.length){podadas+=x.pend.length;x.pend=[];x.podado=true;}x=x.padre;}
+            if(cb.pend&&cb.pend.length){podadas+=cb.pend.length;cb.pend=[];cb.podado=true;}
+            actual=h;return {tipo:'corte',txt:'El corte ! descarta '+podadas+' alternativa'+(podadas===1?'':'s')+' pendiente'+(podadas===1?'':'s')+'.',nodo:h};}
+          if(g.f==='true'&&!g.a.length){n.pend=[];actual=hijo(n,rest,'true');return {tipo:'paso',nodo:actual};}
+          if(g.f==='='&&g.a.length===2){n.pend=[];const m=trail.length;if(unify(g.a[0],g.a[1])){actual=hijo(n,rest,'=');return {tipo:'paso',nodo:actual};}undo(m);n.estado='falla';return trasFalla(show(g)+' no unifica.');}
+          if(g.f==='\\='&&g.a.length===2){n.pend=[];const m=trail.length;const u=unify(g.a[0],g.a[1]);undo(m);if(!u){actual=hijo(n,rest,'\\=');return {tipo:'paso',nodo:actual};}n.estado='falla';return trasFalla(show(g)+' falla: los dos lados unifican.');}
+          if(g.f==='\\+'){n.pend=[];let s;try{s=subprueba(g.a[0]);}catch(e){n.estado='falla';fin=true;return {tipo:'tope',txt:'La negación no terminó.'};}
+            if(s){n.estado='falla';return trasFalla(show(g.a[0])+' tiene una demostración, así que '+show(g)+' falla.');}
+            actual=hijo(n,rest,'\\+');return {tipo:'paso',txt:show(g.a[0])+' no se puede demostrar, así que '+show(g)+' tiene éxito.',nodo:actual};}
+          n.pend=alternativas(n);n.markAlt=trail.length;
+          if(!n.pend.length){n.estado='falla';return trasFalla('Ninguna cláusula de '+g.f+'/'+g.a.length+' coincide.');}
+        }
+        while(n.pend.length){
+          const i=n.pend.shift();const c=clausulas[i];
+          const mm=new Map(),h=rename(c.h,mm),b=c.b.map(x=>rename(x,mm));
+          undo(n.markAlt);
+          if(unify(g,h)){
+            const goals=b.map(x=>({g:x,cb:null})).concat(rest);
+            const hj=hijo(n,goals,'c'+(i+1));goals.forEach((x,k)=>{if(k<b.length)x.cb=n;});
+            actual=hj;return {tipo:'paso',nodo:hj,clausula:i};
+          }
+        }
+        undo(n.markAlt);
+        if(!n.hijos.length)n.estado='falla';
+        return trasFalla('Ninguna cláusula más de '+g.f+'/'+g.a.length+' unifica con '+show(g)+'.');
+      }
+      function trasFalla(msg){
+        const caido=actual;if(!caido.hijos.length)caido.estado='falla';
+        if(!retroceder())return {tipo:'falla',txt:msg+' No quedan alternativas: la búsqueda terminó.',fin:true,nodo:caido};
+        return {tipo:'falla',txt:msg+' Retroceso hasta «'+actual.txt+'».',nodo:caido,vuelve:actual};
+      }
+      return {paso,get nodos(){return nodos;},get actual(){return actual;},get fin(){return fin;},get respuestas(){return respuestas;},get pasos(){return pasos;},raiz};
+    }
+    return {parser,maquina,show};
+  }
+
+  const M=MP();
+  const HECHOS=`siguiente(puerto, centro).
+siguiente(centro, mirador).
+siguiente(mirador, san_rafael).
+siguiente(san_rafael, bellavista).
+`;
+  const MIRBASE=`tipo(caballero).
+tipo(bribon).
+coincide(caballero, verdad).
+coincide(bribon, mentira).
+es_bribon(bribon, verdad).
+es_bribon(caballero, mentira).
+alguno_bribon(Ts, verdad) :- member(bribon, Ts).
+alguno_bribon(Ts, mentira) :- \\+ member(bribon, Ts).
+member(X, [X|_]).
+member(X, [_|T]) :- member(X, T).
+`;
+  const MIRV=[
+`mirador(A, B, C) :-
+    tipo(A), tipo(B), tipo(C),
+    alguno_bribon([A, B, C], VA), coincide(A, VA),
+    es_bribon(A, VB), coincide(B, VB),
+    es_bribon(B, VC), coincide(C, VC).`,
+`mirador(A, B, C) :-
+    tipo(A), es_bribon(A, VB),
+    tipo(B), coincide(B, VB), es_bribon(B, VC),
+    tipo(C), coincide(C, VC),
+    alguno_bribon([A, B, C], VA), coincide(A, VA).`,
+`mirador(A, B, C) :-
+    tipo(A), tipo(B), tipo(C),
+    es_bribon(A, VB), coincide(B, VB),
+    es_bribon(B, VC), coincide(C, VC),
+    alguno_bribon([A, B, C], VA), coincide(A, VA).`];
+  const MIRN=['generar y probar','cada dicho apenas se puede','Alma al final'];
+  let prof=[],hist=[];
+  const on=id=>$(id).getAttribute('aria-pressed')==='true';
+  function reglas(){
+    if($('#c8l2-prog').value==='mirador')return MIRV[+$('#c8l2-mir').value];
+    const base='despues(X, Y) :- siguiente(X, Y).';
+    const rec=on('#c8l2-izq')?'despues(X, Y) :- despues(X, Z), siguiente(Z, Y).':'despues(X, Y) :- siguiente(X, Z), despues(Z, Y).';
+    return on('#c8l2-orden')?rec+'\n'+base:base+'\n'+rec;
+  }
+  function nombre(){
+    if($('#c8l2-prog').value==='mirador')return 'Mirador: '+MIRN[+$('#c8l2-mir').value];
+    return (on('#c8l2-orden')?'recursiva primero':'base primero')+', '+(on('#c8l2-izq')?'por la izquierda':'por la derecha');
+  }
+  function mostrar(){
+    const mir=$('#c8l2-prog').value==='mirador';
+    $('#c8l2-btn-metro').hidden=mir;$('#c8l2-opt-mir').hidden=!mir;
+    $('#c8l2-texto').textContent=reglas();
+  }
+  const dib=canvasWidget($('#c8l2-cv'),w=>w<520?0.6:0.32,(ctx,w,h)=>{
+    ctx.clearRect(0,0,w,h);
+    const p={l:36,r:10,t:10,b:22},pw=w-p.l-p.r,ph=h-p.t-p.b;
+    const N=Math.max(prof.length,50),D=Math.max(10,...prof);
+    ctx.strokeStyle=tok('--grid');ctx.lineWidth=1;
+    for(let k=0;k<=4;k++){const y=p.t+ph*k/4;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(p.l+pw,y);ctx.stroke();}
+    ctx.fillStyle=tok('--muted');ctx.font='11px '+tok('--f-mono');ctx.textAlign='right';ctx.textBaseline='middle';
+    for(let k=0;k<=4;k++)ctx.fillText(String(Math.round(D*(4-k)/4)),p.l-5,p.t+ph*k/4);
+    ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('0',p.l,p.t+ph+5);ctx.fillText(String(N),p.l+pw,p.t+ph+5);ctx.fillText('paso',p.l+pw/2,p.t+ph+5);
+    if(!prof.length)return;
+    ctx.strokeStyle=tok('--accent');ctx.lineWidth=2;ctx.beginPath();
+    prof.forEach((d,i)=>{const x=p.l+pw*i/N,y=p.t+ph*(1-d/D);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+  });
+  function ejecutar(){
+    const mir=$('#c8l2-prog').value==='mirador';
+    const txt=(mir?MIRBASE:HECHOS)+reglas();
+    const m=M.maquina(M.parser(txt).programa(),M.parser(mir?'mirador(A, B, C).':'despues(puerto, Y).').consulta());
+    prof=[];let k=0;const TOPE=2000;
+    while(!m.fin&&k++<TOPE){m.paso();prof.push(m.actual?m.actual.prof:0);}
+    const rs=m.respuestas.map(r=>Object.keys(r).map(x=>r[x]).join(', '));
+    const termino=m.fin;
+    const maxd=Math.max(0,...prof);
+    let estado=termino?(m.pasos>100?'termina, pero tarda':'termina'):(rs.length?'da respuestas y después no termina':'no termina');
+    $('#c8l2-out').innerHTML='<span>'+(termino?'<span class="ok">La búsqueda terminó':'<span class="warn">Se cortó en el tope de '+TOPE+' pasos')+'</span> con '+rs.length+' respuesta'+(rs.length===1?'':'s')+': '+(rs.length?rs.join(' | '):'ninguna')+'.</span><span>Pasos: '+m.pasos+' · profundidad máxima: '+maxd+'</span>'+
+      (termino?'':'<span>La profundidad crece sin parar: Prolog baja por una rama infinita y nunca vuelve a probar otra.</span>');
+    hist.unshift({n:nombre(),r:rs.length,p:m.pasos,d:maxd,e:estado});hist=hist.slice(0,6);
+    $('#c8l2-hist').innerHTML='<tr><th>versión</th><th>respuestas</th><th>pasos</th><th>prof. máx.</th><th>resultado</th></tr>'+hist.map(h=>'<tr><td>'+h.n+'</td><td>'+h.r+'</td><td>'+h.p+'</td><td>'+h.d+'</td><td>'+h.e+'</td></tr>').join('');
+    dib();
+  }
+  ['#c8l2-orden','#c8l2-izq'].forEach(s=>$(s).addEventListener('click',e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',on(s)?'false':'true');mostrar();}));
+  $('#c8l2-prog').addEventListener('change',mostrar);
+  $('#c8l2-mir').addEventListener('change',mostrar);
+  $('#c8l2-run').addEventListener('click',ejecutar);
+  mostrar();ejecutar();
+})();
+</script>
+</body>
+</html>

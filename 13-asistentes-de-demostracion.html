@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asistentes de demostración · Lógica simbólica · Lógica simbólica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La lógica como sistema formal y como herramienta de cómputo: sintaxis y semántica, deducción natural, lógica de predicados, corrección y completitud, resolución y Prolog, SAT y SMT, lógica modal y temporal, verificación de modelos y asistentes de demostración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="asistentes-de-demostracion">
+<header class="topbar"><a class="brand" href="index.html">Lógica <b>simbólica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 13 DE 13</span><h1>Asistentes de demostración: Lean y Coq</h1><p class="lede">En los capítulos anteriores una máquina buscaba demostraciones: un SAT, un SMT o un verificador de modelos. Aquí la máquina hace algo más modesto y más poderoso: revisa demostraciones, paso por paso, hasta el último detalle. Es el capítulo donde el acertijo de Mirador termina demostrado en Lean, donde una demostración resulta ser un programa y donde se explica por qué, aunque una inteligencia artificial escriba la prueba, la última palabra la tiene un núcleo de unos pocos miles de líneas.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>De Automath a Lean y Coq (hoy Rocq)</h2><div class="prose"><p>Una demostración matemática en papel deja pasos «evidentes» al lector. Casi siempre lo son, pero no siempre: la historia está llena de pruebas publicadas con huecos que nadie vio durante años. Un <b>asistente de demostración</b> (<i>proof assistant</i>) es un programa en el que se escribe una demostración con tanto detalle que una computadora puede comprobar cada paso contra las reglas de una lógica.</p></div><div class="analogia"><b>Imagínalo así</b><p>Un contador revisa un balance sumando cada columna; no le importa quién lo hizo ni cuánto tardó. Si una cifra no cuadra, señala la línea exacta. Un asistente de demostración es ese contador para las matemáticas: la persona (o un programa, o una inteligencia artificial) escribe la demostración, y el asistente la revisa renglón por renglón. Lo que lo hace confiable no es que sea listo, sino que es muy simple y muy terco.</p></div><div class="prose"><p>La primera fue <b>Automath</b>, de Nicolaas de Bruijn en Eindhoven (1967); en 1977 su alumno Bert Jutting tradujo en ella el libro entero de Landau sobre los fundamentos del análisis. En Stanford y Edimburgo, Robin Milner construyó <b>LCF</b> (1972): los teoremas son un tipo abstracto que solo un núcleo pequeño puede fabricar, y para programar estrategias de demostración inventó un lenguaje, ML, que después dio origen a OCaml y a buena parte de los lenguajes funcionales. De esa línea salieron HOL, HOL Light e <b>Isabelle</b> (Lawrence Paulson, 1986). <b>Coq</b> nació en el INRIA de Francia con el cálculo de construcciones de Thierry Coquand y Gérard Huet; su primera versión es de 1989 y en 2025, con la versión 9.0, pasó a llamarse <b>Rocq</b>. <b>Lean</b> lo empezó Leonardo de Moura (el mismo de Z3, capítulo 10) en Microsoft Research en 2013; <b>Lean 4</b>, reescrito desde cero como lenguaje de programación además de asistente, se publicó en 2021.</p></div><figure class="fig fig-esquema" id="13-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 300" style="min-width:720px" role="img" aria-label="Línea de tiempo de 1960 a 2030. Arriba, los asistentes: Automath 1967, LCF 1972, Mizar 1973, Isabelle 1986, Coq 1989, Lean 2013, Lean 4 2021, Coq pasa a llamarse Rocq 2025. Abajo, los hitos: cuatro colores en Coq 2005, Feit-Thompson en Coq 2012, Kepler con Flyspeck en HOL Light e Isabelle 2014, Liquid Tensor Experiment en Lean 2022, AlphaProof escribe pruebas en Lean 2024.">
+<line x1="40.0" y1="150" x2="860.0" y2="150" class="ln" style="stroke-width:2"/>
+<line x1="40" y1="144" x2="40" y2="156" class="ln"/><text x="40" y="172" class="t t-xs t-m" text-anchor="middle">1960</text>
+<line x1="157" y1="144" x2="157" y2="156" class="ln"/><text x="157" y="172" class="t t-xs t-m" text-anchor="middle">1970</text>
+<line x1="274" y1="144" x2="274" y2="156" class="ln"/><text x="274" y="172" class="t t-xs t-m" text-anchor="middle">1980</text>
+<line x1="391" y1="144" x2="391" y2="156" class="ln"/><text x="391" y="172" class="t t-xs t-m" text-anchor="middle">1990</text>
+<line x1="509" y1="144" x2="509" y2="156" class="ln"/><text x="509" y="172" class="t t-xs t-m" text-anchor="middle">2000</text>
+<line x1="626" y1="144" x2="626" y2="156" class="ln"/><text x="626" y="172" class="t t-xs t-m" text-anchor="middle">2010</text>
+<line x1="743" y1="144" x2="743" y2="156" class="ln"/><text x="743" y="172" class="t t-xs t-m" text-anchor="middle">2020</text>
+<line x1="860" y1="144" x2="860" y2="156" class="ln"/><text x="860" y="172" class="t t-xs t-m" text-anchor="middle">2030</text>
+<line x1="122" y1="46" x2="122" y2="146" class="ln ln-d"/><circle cx="122" cy="150" r="5" class="c-tra"/>
+<text x="122" y="40" class="t t-s t-b k-tra" text-anchor="middle">Automath <tspan class="t-m" style="font-weight:400">1967</tspan></text>
+<line x1="181" y1="78" x2="181" y2="146" class="ln ln-d"/><circle cx="181" cy="150" r="5" class="c-tra"/>
+<text x="181" y="72" class="t t-s t-b k-tra" text-anchor="middle">LCF y ML <tspan class="t-m" style="font-weight:400">1972</tspan></text>
+<line x1="192" y1="110" x2="192" y2="146" class="ln ln-d"/><circle cx="192" cy="150" r="5" class="c-tra"/>
+<text x="192" y="104" class="t t-s t-b k-tra" text-anchor="middle">Mizar <tspan class="t-m" style="font-weight:400">1973</tspan></text>
+<line x1="345" y1="46" x2="345" y2="146" class="ln ln-d"/><circle cx="345" cy="150" r="5" class="c-tra"/>
+<text x="345" y="40" class="t t-s t-b k-tra" text-anchor="middle">Isabelle <tspan class="t-m" style="font-weight:400">1986</tspan></text>
+<line x1="380" y1="78" x2="380" y2="146" class="ln ln-d"/><circle cx="380" cy="150" r="5" class="c-tra"/>
+<text x="380" y="72" class="t t-s t-b k-tra" text-anchor="middle">Coq <tspan class="t-m" style="font-weight:400">1989</tspan></text>
+<line x1="661" y1="46" x2="661" y2="146" class="ln ln-d"/><circle cx="661" cy="150" r="5" class="c-tra"/>
+<text x="661" y="40" class="t t-s t-b k-tra" text-anchor="middle">Lean <tspan class="t-m" style="font-weight:400">2013</tspan></text>
+<line x1="755" y1="78" x2="755" y2="146" class="ln ln-d"/><circle cx="755" cy="150" r="5" class="c-tra"/>
+<text x="755" y="72" class="t t-s t-b k-tra" text-anchor="middle">Lean 4 <tspan class="t-m" style="font-weight:400">2021</tspan></text>
+<line x1="801" y1="110" x2="801" y2="146" class="ln ln-d"/><circle cx="801" cy="150" r="5" class="c-tra"/>
+<text x="801" y="104" class="t t-s t-b k-tra" text-anchor="middle">Rocq <tspan class="t-m" style="font-weight:400">2025</tspan></text>
+<line x1="567" y1="154" x2="567" y2="186" class="ln ln-d"/><rect x="564" y="147" width="6" height="6" class="c-red"/>
+<text x="561" y="200" class="t t-s" text-anchor="end">cuatro colores (Coq) 2005</text>
+<line x1="649" y1="154" x2="649" y2="211" class="ln ln-d"/><rect x="646" y="147" width="6" height="6" class="c-red"/>
+<text x="643" y="225" class="t t-s" text-anchor="end">Feit-Thompson (Coq) 2012</text>
+<line x1="673" y1="154" x2="673" y2="236" class="ln ln-d"/><rect x="670" y="147" width="6" height="6" class="c-red"/>
+<text x="667" y="250" class="t t-s" text-anchor="end">Kepler (HOL Light, Isabelle) 2014</text>
+<line x1="766" y1="154" x2="766" y2="186" class="ln ln-d"/><rect x="763" y="147" width="6" height="6" class="c-red"/>
+<text x="760" y="200" class="t t-s" text-anchor="end">Liquid Tensor (Lean) 2022</text>
+<line x1="790" y1="154" x2="790" y2="261" class="ln ln-d"/><rect x="787" y="147" width="6" height="6" class="c-red"/>
+<text x="784" y="275" class="t t-s" text-anchor="end">AlphaProof (Lean) 2024</text>
+<text x="40" y="290" class="t t-xs t-m">ARRIBA: ASISTENTES · ABAJO: HITOS DE FORMALIZACIÓN</text>
+</svg></div><figcaption><b>Sesenta años de asistentes de demostración.</b> Automath (1967) inaugura la idea; LCF (1972) introduce el núcleo pequeño y el lenguaje ML; Mizar (1973) apuesta por pruebas legibles; Isabelle (1986) y Coq (1989) consolidan las dos grandes familias, lógica de orden superior y teoría de tipos; Lean (2013) y Lean 4 (2021) traen la biblioteca Mathlib; Coq pasa a llamarse Rocq (2025). Debajo, los hitos que cada familia hizo posibles: el teorema de los cuatro colores en Coq (2005), Kepler en HOL Light e Isabelle (2014) y el Liquid Tensor Experiment en Lean (2022).</figcaption></figure><div class="prose"><p>Todos comparten un principio de diseño que de Bruijn formuló primero.</p></div><div class="enunciado enunciado-definicion" id="def-debruijn"><p class="enunciado-t"><b>Definición 13.1</b> <span class="nombre">(criterio de de Bruijn)</span></p><p>Un asistente cumple el <b>criterio de de Bruijn</b> si las demostraciones que produce pueden ser revisadas por un <b>núcleo</b> (<i>kernel</i>) pequeño, independiente del resto del sistema. Las tácticas, la automatización, las bibliotecas y cualquier generador de pruebas quedan fuera de la base de confianza: si producen algo incorrecto, el núcleo lo rechaza.</p></div><div class="prose"><p>El núcleo de Lean tiene unas pocas miles de líneas de C++, y existen comprobadores independientes, escritos por otros equipos y en otros lenguajes, que vuelven a revisar las mismas pruebas exportadas. Confiar en una demostración de un millón de líneas se reduce a confiar en un programa corto que se puede leer.</p></div><figure class="fig fig-capas" id="13-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 340" style="min-width:700px" role="img" aria-label="Círculos concéntricos. Anillo exterior: la persona, las tácticas, la automatización simp decide ring omega, y los modelos de lenguaje; producen un término de prueba. Anillo medio: el elaborador traduce a un término. Centro: el núcleo, que comprueba el tipo. A la derecha, la base de confianza: el núcleo, los axiomas que lista print axioms y el enunciado, que revisa una persona. Un error fuera del núcleo produce un rechazo, no una prueba falsa aceptada.">
+<defs><marker id="c13d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<circle cx="250" cy="170" r="150" class="caja"/><circle cx="250" cy="170" r="98" class="c-tra"/><circle cx="250" cy="170" r="48" class="c-red"/>
+<text x="250" y="166" class="t t-b k-red" text-anchor="middle">núcleo</text><text x="250" y="184" class="t t-xs k-red" text-anchor="middle">¿t : φ?</text>
+<text x="250" y="96" class="t t-s t-b k-tra" text-anchor="middle">elaborador</text><text x="250" y="244" class="t t-xs k-tra" text-anchor="middle">término de prueba t</text>
+<text x="250" y="40" class="t t-s" text-anchor="middle">persona</text>
+<text x="130" y="80" class="t t-s" text-anchor="middle">tácticas</text>
+<text x="370" y="80" class="t t-s" text-anchor="middle">modelos de lenguaje</text>
+<text x="250" y="312" class="t t-s" text-anchor="middle">simp · decide · ring · omega</text>
+<rect x="480" y="50" width="400" height="160" rx="10" class="c-red"/><text x="496" y="76" class="t t-xs t-b k-red">LA BASE DE CONFIANZA</text>
+<text x="496" y="106" class="t t-s">① el núcleo: unos pocos miles de líneas</text>
+<text x="496" y="128" class="t t-s">② los axiomas: los muestra #print axioms</text>
+<text x="496" y="150" class="t t-s">③ el enunciado: lo revisa una persona</text>
+<text x="496" y="194" class="t t-s t-b">todo lo demás puede equivocarse sin riesgo</text>
+<line x1="300" y1="170" x2="476" y2="130" class="ln ln-d" marker-end="url(#c13d5-m)"/>
+<rect x="480" y="240" width="400" height="70" rx="10" class="caja"/><text x="496" y="266" class="t t-s"><tspan class="t-b k-warm">Error fuera del núcleo</tspan> → prueba rechazada.</text><text x="496" y="290" class="t t-s">Nunca una prueba falsa aceptada.</text>
+</svg></div><figcaption><b>Qué hay que creer.</b> En el anillo exterior, todo lo que propone pasos: la persona, las tácticas, la automatización (<code>simp</code>, <code>decide</code>, <code>ring</code>) y los modelos de lenguaje. Producen un término de prueba. En el centro, el núcleo comprueba el tipo de ese término. Solo el núcleo, los axiomas declarados y el enunciado escrito por una persona forman la base de confianza; un error en los anillos exteriores produce una prueba rechazada, nunca una falsa aceptada.</figcaption></figure></section>
+<section><h2>Curry-Howard: proposiciones como tipos, demostraciones como programas</h2><div class="prose"><p>En el capítulo 3, cada conectivo se definía por cómo se introduce y cómo se elimina. Hay una lectura de esas reglas que parece un juego de palabras y resultó ser una de las ideas más fértiles de la lógica del siglo XX: una demostración de <span class="math">p \to q</span> es una <b>función</b> que transforma demostraciones de <span class="math">p</span> en demostraciones de <span class="math">q</span>. Haskell Curry lo observó para los combinadores en 1934 y William Howard lo formuló para la deducción natural en 1969. Es la <b>correspondencia de Curry-Howard</b> (<i>Curry-Howard correspondence</i>), y su versión con tipos dependientes es la base de Lean y de Rocq. Los sistemas de tipos de los lenguajes reales se estudian a fondo en <a href="https://aaramirez.github.io/lenguajes-de-programacion/temario.html" target="_blank" rel="noopener">Lenguajes de programación</a>.</p><div class="tbl"><table><thead><tr><th>Lógica</th><th>Programación (Lean)</th></tr></thead><tbody><tr><td>proposición <span class="math">p</span></td><td>tipo <code>p</code></td></tr><tr><td>demostración de <span class="math">p</span></td><td>término <code>t : p</code></td></tr><tr><td><span class="math">p \to q</span>, introducción</td><td>función <code>fun h =&gt; …</code></td></tr><tr><td><span class="math">p \to q</span>, eliminación (<i>modus ponens</i>)</td><td>aplicación <code>f h</code></td></tr><tr><td><span class="math">p \land q</span>, introducción y eliminación</td><td>par <code>⟨hp, hq⟩</code> y proyecciones <code>h.1</code>, <code>h.2</code></td></tr><tr><td><span class="math">p \lor q</span>, introducción y eliminación</td><td><code>Or.inl hp</code>, <code>Or.inr hq</code> y análisis de casos <code>Or.elim</code></td></tr><tr><td><span class="math">\bot</span> y <span class="math">\lnot p := p \to \bot</span></td><td>tipo vacío <code>False</code> y funciones hacia él</td></tr><tr><td><span class="math">\forall x, P(x)</span></td><td>función dependiente <code>(x : α) → P x</code></td></tr><tr><td>simplificar una demostración</td><td>ejecutar el programa</td></tr></tbody></table></div></div><figure class="fig fig-comparacion" id="13-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 340" style="min-width:720px" role="img" aria-label="Dos columnas. A la izquierda, la derivación en deducción natural: supuesto h, p y q; eliminación derecha de y da q; eliminación izquierda da p; introducción de y da q y p; introducción de la implicación, que descarga h, da p y q implica q y p. A la derecha, los términos de Lean de cada línea: h, h.2, h.1, el par h.2 h.1, y fun h flecha el par. Las filas se corresponden con el mismo color: supuesto con variable, eliminación de y con proyección, introducción de y con par, introducción de implicación con fun.">
+<defs><marker id="c13d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="40" y="34" class="t t-xs t-b t-m">DEDUCCIÓN NATURAL (LÓGICA)</text><text x="520" y="34" class="t t-xs t-b t-m">TÉRMINO DE LEAN (PROGRAMA)</text>
+<rect x="30" y="56" width="380" height="42" rx="8" class="c-tra"/><text x="46" y="82" class="t t-b t-mono">[p ∧ q]ʰ</text><text x="396" y="82" class="t t-s k-tra" text-anchor="end">supuesto</text>
+<rect x="510" y="56" width="360" height="42" rx="8" class="c-tra"/><text x="526" y="82" class="t t-b t-mono">h</text><text x="856" y="82" class="t t-s k-tra" text-anchor="end">variable</text>
+<line x1="414" y1="77" x2="504" y2="77" class="ln ln-d" marker-end="url(#c13d2-m)"/>
+<rect x="30" y="110" width="380" height="42" rx="8" class="c-apl"/><text x="46" y="136" class="t t-b t-mono">q</text><text x="396" y="136" class="t t-s k-apl" text-anchor="end">∧-elim. der.</text>
+<rect x="510" y="110" width="360" height="42" rx="8" class="c-apl"/><text x="526" y="136" class="t t-b t-mono">h.2</text><text x="856" y="136" class="t t-s k-apl" text-anchor="end">proyección</text>
+<line x1="414" y1="131" x2="504" y2="131" class="ln ln-d" marker-end="url(#c13d2-m)"/>
+<rect x="30" y="164" width="380" height="42" rx="8" class="c-apl"/><text x="46" y="190" class="t t-b t-mono">p</text><text x="396" y="190" class="t t-s k-apl" text-anchor="end">∧-elim. izq.</text>
+<rect x="510" y="164" width="360" height="42" rx="8" class="c-apl"/><text x="526" y="190" class="t t-b t-mono">h.1</text><text x="856" y="190" class="t t-s k-apl" text-anchor="end">proyección</text>
+<line x1="414" y1="185" x2="504" y2="185" class="ln ln-d" marker-end="url(#c13d2-m)"/>
+<rect x="30" y="218" width="380" height="42" rx="8" class="c-red"/><text x="46" y="244" class="t t-b t-mono">q ∧ p</text><text x="396" y="244" class="t t-s k-red" text-anchor="end">∧-intro.</text>
+<rect x="510" y="218" width="360" height="42" rx="8" class="c-red"/><text x="526" y="244" class="t t-b t-mono">⟨h.2, h.1⟩</text><text x="856" y="244" class="t t-s k-red" text-anchor="end">par</text>
+<line x1="414" y1="239" x2="504" y2="239" class="ln ln-d" marker-end="url(#c13d2-m)"/>
+<rect x="30" y="272" width="380" height="42" rx="8" class="c-fis"/><text x="46" y="298" class="t t-b t-mono">p ∧ q → q ∧ p</text><text x="396" y="298" class="t t-s k-fis" text-anchor="end">→-intro., descarga h</text>
+<rect x="510" y="272" width="360" height="42" rx="8" class="c-fis"/><text x="526" y="298" class="t t-b t-mono">fun h => ⟨h.2, h.1⟩</text><text x="856" y="298" class="t t-s k-fis" text-anchor="end">función</text>
+<line x1="414" y1="293" x2="504" y2="293" class="ln ln-d" marker-end="url(#c13d2-m)"/>
+<text x="460" y="330" class="t t-s" text-anchor="middle">Cada regla es un constructor: la fórmula de una línea es el tipo de su término.</text>
+</svg></div><figcaption><b>Dos lecturas de la misma demostración.</b> A la izquierda, la derivación de <span class="math">p \land q \to q \land p</span> en deducción natural: un supuesto, dos eliminaciones de <span class="math">\land</span>, una introducción de <span class="math">\land</span> y la introducción de <span class="math">\to</span> que descarga el supuesto. A la derecha, el término de Lean <code>fun h =&gt; ⟨h.2, h.1⟩</code>. Cada regla de la izquierda es un constructor de la derecha, con el mismo color: la descarga del supuesto es <code>fun h</code>, las eliminaciones son <code>.2</code> y <code>.1</code>, la introducción es el par.</figcaption></figure><div class="enunciado enunciado-teorema" id="teo-ch"><p class="enunciado-t"><b>Teorema 13.2</b> <span class="nombre">(correspondencia de Curry-Howard, fragmento implicacional)</span></p><p>Hay una biyección entre las derivaciones de <span class="math">\Gamma \vdash \varphi</span> en la deducción natural intuicionista con <span class="math">\to</span> y los términos <span class="math">t</span> del cálculo lambda con tipos simples tales que <span class="math">\Gamma \vdash t : \varphi</span>. Además, eliminar un desvío de la derivación (una introducción seguida de la eliminación del mismo conectivo) corresponde a un paso de reducción beta, <span class="math">(\lambda x.\, t)\, u \to t[x := u]</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#teo-ch">Teorema 13.2</a></summary><p>Por inducción sobre la derivación. Se nombra cada supuesto de <span class="math">\Gamma</span> con una variable, <span class="math">x : \psi</span>. <i>Supuesto</i>: la derivación de <span class="math">\psi</span> a partir de <span class="math">x : \psi</span> corresponde a la variable <span class="math">x</span>. <i>Introducción de <span class="math">\to</span></i>: si de <span class="math">\Gamma, x : \psi</span> se deriva <span class="math">\chi</span> con término <span class="math">t</span>, la derivación de <span class="math">\psi \to \chi</span> que descarga el supuesto corresponde a <span class="math">\lambda x.\, t</span>, de tipo <span class="math">\psi \to \chi</span>. <i>Eliminación de <span class="math">\to</span></i>: si <span class="math">f : \psi \to \chi</span> e <span class="math">u : \psi</span>, la conclusión <span class="math">\chi</span> corresponde a la aplicación <span class="math">f\, u</span>. Cada regla tiene un solo constructor de términos y cada constructor bien tipado viene de una sola regla, así que la traducción es biyectiva. Para la segunda parte: un desvío deriva <span class="math">\chi</span> con una introducción de <span class="math">\to</span>, cuyo cuerpo es <span class="math">t</span>, seguida de una eliminación con la prueba <span class="math">u</span> de <span class="math">\psi</span>; eliminar el desvío es pegar la derivación de <span class="math">\psi</span> en cada lugar donde se usaba el supuesto, y eso es exactamente la sustitución <span class="math">t[x := u]</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con <span class="math">\land</span>, <span class="math">\lor</span> y <span class="math">\bot</span> la correspondencia se extiende con pares, uniones y el tipo vacío, y con los cuantificadores aparecen los <b>tipos dependientes</b>, en los que el tipo de un resultado depende del valor de un argumento. Una consecuencia se ve enseguida: la ley del tercero excluido, <span class="math">p \lor \lnot p</span>, no tiene programa, porque ninguna función puede decidir de antemano qué lado vale para una proposición cualquiera. Lean la acepta como <b>axioma</b>, separado del núcleo lógico, y avisa cuando una prueba la usa. La lógica de Lean sin ese axioma es intuicionista, la del capítulo 3.</p></div><div class="lab" id="13-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Curry-Howard lado a lado: una demostración en deducción natural y el programa que le corresponde</h3></div><p class="hint">Elige una demostración y avanza con «Siguiente paso». Cada línea de la izquierda es una fórmula con la regla que la justifica; a la derecha, el término de Lean que demuestra esa misma fórmula, que es un programa con ese tipo. Mira cómo cada supuesto descargado se vuelve un <code>fun</code>, cada <i>modus ponens</i> una aplicación y cada análisis de casos un <code>Or.elim</code>. La última línea es el programa completo.</p><style>
+[id="13-lab-2"] table{border-collapse:collapse;width:100%;font:500 .82rem/1.45 var(--f-mono)}
+[id="13-lab-2"] th,[id="13-lab-2"] td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+[id="13-lab-2"] th{background:var(--paper);color:var(--muted);font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+[id="13-lab-2"] tr.l13b-oc td{opacity:.18}
+[id="13-lab-2"] tr.l13b-act td{background:var(--accent-soft)}
+[id="13-lab-2"] td.l13b-reg{font-family:var(--f-display);font-size:.8rem;color:var(--muted)}
+[id="13-lab-2"] td.l13b-ter{color:var(--c-tra);font-weight:700}
+[id="13-lab-2"] .l13b-ind{display:inline-block;border-left:2px solid var(--c-tra);padding-left:6px}
+</style>
+<div class="opciones">
+  <label>Demostración<select id="l13b-ej" aria-label="Demostración">
+    <option value="conm">p ∧ q → q ∧ p</option>
+    <option value="comp">(p → q) → (q → r) → p → r</option>
+    <option value="or">p ∨ q → q ∨ p</option>
+    <option value="mt">(p → q) → ¬q → ¬p</option>
+    <option value="mir">Mirador: Benito es bribón</option>
+  </select></label>
+</div>
+<div class="btns"><button type="button" class="primary" id="l13b-sig">Siguiente paso</button><button type="button" id="l13b-ini">Desde el principio</button><button type="button" id="l13b-tod">Mostrar todo</button></div>
+<div class="tbl"><table aria-label="Cada línea de la derivación con su regla y el término de Lean correspondiente">
+  <thead><tr><th>#</th><th>Fórmula = tipo</th><th>Regla de deducción natural</th><th>Término = programa</th></tr></thead>
+  <tbody id="l13b-tb"></tbody></table></div>
+<div class="readout texto" id="l13b-out" aria-live="polite"></div></div></section>
+<section><h2>Demostrar con tácticas: <code>intro</code>, <code>apply</code>, <code>cases</code>, <code>induction</code></h2><div class="prose"><p>Escribir términos a mano es posible para pruebas cortas, pero las largas se construyen hacia atrás, desde la meta, con <b>tácticas</b> (<i>tactics</i>): instrucciones que transforman el <b>estado de la demostración</b> (<i>proof state</i>). Un estado es una lista de metas; cada meta tiene hipótesis arriba y lo que falta demostrar abajo, después de <code>⊢</code>. Las tácticas principales son pocas:</p><ul><li><code>intro h</code>: si la meta es <span class="math">p \to q</span>, agrega la hipótesis <code>h : p</code> y deja la meta <span class="math">q</span> (la introducción de <span class="math">\to</span>).</li><li><code>exact t</code>: cierra la meta con un término de exactamente ese tipo.</li><li><code>apply f</code>: si <code>f : p → q</code> y la meta es <span class="math">q</span>, la cambia por <span class="math">p</span> (razonar hacia atrás con <i>modus ponens</i>).</li><li><code>constructor</code>: parte una meta <span class="math">p \land q</span> en dos metas, <span class="math">p</span> y <span class="math">q</span>.</li><li><code>cases h</code> u <code>obtain ⟨hp, hq⟩ := h</code>: usa una hipótesis compuesta; un <span class="math">\land</span> da dos hipótesis, un <span class="math">\lor</span> da dos metas, una por caso.</li><li><code>left</code> y <code>right</code>: eligen qué lado de un <span class="math">\lor</span> se demuestra.</li><li><code>induction n</code>: parte la meta en el caso base y el paso inductivo (la sección siguiente).</li></ul><p>La demostración de la conmutatividad de <span class="math">\land</span> con tácticas es:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">theorem conm (p q : Prop) : p ∧ q → q ∧ p := by</span>
+<span class="ln">  intro h</span>
+<span class="ln">  obtain ⟨hp, hq⟩ := h</span>
+<span class="ln">  constructor</span>
+<span class="ln">  · exact hq</span>
+<span class="ln">  · exact hp</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Por dentro, las tácticas construyen el mismo término de la sección anterior, <code>fun h =&gt; ⟨h.2, h.1⟩</code>, y es ese término el que el núcleo revisa. Una táctica que se equivoca no compromete nada: produce un término mal tipado, y el núcleo lo rechaza.</p></div><figure class="fig fig-flujo" id="13-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 300" style="min-width:740px" role="img" aria-label="Cinco estados de la demostración unidos por tácticas. Uno: sin hipótesis, meta p y q implica q y p. Con intro h: hipótesis h p y q, meta q y p. Con obtain: hipótesis hp p y hq q, meta q y p. Con constructor: dos metas, q y p. Con exact hq y exact hp: no quedan metas. Abajo, el término que se arma: fun h flecha hueco; luego el par de huecos; al final fun h flecha el par hq hp.">
+<defs><marker id="c13d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="20" y="50" width="150" height="120" rx="10" class="c-tra"/>
+<line x1="30" y1="98" x2="160" y2="98" class="ln"/>
+<text x="32" y="114" class="t t-s t-b t-mono">⊢ p ∧ q → q ∧ p</text>
+<text x="95" y="214" class="t t-xs t-mono t-m" text-anchor="middle">?</text>
+<line x1="172" y1="110" x2="194" y2="110" class="ln" marker-end="url(#c13d3-m)"/>
+<text x="183" y="36" class="t t-xs t-b k-red" text-anchor="middle">intro h</text>
+<rect x="198" y="50" width="150" height="120" rx="10" class="c-tra"/>
+<text x="210" y="76" class="t t-s t-mono">h : p ∧ q</text>
+<line x1="208" y1="98" x2="338" y2="98" class="ln"/>
+<text x="210" y="114" class="t t-s t-b t-mono">⊢ q ∧ p</text>
+<text x="273" y="214" class="t t-xs t-mono t-m" text-anchor="middle">fun h => ?</text>
+<line x1="350" y1="110" x2="372" y2="110" class="ln" marker-end="url(#c13d3-m)"/>
+<text x="361" y="36" class="t t-xs t-b k-red" text-anchor="middle">obtain ⟨hp, hq⟩</text>
+<rect x="376" y="50" width="150" height="120" rx="10" class="c-tra"/>
+<text x="388" y="76" class="t t-s t-mono">hp : p</text>
+<text x="388" y="96" class="t t-s t-mono">hq : q</text>
+<line x1="386" y1="108" x2="516" y2="108" class="ln"/>
+<text x="388" y="124" class="t t-s t-b t-mono">⊢ q ∧ p</text>
+<text x="451" y="214" class="t t-xs t-mono t-m" text-anchor="middle">fun h => ?</text>
+<line x1="528" y1="110" x2="550" y2="110" class="ln" marker-end="url(#c13d3-m)"/>
+<text x="539" y="36" class="t t-xs t-b k-red" text-anchor="middle">constructor</text>
+<rect x="554" y="50" width="150" height="120" rx="10" class="c-tra"/>
+<text x="566" y="76" class="t t-s t-mono">hp : p · hq : q</text>
+<line x1="564" y1="98" x2="694" y2="98" class="ln"/>
+<text x="566" y="114" class="t t-s t-b t-mono">⊢ q</text>
+<text x="566" y="134" class="t t-s t-b t-mono">⊢ p</text>
+<text x="629" y="214" class="t t-xs t-mono t-m" text-anchor="middle">fun ⟨hp, hq⟩ => ⟨?, ?⟩</text>
+<line x1="706" y1="110" x2="728" y2="110" class="ln" marker-end="url(#c13d3-m)"/>
+<text x="717" y="36" class="t t-xs t-b k-red" text-anchor="middle">exact hq; exact hp</text>
+<rect x="732" y="50" width="150" height="120" rx="10" class="caja"/>
+<line x1="742" y1="98" x2="872" y2="98" class="ln"/>
+<text x="744" y="114" class="t t-s t-b t-mono k-tra">No goals</text>
+<text x="807" y="214" class="t t-xs t-mono t-m" text-anchor="middle">fun ⟨hp, hq⟩ => ⟨hq, hp⟩</text>
+<text x="20" y="194" class="t t-xs t-b t-m">EL TÉRMINO QUE SE ARMA (? = HUECO)</text>
+<text x="450" y="260" class="t t-s" text-anchor="middle">Arriba de la línea, las hipótesis; abajo, lo que falta (⊢). Cada táctica transforma la primera meta.</text>
+<text x="450" y="282" class="t t-s" text-anchor="middle">El núcleo no ve las tácticas: revisa solo el término final.</text>
+</svg></div><figcaption><b>El estado de la demostración, táctica por táctica.</b> Cinco cajas de izquierda a derecha, unidas por la táctica que se aplica. Empieza con la meta <span class="math">\vdash p \land q \to q \land p</span>; <code>intro h</code> agrega <code>h : p ∧ q</code>; <code>obtain</code> la parte en <code>hp : p</code> y <code>hq : q</code>; <code>constructor</code> deja dos metas, <span class="math">q</span> y <span class="math">p</span>; cada <code>exact</code> cierra una. Abajo, el término que se va armando: <code>fun h =&gt; ?</code>, luego <code>⟨?, ?⟩</code> con los huecos que se llenan con <code>hq</code> y <code>hp</code>.</figcaption></figure><div class="prose"><p>Además están las tácticas automáticas: <code>simp</code> reescribe con cientos de lemas de simplificación, <code>ring</code> demuestra identidades de anillos conmutativos, <code>omega</code> decide la aritmética lineal de enteros y naturales (como la teoría del capítulo 10) y <code>decide</code> evalúa una proposición decidible. Todas producen términos que el núcleo comprueba igual que los escritos a mano.</p></div><div class="lab" id="13-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El estado de la demostración: aplica tácticas y mira cambiar las metas y las hipótesis</h3></div><p class="hint">Elige un ejercicio. El panel muestra las metas como Lean: hipótesis arriba y la meta después de ⊢. Aplica tácticas con los botones; las que usan una hipótesis toman la que elijas en la lista. Si una táctica no aplica, el laboratorio explica por qué. A la derecha se va escribiendo el guion de Lean. Prueba los cinco ejercicios: el último es el paso central del acertijo de Mirador.</p><style>
+[id="13-lab-1"] .l13a-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;align-items:start}
+[id="13-lab-1"] .l13a-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+[id="13-lab-1"] .l13a-meta{font:500 .86rem/1.55 var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;margin-bottom:8px;border-left:4px solid var(--line)}
+[id="13-lab-1"] .l13a-meta.act{border-left-color:var(--c-tra)}
+[id="13-lab-1"] .l13a-meta .l13a-ts{display:block;border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-weight:700}
+[id="13-lab-1"] .l13a-meta .l13a-cab{display:block;font:700 .68rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="13-lab-1"] pre.l13a-scr{margin:0;font:500 .8rem/1.6 var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;white-space:pre-wrap;min-height:4em}
+[id="13-lab-1"] .l13a-qed{color:var(--good);font-weight:800}
+</style>
+<div class="opciones">
+  <label>Ejercicio<select id="l13a-ej" aria-label="Ejercicio">
+    <option value="0">p ∧ q → q ∧ p</option>
+    <option value="1">(p → q) → (q → r) → p → r</option>
+    <option value="2">p ∨ q → q ∨ p</option>
+    <option value="3">(p → q) → ¬q → ¬p</option>
+    <option value="4">Mirador: (b → ¬a) → ¬¬a → ¬b</option>
+  </select></label>
+  <label>Hipótesis<select id="l13a-h" aria-label="Hipótesis que usan exact, apply y cases"></select></label>
+</div>
+<div class="btns" id="l13a-tac">
+  <button type="button" data-t="intro">intro</button>
+  <button type="button" data-t="constructor">constructor</button>
+  <button type="button" data-t="left">left</button>
+  <button type="button" data-t="right">right</button>
+  <button type="button" data-t="exact">exact h</button>
+  <button type="button" data-t="apply">apply h</button>
+  <button type="button" data-t="cases">cases h</button>
+  <button type="button" data-t="deshacer">Deshacer</button>
+</div>
+<div class="l13a-dos">
+  <div><span class="l13a-rot">Metas (la primera es la activa)</span><div id="l13a-metas" aria-live="polite"></div></div>
+  <div><span class="l13a-rot">El guion de Lean</span><pre class="l13a-scr" id="l13a-scr" aria-label="Guion de Lean que se va escribiendo"></pre></div>
+</div>
+<div class="readout texto" id="l13a-out" aria-live="polite"></div></div></section>
+<section><h2>La inducción estructural, ahora verificada</h2><div class="prose"><p>En la primera parte del curso se demostraron propiedades de todas las fórmulas por <b>inducción estructural</b>: se prueba para los átomos y, suponiendo que vale para las partes, para cada conectivo. En Lean esa regla no se agrega a mano: sale de la definición. Los naturales se definen como un tipo inductivo con dos constructores, <code>Nat.zero</code> y <code>Nat.succ n</code>, y Lean genera el principio de inducción correspondiente, que es un término más:</p><div class="math-display" id="eq:natrec">\mathtt{Nat.rec} : P(0) \to (\forall n,\, P(n) \to P(n+1)) \to \forall n,\, P(n).\tag{13.1}</div><p>Leído con Curry-Howard, <a class="ref" href="#eq:natrec">(13.1)</a> es una función recursiva: dada una prueba para 0 y una forma de pasar de <span class="math">n</span> a <span class="math">n + 1</span>, fabrica una prueba para cualquier <span class="math">n</span> aplicando el paso <span class="math">n</span> veces. Las listas, los árboles y las fórmulas mismas son tipos inductivos con sus propios principios de inducción.</p></div><figure class="fig fig-esquema" id="13-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 330" style="min-width:720px" role="img" aria-label="Tres columnas. Izquierda: la definición inductiva de Nat con dos constructores, zero y succ n. Centro: el principio de inducción que genera Lean: si P de 0 y para todo n P de n implica P de n más 1, entonces para todo n P de n. Derecha: la cadena que fabrica la prueba para 3, P de 0, P de 1, P de 2, P de 3, aplicando el paso tres veces. Abajo, el mismo esquema para fórmulas: un caso por átomo y uno por conectivo.">
+<defs><marker id="c13d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="20" y="40" width="230" height="150" rx="10" class="c-tra"/><text x="34" y="66" class="t t-xs t-b k-tra">LA DEFINICIÓN</text>
+<text x="34" y="98" class="t t-s t-mono">inductive Nat where</text>
+<text x="34" y="122" class="t t-s t-mono">  | zero : Nat</text>
+<text x="34" y="146" class="t t-s t-mono">  | succ (n : Nat) : Nat</text>
+<rect x="290" y="40" width="300" height="150" rx="10" class="c-red"/><text x="304" y="66" class="t t-xs t-b k-red">EL PRINCIPIO QUE GENERA LEAN</text>
+<text x="304" y="98" class="t t-s t-mono">base:  P 0</text>
+<text x="304" y="118" class="t t-s t-mono">paso:  ∀ k, P k → P (k+1)</text>
+<text x="304" y="138" class="t t-s t-mono">              (ih : P k)</text>
+<text x="304" y="158" class="t t-s t-mono">─────────────────────</text>
+<text x="304" y="178" class="t t-s t-mono">       ∀ n, P n</text>
+<line x1="252" y1="115" x2="286" y2="115" class="ln" marker-end="url(#c13d4-m)"/><line x1="592" y1="115" x2="626" y2="115" class="ln" marker-end="url(#c13d4-m)"/>
+<text x="630" y="66" class="t t-xs t-b t-m">LA PRUEBA PARA 3</text>
+<rect x="650" y="96" width="46" height="36" rx="8" class="caja"/><text x="673" y="119" class="t t-s t-b t-mono" text-anchor="middle">P 0</text>
+<line x1="697" y1="114" x2="710" y2="114" class="ln" marker-end="url(#c13d4-m)"/><text x="704" y="150" class="t t-xs k-red" text-anchor="middle">paso</text>
+<rect x="712" y="96" width="46" height="36" rx="8" class="caja"/><text x="735" y="119" class="t t-s t-b t-mono" text-anchor="middle">P 1</text>
+<line x1="759" y1="114" x2="772" y2="114" class="ln" marker-end="url(#c13d4-m)"/><text x="766" y="150" class="t t-xs k-red" text-anchor="middle">paso</text>
+<rect x="774" y="96" width="46" height="36" rx="8" class="caja"/><text x="797" y="119" class="t t-s t-b t-mono" text-anchor="middle">P 2</text>
+<line x1="821" y1="114" x2="834" y2="114" class="ln" marker-end="url(#c13d4-m)"/><text x="828" y="150" class="t t-xs k-red" text-anchor="middle">paso</text>
+<rect x="836" y="96" width="46" height="36" rx="8" class="caja"/><text x="859" y="119" class="t t-s t-b t-mono" text-anchor="middle">P 3</text>
+<text x="650" y="176" class="t t-s">base, y el paso tres veces</text>
+<rect x="20" y="220" width="860" height="80" rx="10" class="caja"/><text x="34" y="246" class="t t-xs t-b t-m">EL MISMO ESQUEMA PARA FÓRMULAS</text>
+<text x="34" y="276" class="t t-s t-mono">P(átomo)   P(φ) → P(¬φ)   P(φ) ∧ P(ψ) → P(φ ∧ ψ)   …   ⟹   P vale para toda fórmula</text>
+</svg></div><figcaption><b>De la definición inductiva al principio de inducción.</b> A la izquierda, los dos constructores de <code>Nat</code>. En el centro, el principio que Lean genera: el caso base y el paso inductivo, con la hipótesis inductiva <code>ih</code>. A la derecha, la cadena que fabrica la prueba para 3: la prueba de <span class="math">P(0)</span> pasa por el paso tres veces, <span class="math">P(0) \to P(1) \to P(2) \to P(3)</span>. Abajo, el mismo esquema para las fórmulas: un caso por átomo y uno por conectivo.</figcaption></figure><div class="prose"><p>Un ejemplo clásico es la suma de los primeros impares. Se define por recursión, <span class="math">\mathrm{impares}(0) = 0</span> y <span class="math">\mathrm{impares}(n+1) = \mathrm{impares}(n) + (2n + 1)</span>.</p></div><div class="enunciado enunciado-proposicion" id="prop-impares"><p class="enunciado-t"><b>Proposición 13.3</b> <span class="nombre">(la suma de los n primeros impares)</span></p><p>Para todo natural <span class="math">n</span>, <span class="math">\mathrm{impares}(n) = n^2</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#prop-impares">Proposición 13.3</a></summary><p>Por inducción en <span class="math">n</span>. <i>Base</i>: <span class="math">\mathrm{impares}(0) = 0 = 0^2</span>. <i>Paso</i>: suponiendo <span class="math">\mathrm{impares}(k) = k^2</span>, se tiene <span class="math">\mathrm{impares}(k+1) = \mathrm{impares}(k) + (2k + 1) = k^2 + 2k + 1 = (k+1)^2</span>, por la definición, la hipótesis inductiva y el álgebra.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>En Lean, cada palabra de esa demostración es una táctica:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def impares : Nat → Nat</span>
+<span class="ln">  | 0 =&gt; 0</span>
+<span class="ln">  | n + 1 =&gt; impares n + (2 * n + 1)</span>
+<span class="ln"></span>
+<span class="ln">theorem impares_cuadrado (n : Nat) : impares n = n * n := by</span>
+<span class="ln">  induction n with</span>
+<span class="ln">  | zero =&gt; rfl</span>
+<span class="ln">  | succ k ih =&gt;</span>
+<span class="ln">    rw [impares, ih]</span>
+<span class="ln">    ring</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><code>induction</code> crea las dos metas; <code>rfl</code> cierra la base porque los dos lados se calculan al mismo valor; <code>rw [impares, ih]</code> reescribe con la definición y con la hipótesis inductiva <code>ih</code>, y deja <span class="math">k \cdot k + (2k + 1) = (k+1)(k+1)</span>, que <code>ring</code> demuestra. El paso «por el álgebra» del papel es aquí una táctica que también produce un término revisable.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Tus primeras demostraciones en Lean</h3></div><p>Vas a demostrar en el editor público de Lean dos de los resultados de este capítulo y a mirar cómo cambian las metas con cada táctica. No hace falta instalar nada ni registrarse.</p><ol class="steps"><li><span>Abre <a href="https://live.lean-lang.org/" target="_blank" rel="noopener">live.lean-lang.org</a>. Arriba a la derecha debe decir una versión con Mathlib (<i>Latest Mathlib</i>). La primera compilación tarda unos segundos.</span></li><li><span>Borra el contenido del editor y pega:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">import Mathlib</span>
+<span class="ln"></span>
+<span class="ln">theorem conm (p q : Prop) : p ∧ q → q ∧ p := by</span>
+<span class="ln">  intro h</span>
+<span class="ln">  obtain ⟨hp, hq⟩ := h</span>
+<span class="ln">  constructor</span>
+<span class="ln">  · exact hq</span>
+<span class="ln">  · exact hp</span>
+<span class="ln"></span>
+<span class="ln">theorem conm' (p q : Prop) : p ∧ q → q ∧ p := fun h =&gt; ⟨h.2, h.1⟩</span>
+<span class="ln"></span>
+<span class="ln">def impares : Nat → Nat</span>
+<span class="ln">  | 0 =&gt; 0</span>
+<span class="ln">  | n + 1 =&gt; impares n + (2 * n + 1)</span>
+<span class="ln"></span>
+<span class="ln">theorem impares_cuadrado (n : Nat) : impares n = n * n := by</span>
+<span class="ln">  induction n with</span>
+<span class="ln">  | zero =&gt; rfl</span>
+<span class="ln">  | succ k ih =&gt;</span>
+<span class="ln">    rw [impares, ih]</span>
+<span class="ln">    ring</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 21 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Pon el cursor al final de cada línea de <code>conm</code>, una por una, y mira el panel de la derecha (<i>Lean Infoview</i>).</span></li><li><span>Cambia <code>exact hq</code> por <code>exact hp</code> y mira el mensaje de error. Vuelve a dejarlo como estaba.</span></li><li><span>En <code>impares_cuadrado</code>, pon el cursor después de <code>rw [impares, ih]</code>.</span></li></ol><p><b>Qué observar:</b> el panel de metas cambia con cada táctica: después de <code>intro h</code> aparece la hipótesis <code>h : p ∧ q</code>, después de <code>obtain</code> aparecen <code>hp</code> y <code>hq</code>, y <code>constructor</code> deja dos metas. Con <code>exact hp</code> en el lugar equivocado, Lean dice que el tipo <code>p</code> no coincide con la meta <code>q</code>: es el núcleo negándose a aceptar un término mal tipado. Después del <code>rw</code> la meta es <code>k * k + (2 * k + 1) = (k + 1) * (k + 1)</code>, la identidad que cierra <code>ring</code>. <code>conm'</code> no usa tácticas: es directamente el programa.</p></div></section>
+<section><h2>La solución del acertijo, demostrada única en Lean</h2><div class="prose"><p>El acertijo de Mirador se resolvió por tablas de verdad, por resolución, con SAT y con Z3. Todos esos métodos son programas, y un programa puede tener errores. Lean permite cerrar el círculo: escribir el enunciado completo y que el núcleo verifique la demostración.</p></div><div class="enunciado enunciado-teorema" id="teo-mirador"><p class="enunciado-t"><b>Teorema 13.4</b> <span class="nombre">(el acertijo de Mirador tiene solución única)</span></p><p>Si <span class="math">a \leftrightarrow (\lnot a \lor \lnot b \lor \lnot c)</span>, <span class="math">b \leftrightarrow \lnot a</span> y <span class="math">c \leftrightarrow \lnot b</span>, entonces <span class="math">a \land \lnot b \land c</span>: Alma y Celia son caballeros y Benito es bribón. Además, esa asignación cumple las tres condiciones.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#teo-mirador">Teorema 13.4</a></summary><p>Primero, <span class="math">\lnot\lnot a</span>: si <span class="math">\lnot a</span>, entonces vale <span class="math">\lnot a \lor \lnot b \lor \lnot c</span>, y por la primera condición, <span class="math">a</span>, lo que contradice <span class="math">\lnot a</span>. Segundo, <span class="math">\lnot b</span>: si <span class="math">b</span>, por la segunda condición <span class="math">\lnot a</span>, lo que contradice <span class="math">\lnot\lnot a</span>. Tercero, <span class="math">a</span>: como <span class="math">\lnot b</span>, vale <span class="math">\lnot a \lor \lnot b \lor \lnot c</span>, y la primera condición da <span class="math">a</span>. Cuarto, <span class="math">c</span>, por la tercera condición y <span class="math">\lnot b</span>. Para la existencia basta evaluar: con <span class="math">a</span> y <span class="math">c</span> verdaderas y <span class="math">b</span> falsa, las tres equivalencias son <span class="math">V \leftrightarrow V</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La demostración no usa el tercero excluido: nunca dice «<span class="math">a</span> o <span class="math">\lnot a</span>», solo deriva contradicciones de supuestos. Por eso pasa tal cual a Lean sin axiomas clásicos:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">theorem mirador (a b c : Prop)</span>
+<span class="ln">    (ha : a ↔ (¬a ∨ ¬b ∨ ¬c)) (hb : b ↔ ¬a) (hc : c ↔ ¬b) :</span>
+<span class="ln">    a ∧ ¬b ∧ c := by</span>
+<span class="ln">  have nna : ¬¬a := fun hna =&gt; hna (ha.mpr (Or.inl hna))</span>
+<span class="ln">  have nb : ¬b := fun hb' =&gt; nna (hb.mp hb')</span>
+<span class="ln">  have h1 : a := ha.mpr (Or.inr (Or.inl nb))</span>
+<span class="ln">  exact ⟨h1, nb, hc.mpr nb⟩</span>
+<span class="ln"></span>
+<span class="ln">theorem mirador_existe :</span>
+<span class="ln">    let a := True; let b := False; let c := True</span>
+<span class="ln">    (a ↔ (¬a ∨ ¬b ∨ ¬c)) ∧ (b ↔ ¬a) ∧ (c ↔ ¬b) := by</span>
+<span class="ln">  simp</span>
+<span class="ln"></span>
+<span class="ln">theorem mirador_bool : ∀ a b c : Bool,</span>
+<span class="ln">    (a = (!a || !b || !c)) → (b = !a) → (c = !b) →</span>
+<span class="ln">    a = true ∧ b = false ∧ c = true := by</span>
+<span class="ln">  decide</span>
+<span class="ln"></span>
+<span class="ln">#print axioms mirador</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Cada <code>have</code> es un renglón de la prueba en papel, y cada uno es un programa: <code>nna</code> es una función que recibe una prueba de <span class="math">\lnot a</span> y produce una contradicción. <code>ha.mpr</code> es la dirección «de derecha a izquierda» del bicondicional. <code>mirador_bool</code> es otra versión: con valores booleanos el enunciado es decidible, y <code>decide</code> lo comprueba recorriendo las ocho asignaciones, como una tabla de verdad que el núcleo revisa.</p><p><code>#print axioms mirador</code> responde que la prueba no depende de ningún axioma. Si se escribe la prueba de otra forma, empezando con <code>by_contra</code> («supongamos que no <span class="math">a</span>» y deduciendo <span class="math">a</span> de la contradicción), Lean la acepta igual, pero <code>#print axioms</code> lista <code>Classical.choice</code>: esa táctica usa la eliminación de la doble negación, que es clásica. Que el asistente distinga las dos pruebas es la diferencia entre lógica clásica e intuicionista del capítulo 3, ahora medida por una máquina.</p></div></section>
+<section><h2>Mathlib y la formalización de la matemática: el teorema de los cuatro colores y Kepler</h2><div class="prose"><p>El <b>teorema de los cuatro colores</b> dice que todo mapa plano se puede colorear con cuatro colores sin que dos países vecinos compartan color. Kenneth Appel y Wolfgang Haken lo demostraron en 1976 reduciendo el problema a casi dos mil configuraciones que revisó una computadora, y durante años muchos matemáticos desconfiaron de una prueba que nadie podía leer entera. En 2005 Georges Gonthier y Benjamin Werner la formalizaron completa en Coq, incluida la parte de cómputo, y Gonthier la publicó en 2008. El mismo equipo formalizó en 2012 el teorema de Feit-Thompson sobre grupos de orden impar, una prueba de 255 páginas.</p><p>La <b>conjetura de Kepler</b> dice que ningún empaquetamiento de esferas iguales es más denso que la pila de naranjas de una frutería. Thomas Hales la demostró en 1998 con un enorme cálculo por computadora; los revisores de la revista dijeron estar «99 % seguros». Hales respondió con el proyecto <b>Flyspeck</b>, que la formalizó en HOL Light e Isabelle y terminó en 2014.</p><p>En Lean, la comunidad mantiene <b>Mathlib</b>, una biblioteca única y coherente con cientos de miles de definiciones y teoremas: álgebra, análisis, topología, teoría de números, probabilidad. Cada aporte pasa por revisión de personas y por el núcleo. Proyectos grandes, como la formalización del último teorema de Fermat que dirige Kevin Buzzard desde 2024, se planifican con un «plano» (<i>blueprint</i>) que divide el trabajo en lemas que contribuyentes de todo el mundo demuestran en paralelo. El núcleo hace posible esa colaboración: nadie necesita confiar en quien escribió el lema que usa.</p></div><div class="caso"><b>Un caso real</b><p>En diciembre de 2020, Peter Scholze, medalla Fields, propuso un desafío público: formalizar en Lean un teorema central de su teoría de la matemática condensada, porque él mismo no estaba del todo seguro de la prueba. Un grupo coordinado por Johan Commelin terminó la parte central en seis meses y la formalización completa en julio de 2022. En el camino encontraron una forma más simple de un argumento clave, y Scholze escribió que la parte de la prueba que más le preocupaba estaba ahora verificada. Es el caso que convenció a muchos matemáticos de que la formalización sirve en la investigación actual, no solo en teoremas antiguos.</p></div><div class="ml"><b>En la práctica</b><p><b>Fuera de las matemáticas.</b> CompCert, de Xavier Leroy, es un compilador de C demostrado correcto en Coq: el código que produce hace lo mismo que el programa fuente. seL4 es un micronúcleo de sistema operativo cuya implementación en C está demostrada correcta en Isabelle desde 2009, y se usa en aviónica y defensa. Los equipos que diseñan protocolos criptográficos, compiladores de contratos inteligentes y lenguajes de políticas de acceso en la nube usan Lean, Rocq o Isabelle para demostrar las propiedades que un error no puede romper. En un proyecto común, el costo de formalizar todo es alto; lo habitual es formalizar el núcleo crítico y verificar el resto con las herramientas automáticas de los capítulos 9 a 12.</p></div></section>
+<section><h2>IA y demostración automática: lo que ya hacen los modelos y por qué el verificador sigue mandando</h2><div class="prose"><p>Los asistentes de demostración son un terreno ideal para la inteligencia artificial: hay muchos datos (Mathlib), cada intento se puede comprobar automáticamente y la respuesta del núcleo es una señal de aprendizaje sin ambigüedad. En julio de 2024, AlphaProof, de Google DeepMind, resolvió cuatro de los seis problemas de la Olimpiada Internacional de Matemáticas junto con su sistema hermano AlphaGeometry 2, con 28 de 42 puntos, el nivel de una medalla de plata; sus demostraciones estaban escritas en Lean, aunque los enunciados los tradujeron personas y algunos problemas le tomaron días. En la olimpiada de 2025 varios sistemas alcanzaron puntajes de nivel oro, la mayoría escribiendo en lenguaje natural; al menos uno, Aristotle, de la empresa Harmonic, anunció ese nivel con demostraciones formales en Lean. Al mismo tiempo, los modelos de lenguaje se volvieron asistentes cotidianos dentro del editor: sugieren la siguiente táctica, buscan el lema de Mathlib que hace falta y traducen enunciados del papel a Lean, la <b>autoformalización</b> (<i>autoformalization</i>).</p><p>Nada de eso cambia quién decide. Un modelo de lenguaje puede escribir una demostración convincente y falsa; en Lean, esa demostración no compila. El criterio de de Bruijn convierte al generador, sea una persona o una red neuronal, en un proveedor no confiable cuyo trabajo revisa siempre el mismo núcleo. Quedan, eso sí, tres lugares donde hay que mirar con cuidado, y ninguno es la prueba:</p><ul><li><b>El enunciado.</b> El núcleo garantiza que se demostró lo que está escrito, no lo que se quería decir. Un enunciado mal formalizado, con una hipótesis de más o un cuantificador cambiado de lugar (capítulo 4), se demuestra correctamente y no sirve. Por eso el enunciado lo revisa una persona.</li><li><b>Los axiomas.</b> <code>sorry</code> deja un hueco que Lean marca con una advertencia, y declarar un <code>axiom</code> nuevo puede volver demostrable cualquier cosa. <code>#print axioms</code> muestra de qué depende cada teorema.</li><li><b>Los atajos de cómputo.</b> Algunas tácticas, como <code>native_decide</code>, confían en el compilador además del núcleo, y también aparecen en <code>#print axioms</code>.</li></ul><p>El editor en línea de Lean tiene un botón para este control, «Can I Trust This Proof?», que compara la prueba con un enunciado de referencia usando una herramienta independiente.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Un asistente de demostración revisa cada paso de una prueba con un núcleo pequeño, y solo hay que confiar en ese núcleo, en los axiomas y en el enunciado. Por Curry-Howard, una proposición es un tipo y una demostración es un programa de ese tipo: <span class="math">\to</span> es una función, <span class="math">\land</span> un par, <span class="math">\lor</span> un análisis de casos y la inducción una recursión. Las tácticas construyen esos programas hacia atrás desde la meta, y la automatización y la IA proponen pasos que el núcleo acepta o rechaza. Así quedó demostrada en Lean la solución única del acertijo de Mirador, sin axiomas clásicos, y así se verifican los cuatro colores, Kepler y la matemática de hoy. Una demostración es un programa, y comprobarla es verificar su tipo.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué dice el criterio de de Bruijn y por qué importa cuando una IA escribe la prueba?</summary><p>Que las pruebas las revisa un núcleo pequeño e independiente del resto del sistema. Lo que proponga la IA, igual que las tácticas, queda fuera de la base de confianza: si es incorrecto, el núcleo lo rechaza.</p></details><details><summary>¿Qué programa corresponde a una demostración de <span class="math">(p \to q) \to (q \to r) \to (p \to r)</span>?</summary><p>La composición de funciones: <code>fun f g a =&gt; g (f a)</code>.</p></details><details><summary>¿Qué hace la táctica <code>constructor</code> con la meta <code>q ∧ p</code>?</summary><p>La parte en dos metas, <code>q</code> y <code>p</code>, que se demuestran por separado.</p></details><details><summary>¿Por qué <code>p ∨ ¬p</code> no tiene un programa en la lectura de Curry-Howard?</summary><p>Porque habría que decidir, para cualquier proposición, cuál de los dos lados vale y dar su prueba; no hay una función general que lo haga. Lean lo agrega como axioma clásico.</p></details><details><summary>¿Por qué <code>#print axioms mirador</code> no lista <code>Classical.choice</code>, y cuándo lo haría?</summary><p>Porque la prueba solo deriva contradicciones de supuestos, que es intuicionista. Lo listaría si se usara <code>by_contra</code> para concluir <span class="math">a</span> a partir de que <span class="math">\lnot a</span> lleva a una contradicción.</p></details><details><summary>Si un modelo de lenguaje entrega una prueba en Lean que compila, ¿qué falta revisar?</summary><p>Que el enunciado formal diga lo que se quería decir y que la prueba no dependa de <code>sorry</code>, axiomas nuevos o atajos como <code>native_decide</code>.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el cálculo de construcciones inductivas y en qué se diferencia la teoría de tipos de Lean de la de Rocq?<small>Pista: busca «calculus of inductive constructions Lean 4 type theory definitional proof irrelevance».</small></li><li>¿Cómo convierte la táctica <code>omega</code> un problema de aritmética de naturales en una prueba que el núcleo revisa?<small>Pista: busca «Lean 4 omega tactic proof term».</small></li><li>¿Qué es la univalencia y por qué la teoría homotópica de tipos propone otra noción de igualdad?<small>Pista: busca «homotopy type theory univalence axiom Voevodsky».</small></li><li>¿Cómo se estructura el proyecto de formalización del último teorema de Fermat y qué es un <i>blueprint</i>?<small>Pista: busca «Buzzard FLT Lean blueprint».</small></li><li>¿Qué técnicas usan los sistemas como AlphaProof para generar entrenamiento a partir del verificador?<small>Pista: busca «AlphaProof reinforcement learning Lean autoformalization».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://live.lean-lang.org/" target="_blank" rel="noopener">Lean 4 en el navegador <small>el editor público con Mathlib, sin instalar nada</small></a><a class="vid" href="https://adam.math.hhu.de/#/g/leanprover-community/nng4" target="_blank" rel="noopener">Natural Number Game <small>un juego para aprender tácticas construyendo la aritmética desde cero, en inglés</small></a><a class="vid" href="https://lean-lang.org/theorem_proving_in_lean4/" target="_blank" rel="noopener">Theorem Proving in Lean 4 <small>el libro oficial sobre Curry-Howard, tácticas e inducción en Lean, en inglés</small></a><a class="vid" href="https://leanprover-community.github.io/" target="_blank" rel="noopener">Mathlib y la comunidad de Lean <small>la biblioteca, su documentación y cómo contribuir, en inglés</small></a><a class="vid" href="https://leanprover-community.github.io/blog/posts/lte-final/" target="_blank" rel="noopener">Completion of the Liquid Tensor Experiment <small>el anuncio del final del desafío de Scholze, en inglés</small></a><a class="vid" href="https://rocq-prover.org/" target="_blank" rel="noopener">The Rocq Prover <small>el asistente antes llamado Coq, con tutoriales, en inglés</small></a><a class="vid" href="https://softwarefoundations.cis.upenn.edu/" target="_blank" rel="noopener">Software Foundations <small>la serie de libros de lógica, programación y verificación en Rocq, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="13-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  // [nivel de supuesto, fórmula, regla, término, explicación]
+  const EJ={
+    conm:[[1,'p ∧ q','supuesto','h','Un supuesto es una variable: h es una prueba hipotética de p ∧ q.'],
+      [1,'q','∧-eliminación derecha, de 1','h.2','Eliminar ∧ es proyectar el par: h.2 es su segunda componente.'],
+      [1,'p','∧-eliminación izquierda, de 1','h.1','h.1 es la primera componente del par.'],
+      [1,'q ∧ p','∧-introducción, de 2 y 3','⟨h.2, h.1⟩','Introducir ∧ es formar un par con las dos pruebas.'],
+      [0,'p ∧ q → q ∧ p','→-introducción, descarga 1','fun h => ⟨h.2, h.1⟩','Descargar el supuesto h es abstraer: la prueba de la implicación es una función que recibe h.']],
+    comp:[[1,'p → q','supuesto','f','Primer supuesto: f, una función de pruebas de p a pruebas de q.'],
+      [2,'q → r','supuesto','g','Segundo supuesto: g.'],
+      [3,'p','supuesto','x','Tercer supuesto: x, una prueba de p.'],
+      [3,'q','→-eliminación, de 1 y 3','f x','Modus ponens es aplicar la función: f x.'],
+      [3,'r','→-eliminación, de 2 y 4','g (f x)','Otra vez modus ponens: g aplicada a f x.'],
+      [2,'p → r','→-introducción, descarga 3','fun x => g (f x)','Descargar x da una función: la composición de f y g.'],
+      [1,'(q → r) → p → r','→-introducción, descarga 2','fun g x => g (f x)','Se descarga g.'],
+      [0,'(p → q) → (q → r) → p → r','→-introducción, descarga 1','fun f g x => g (f x)','La demostración de la transitividad de → es el programa que compone funciones.']],
+    or:[[1,'p ∨ q','supuesto','h','h es una prueba de una disyunción: trae una etiqueta, izquierda o derecha, y una prueba de ese lado.'],
+      [2,'p','supuesto del caso izquierdo','hp','Caso 1: suponemos p.'],
+      [2,'q ∨ p','∨-introducción derecha, de 2','Or.inr hp','Introducir ∨ es etiquetar: Or.inr dice «es el lado derecho».'],
+      [2,'q','supuesto del caso derecho','hq','Caso 2: suponemos q.'],
+      [2,'q ∨ p','∨-introducción izquierda, de 4','Or.inl hq','Or.inl: el lado izquierdo.'],
+      [1,'q ∨ p','∨-eliminación, de 1, 2–3 y 4–5','Or.elim h (fun hp => Or.inr hp) (fun hq => Or.inl hq)','Eliminar ∨ es un análisis de casos: según la etiqueta de h, se ejecuta una de las dos funciones.'],
+      [0,'p ∨ q → q ∨ p','→-introducción, descarga 1','fun h => Or.elim h (fun hp => Or.inr hp) (fun hq => Or.inl hq)','El programa intercambia la etiqueta de una unión.']],
+    mt:[[1,'p → q','supuesto','f','f transforma pruebas de p en pruebas de q.'],
+      [2,'¬q','supuesto','nq','¬q es q → False: nq es una función que, dada una prueba de q, produce False.'],
+      [3,'p','supuesto','x','Para probar ¬p = p → False, suponemos p.'],
+      [3,'q','→-eliminación, de 1 y 3','f x','Aplicamos f.'],
+      [3,'False','¬-eliminación, de 2 y 4','nq (f x)','Aplicar nq a una prueba de q da False: una contradicción es una aplicación.'],
+      [2,'¬p','¬-introducción, descarga 3','fun x => nq (f x)','Descargar x da p → False, es decir, ¬p.'],
+      [0,'(p → q) → ¬q → ¬p','→-introducción dos veces, descarga 2 y 1','fun f nq x => nq (f x)','Modus tollens es, otra vez, una composición: primero f, después nq.']],
+    mir:[[1,'a','hipótesis h1 (Alma es caballero, ya demostrado)','h1','En el capítulo, h1 : a sale de la primera condición del acertijo.'],
+      [1,'b ↔ ¬a','hipótesis hb (lo que dice Benito)','hb','hb es el bicondicional de Benito: un par de funciones, hb.mp y hb.mpr.'],
+      [2,'b','supuesto','hb\'','Para probar ¬b = b → False, suponemos b.'],
+      [2,'¬a','↔-eliminación, de 2 y 3','hb.mp hb\'','hb.mp es la dirección b → ¬a; aplicada a hb\' da ¬a.'],
+      [2,'False','¬-eliminación, de 4 y 1','(hb.mp hb\') h1','¬a es a → False: se aplica a h1.'],
+      [1,'¬b','¬-introducción, descarga 3','fun hb\' => (hb.mp hb\') h1','Es la línea h2 del teorema mirador en Lean: Benito es bribón.']]
+  };
+  let k=0;
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  function pintar(){
+    const P=EJ[q('#l13b-ej').value];
+    q('#l13b-tb').innerHTML=P.map((x,i)=>`<tr class="${i>k?'l13b-oc':''}${i===k?' l13b-act':''}"><td>${i+1}</td><td><span style="padding-left:${(x[0])*14}px" class="${x[0]?'l13b-ind':''}">${esc(x[1])}</span></td><td class="l13b-reg">${esc(x[2])}</td><td class="l13b-ter">${esc(x[3])}</td></tr>`).join('');
+    const x=P[Math.min(k,P.length-1)];
+    let o=`<span class="big">Paso ${Math.min(k,P.length-1)+1} de ${P.length}: ${esc(x[3])} : ${esc(x[1])}</span><span>${esc(x[4])}</span>`;
+    if(k>=P.length-1)o+=`<span><span class="ok">Terminado.</span> El término de la última línea, con el tipo de la última fórmula, es una demostración que Lean acepta tal cual: <code>example : ${esc(P[P.length-1][1])} := ${esc(P[P.length-1][3])}</code>${q('#l13b-ej').value==='mir'?' (con h1 y hb como hipótesis).':''}</span>`;
+    q('#l13b-out').innerHTML=o;
+    q('#l13b-sig').disabled=k>=P.length-1;
+  }
+  q('#l13b-sig').addEventListener('click',()=>{k++;pintar();});
+  q('#l13b-ini').addEventListener('click',()=>{k=0;pintar();});
+  q('#l13b-tod').addEventListener('click',()=>{k=EJ[q('#l13b-ej').value].length-1;pintar();});
+  q('#l13b-ej').addEventListener('change',()=>{k=0;pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="13-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const V=n=>({t:'v',n}),F={t:'f'},Y=(a,b)=>({t:'y',a,b}),O=(a,b)=>({t:'o',a,b}),I=(a,b)=>({t:'i',a,b}),N=a=>I(a,F);
+  const p=V('p'),qq=V('q'),r=V('r'),a=V('a'),b=V('b');
+  const EJ=[I(Y(p,qq),Y(qq,p)),I(I(p,qq),I(I(qq,r),I(p,r))),I(O(p,qq),O(qq,p)),I(I(p,qq),I(N(qq),N(p))),I(I(b,N(a)),I(N(N(a)),N(b)))];
+  const ig=(x,y)=>x.t===y.t&&(x.t==='v'?x.n===y.n:x.t==='f'?true:ig(x.a,y.a)&&(x.t==='n'||ig(x.b,y.b)));
+  const pr=(x,top=true)=>{let s;
+    if(x.t==='v')return x.n;if(x.t==='f')return 'False';
+    if(x.t==='i'&&x.b.t==='f')return '¬'+pr(x.a,false);
+    s=x.t==='y'?pr(x.a,false)+' ∧ '+pr(x.b,false):x.t==='o'?pr(x.a,false)+' ∨ '+pr(x.b,false):pr(x.a,false)+' → '+(x.b.t==='i'&&x.b.b.t!=='f'?pr(x.b,true):pr(x.b,false));
+    return top?s:'('+s+')';};
+  let metas,hist,guion,cont;
+  function nuevo(){const e=EJ[+q('#l13a-ej').value];metas=[{h:[],g:e}];hist=[];guion=['theorem ejercicio (p q r a b : Prop) :','    '+pr(e)+' := by'];cont=1;pintar('Elige una táctica. Empieza casi siempre con intro.');}
+  const nom=()=>'h'+(cont++);
+  const clon=()=>JSON.parse(JSON.stringify({metas,guion,cont}));
+  function hipSel(){const m=metas[0];if(!m)return null;return m.h.find(x=>x.n===q('#l13a-h').value)||null;}
+  function tactica(t){
+    if(t==='deshacer'){if(!hist.length)return pintar('No hay nada que deshacer.');const s=hist.pop();metas=s.metas;guion=s.guion;cont=s.cont;return pintar('Se deshizo el último paso.');}
+    if(!metas.length)return pintar('No quedan metas: la demostración está terminada.');
+    const ant=clon(),m=metas[0],g=m.g,h=hipSel();let msg='',ok=false;
+    if(t==='intro'){if(g.t==='i'){const n=nom();m.h.push({n,f:g.a});m.g=g.b;guion.push('  intro '+n);ok=true;msg=`intro agrega la hipótesis ${n} : ${pr(g.a)} y deja la meta ${pr(g.b)}.`+(g.b.t==='f'?' Fíjate: ¬x es x → False, por eso intro también funciona con ¬.':'');}
+      else msg='intro solo aplica cuando la meta es una implicación (o una negación, que es x → False).';}
+    else if(t==='constructor'){if(g.t==='y'){metas.splice(0,1,{h:m.h,g:g.a},{h:JSON.parse(JSON.stringify(m.h)),g:g.b});guion.push('  constructor');ok=true;msg='constructor parte la conjunción en dos metas: primero la izquierda, después la derecha.';}
+      else msg='constructor necesita una meta de la forma x ∧ y.';}
+    else if(t==='left'||t==='right'){if(g.t==='o'){m.g=t==='left'?g.a:g.b;guion.push('  '+t);ok=true;msg=`${t} elige demostrar el lado ${t==='left'?'izquierdo':'derecho'}: ${pr(m.g)}.`;}
+      else msg=t+' necesita una meta de la forma x ∨ y.';}
+    else if(!h){msg='Esta táctica usa una hipótesis, y la meta activa no tiene ninguna todavía.';}
+    else if(t==='exact'){if(ig(h.f,g)){metas.shift();guion.push('  exact '+h.n);ok=true;msg=`exact ${h.n} cierra la meta: ${h.n} tiene exactamente el tipo ${pr(g)}.`;}
+      else msg=`exact ${h.n} no sirve: ${h.n} : ${pr(h.f)}, pero la meta es ${pr(g)}. Los tipos tienen que coincidir.`;}
+    else if(t==='apply'){let f=h.f;const args=[];while(!ig(f,g)&&f.t==='i'){args.push(f.a);f=f.b;}
+      if(ig(f,g)&&args.length){metas.splice(0,1,...args.map(x=>({h:JSON.parse(JSON.stringify(m.h)),g:x})));guion.push('  apply '+h.n);ok=true;msg=`apply ${h.n}: como ${h.n} termina en ${pr(g)}, basta demostrar ${args.map(pr).join(' y ')}.`;}
+      else msg=`apply ${h.n} no aplica: ${h.n} : ${pr(h.f)} no termina en la meta ${pr(g)}.`;}
+    else if(t==='cases'){const i=m.h.indexOf(h);
+      if(h.f.t==='y'){const n1=nom(),n2=nom();m.h.splice(i,1,{n:n1,f:h.f.a},{n:n2,f:h.f.b});guion.push(`  obtain ⟨${n1}, ${n2}⟩ := ${h.n}`);ok=true;msg=`La conjunción ${h.n} se parte en ${n1} : ${pr(h.f.a)} y ${n2} : ${pr(h.f.b)}.`;}
+      else if(h.f.t==='o'){const n1=nom(),n2=nom();const h1=JSON.parse(JSON.stringify(m.h)),h2=JSON.parse(JSON.stringify(m.h));h1.splice(i,1,{n:n1,f:h.f.a});h2.splice(i,1,{n:n2,f:h.f.b});metas.splice(0,1,{h:h1,g},{h:h2,g});guion.push(`  rcases ${h.n} with ${n1} | ${n2}`);ok=true;msg=`La disyunción da dos casos: en uno vale ${pr(h.f.a)} y en otro ${pr(h.f.b)}. Hay que demostrar la meta en los dos.`;}
+      else if(h.f.t==='f'){metas.shift();guion.push('  cases '+h.n);ok=true;msg='Una hipótesis False no tiene casos: la meta queda demostrada (de lo falso se sigue cualquier cosa).';}
+      else msg=`cases necesita una hipótesis con ∧, ∨ o False; ${h.n} : ${pr(h.f)} no se puede partir.`;}
+    if(ok)hist.push(ant);
+    pintar(msg,!ok);
+  }
+  function pintar(msg,error){
+    q('#l13a-metas').innerHTML=metas.length?metas.map((m,i)=>`<div class="l13a-meta${i===0?' act':''}"><span class="l13a-cab">${i===0?'meta activa':'meta '+(i+1)}</span>${m.h.map(x=>`${x.n} : ${pr(x.f)}`).join('<br>')}<span class="l13a-ts">⊢ ${pr(m.g)}</span></div>`).join(''):'<div class="l13a-meta"><span class="l13a-qed">No goals: demostración terminada.</span></div>';
+    const hs=metas[0]?metas[0].h:[],prev=q('#l13a-h').value;
+    q('#l13a-h').innerHTML=hs.length?hs.map(x=>`<option value="${x.n}"${x.n===prev?' selected':''}>${x.n} : ${pr(x.f)}</option>`).join(''):'<option value="">(sin hipótesis)</option>';
+    q('#l13a-scr').textContent=guion.join('\n');
+    let o=`<span class="big">${metas.length?metas.length+(metas.length===1?' meta abierta':' metas abiertas'):'Demostración completa'}</span><span>${error?'<span class="warn">No aplica.</span> ':''}${msg}</span>`;
+    if(!metas.length)o+='<span><span class="ok">El guion de la derecha es una demostración que Lean acepta.</span> Por dentro, cada intro es un fun, cada apply una aplicación y cada obtain una proyección del par.</span>';
+    q('#l13a-out').innerHTML=o;
+  }
+  q('#l13a-tac').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)tactica(bt.dataset.t);});
+  q('#l13a-ej').addEventListener('change',nuevo);
+  nuevo();
+})();
+</script>
+</body>
+</html>

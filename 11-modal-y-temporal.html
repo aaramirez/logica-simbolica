@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lógica modal y temporal · Lógica simbólica · Lógica simbólica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="La lógica como sistema formal y como herramienta de cómputo: sintaxis y semántica, deducción natural, lógica de predicados, corrección y completitud, resolución y Prolog, SAT y SMT, lógica modal y temporal, verificación de modelos y asistentes de demostración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="modal-y-temporal">
+<header class="topbar"><a class="brand" href="index.html">Lógica <b>simbólica</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 11 DE 13</span><h1>Lógica modal y lógica temporal</h1><p class="lede">«Es posible que llueva», «Alma sabe que Benito miente», «el semáforo siempre vuelve a ponerse verde»: ninguna de estas frases se deja escribir con los conectivos de siempre, porque su verdad depende de otros escenarios, de lo que alguien sabe o del instante en que se mira. Este capítulo agrega a la lógica los operadores que hablan de eso, les da una semántica con mundos posibles y la convierte en el idioma con que se especifica cómo debe comportarse un sistema que cambia.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Necesario y posible: los operadores □ y ◇</h2><div class="prose"><p>La lógica de los capítulos anteriores habla de un solo escenario: una valuación, o una estructura, y en ella cada fórmula es verdadera o falsa. Pero muchas frases comparan escenarios. «Es posible que Benito sea caballero» no dice que lo sea; dice que hay alguna manera de que las cosas sean en la que lo es. «Necesariamente, si Alma es caballero, dice la verdad» dice que eso pasa en todas las maneras posibles. Estas frases se llaman <b>modales</b> (<i>modal</i>), porque califican el modo en que algo es verdadero.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en el plan de un viaje con varias rutas. «Es posible llegar antes de las ocho» quiere decir que alguna de las rutas que puedes tomar desde aquí llega a tiempo. «Es seguro que llego antes de las ocho» quiere decir que todas llegan a tiempo. La respuesta depende de dónde estás ahora: desde otra esquina, las rutas que puedes tomar son otras. La lógica modal formaliza exactamente eso: desde cada punto, un conjunto de alternativas, y dos maneras de cuantificar sobre ellas.</p></div><div class="prose"><p>La <b>lógica modal</b> (<i>modal logic</i>) agrega a la lógica proposicional dos operadores: <span class="math">\Box\varphi</span>, «necesariamente <span class="math">\varphi</span>», y <span class="math">\Diamond\varphi</span>, «posiblemente <span class="math">\varphi</span>». Son duales, igual que <span class="math">\forall</span> y <span class="math">\exists</span>:</p><div class="math-display" id="eq:dualidad">\Diamond\varphi \;\equiv\; \lnot\Box\lnot\varphi, \qquad \Box\varphi \;\equiv\; \lnot\Diamond\lnot\varphi.\tag{11.1}</div><p>La idea es antigua: Aristóteles discutió si «mañana habrá una batalla naval» es hoy verdadera, falsa o solo posible. La versión formal moderna empieza con Clarence Irving Lewis, que entre 1912 y 1918 propuso la implicación estricta, <span class="math">\Box(p \rightarrow q)</span>, para corregir lo que veía como paradojas de la implicación material, y que en 1932, con Cooper Langford, publicó los sistemas S1 a S5. Durante tres décadas hubo axiomas sin una semántica clara, hasta que llegaron los mundos posibles.</p><p>Lo poderoso del lenguaje es que el mismo par de operadores admite lecturas muy distintas:</p><ul><li><b>Alética</b> (<i>alethic</i>): <span class="math">\Box</span> es «necesariamente», <span class="math">\Diamond</span> es «posiblemente».</li><li><b>Epistémica</b> (<i>epistemic</i>): <span class="math">\Box_i\varphi</span> es «el agente <span class="math">i</span> sabe que <span class="math">\varphi</span>», y se escribe <span class="math">K_i\varphi</span>.</li><li><b>Deóntica</b> (<i>deontic</i>): <span class="math">\Box\varphi</span> es «es obligatorio que <span class="math">\varphi</span>», y <span class="math">\Diamond\varphi</span>, «está permitido».</li><li><b>Temporal</b> (<i>temporal</i>): <span class="math">\Box\varphi</span> es «siempre, de ahora en adelante», y <span class="math">\Diamond\varphi</span>, «alguna vez en el futuro».</li><li><b>Dinámica</b> (<i>dynamic</i>): <span class="math">[\alpha]\varphi</span> es «después de toda ejecución del programa <span class="math">\alpha</span>, <span class="math">\varphi</span>».</li></ul></div><div class="enunciado enunciado-definicion" id="def-modal"><p class="enunciado-t"><b>Definición 11.1</b> <span class="nombre">(fórmulas modales)</span></p><p>Sea <span class="math">\mathrm{Prop}</span> un conjunto de variables proposicionales. Las fórmulas de la lógica modal básica son las generadas por</p><div class="math-display">\varphi ::= p \mid \bot \mid \lnot\varphi \mid \varphi \land \varphi \mid \varphi \lor \varphi \mid \varphi \rightarrow \varphi \mid \Box\varphi \mid \Diamond\varphi, \qquad p \in \mathrm{Prop}.</div></div><div class="prose"><p>Como en el capítulo 1, la sintaxis va primero y sola. Lo que <span class="math">\Box</span> significa lo dice la semántica.</p></div></section>
+<section><h2>La semántica de Kripke: mundos y accesibilidad</h2><div class="prose"><p>En 1959, con dieciocho años, Saul Kripke publicó un teorema de completitud para la lógica modal, y en 1963 la semántica que lleva su nombre. Ideas parecidas aparecen en esos mismos años en trabajos de Stig Kanger, Jaakko Hintikka y Arthur Prior, pero la formulación que se impuso es la de Kripke.</p></div><div class="enunciado enunciado-definicion" id="def-kripke"><p class="enunciado-t"><b>Definición 11.2</b> <span class="nombre">(marco y modelo de Kripke)</span></p><p>Un <b>marco de Kripke</b> (<i>Kripke frame</i>) es un par <span class="math">\mathcal{F} = (W, R)</span>, con <span class="math">W</span> un conjunto no vacío de <b>mundos</b> (<i>worlds</i>) y <span class="math">R \subseteq W \times W</span> la <b>relación de accesibilidad</b> (<i>accessibility relation</i>). Un <b>modelo de Kripke</b> es <span class="math">\mathcal{M} = (W, R, V)</span>, con <span class="math">V : \mathrm{Prop} \to \mathcal{P}(W)</span> una <b>valuación</b> que dice en qué mundos es verdadera cada variable. La verdad en un mundo <span class="math">w</span> se define por recursión:</p><div class="math-display">\mathcal{M}, w \models p \iff w \in V(p),</div><div class="math-display">\mathcal{M}, w \models \Box\varphi \iff \text{para todo } v \text{ con } wRv,\ \mathcal{M}, v \models \varphi,</div><div class="math-display">\mathcal{M}, w \models \Diamond\varphi \iff \text{existe } v \text{ con } wRv \text{ y } \mathcal{M}, v \models \varphi,</div><p>y los conectivos se evalúan en el mismo mundo, como en el capítulo 1.</p></div><div class="prose"><p><span class="math">\Box</span> es un <span class="math">\forall</span> sobre los mundos accesibles y <span class="math">\Diamond</span> es un <span class="math">\exists</span>; de ahí sale la dualidad <a class="ref" href="#eq:dualidad">(11.1)</a>. Una consecuencia que sorprende al principio: en un mundo <b>sin</b> sucesores, <span class="math">\Box\varphi</span> es verdadera para cualquier <span class="math">\varphi</span> (no hay nada que la refute) y <span class="math">\Diamond\varphi</span> es falsa. Es el mismo fenómeno de «todos los elementos del conjunto vacío son rojos».</p></div><figure class="fig fig-esquema" id="11-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 340" style="min-width:680px" role="img" aria-label="Modelo de Kripke con tres mundos. w1, donde vale p, tiene flechas hacia w2 y hacia w3. w2, donde valen p y q, tiene un lazo y una flecha hacia w3. w3, donde vale q, no tiene flechas salientes. Valores: en w1, caja p es falsa porque w3 no tiene p, y diamante p es verdadera por w2. En w2, caja p es falsa y diamante p verdadera. En w3, sin sucesores, caja p es verdadera y diamante p es falsa.">
+<defs><marker id="c11d1-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker></defs>
+<circle cx="150" cy="170" r="46" class="c-tra"/>
+<text x="150" y="164" class="t t-b" text-anchor="middle">w1</text>
+<text x="150" y="184" class="t t-s t-mono" text-anchor="middle">p</text>
+<circle cx="450" cy="80" r="46" class="c-tra"/>
+<text x="450" y="74" class="t t-b" text-anchor="middle">w2</text>
+<text x="450" y="94" class="t t-s t-mono" text-anchor="middle">p, q</text>
+<circle cx="450" cy="260" r="46" class="caja"/>
+<text x="450" y="254" class="t t-b" text-anchor="middle">w3</text>
+<text x="450" y="274" class="t t-s t-mono" text-anchor="middle">q</text>
+<line x1="192" y1="152" x2="404" y2="96" class="ln s-tra" style="stroke-width:2" marker-end="url(#c11d1-t)"/>
+<line x1="192" y1="188" x2="404" y2="244" class="ln s-tra" style="stroke-width:2" marker-end="url(#c11d1-t)"/>
+<line x1="450" y1="126" x2="450" y2="208" class="ln s-tra" style="stroke-width:2" marker-end="url(#c11d1-t)"/>
+<path d="M488 54 C 540 10, 560 90, 496 92" class="ln s-tra" fill="none" style="stroke-width:2" marker-end="url(#c11d1-t)"/>
+<text x="540" y="40" class="t t-s t-m">lazo: w2 se ve a sí mismo</text>
+<rect x="40" y="240" width="220" height="70" rx="8" class="caja"/>
+<text x="54" y="262" class="t t-s t-b">En w1 (ve a w2 y w3)</text>
+<text x="54" y="282" class="t t-s t-mono">□p: <tspan class="k-warm t-b">falsa</tspan> (w3 sin p)</text>
+<text x="54" y="300" class="t t-s t-mono">◇p: <tspan class="k-tra t-b">verdadera</tspan> (w2)</text>
+<rect x="620" y="40" width="250" height="70" rx="8" class="caja"/>
+<text x="634" y="62" class="t t-s t-b">En w2 (ve a w2 y w3)</text>
+<text x="634" y="82" class="t t-s t-mono">□p: <tspan class="k-warm t-b">falsa</tspan> (w3 sin p)</text>
+<text x="634" y="100" class="t t-s t-mono">◇p: <tspan class="k-tra t-b">verdadera</tspan> (w2)</text>
+<rect x="620" y="220" width="250" height="88" rx="8" class="caja"/>
+<text x="634" y="242" class="t t-s t-b">En w3 (no ve a nadie)</text>
+<text x="634" y="262" class="t t-s t-mono">□p: <tspan class="k-tra t-b">verdadera</tspan> (nada la refuta)</text>
+<text x="634" y="280" class="t t-s t-mono">◇p: <tspan class="k-warm t-b">falsa</tspan> (no hay testigo)</text>
+<text x="634" y="298" class="t t-s">□⊥ también es verdadera aquí</text>
+</svg></div><figcaption><b>Un modelo de Kripke con tres mundos.</b> Cada círculo es un mundo, con las variables verdaderas adentro; cada flecha es un par de la relación de accesibilidad. Debajo de cada mundo se ve el valor de <span class="math">\Box p</span> y de <span class="math">\Diamond p</span> en ese mundo: para <span class="math">\Box p</span> se miran todas las flechas que salen y para <span class="math">\Diamond p</span> basta una. El mundo <span class="math">w_3</span> no tiene flechas salientes, así que en él <span class="math">\Box p</span> es verdadera y <span class="math">\Diamond p</span> es falsa.</figcaption></figure><div class="prose"><p>Una fórmula puede ser verdadera en un mundo, en un modelo (en todos sus mundos) o en un marco (en todos los modelos que se arman sobre él, con cualquier valuación). La última noción es la que interesa para los axiomas.</p></div><div class="enunciado enunciado-definicion" id="def-validez-marco"><p class="enunciado-t"><b>Definición 11.3</b> <span class="nombre">(validez en un marco)</span></p><p><span class="math">\varphi</span> es <b>válida en el marco</b> <span class="math">\mathcal{F} = (W, R)</span>, y se escribe <span class="math">\mathcal{F} \models \varphi</span>, si <span class="math">(W, R, V), w \models \varphi</span> para toda valuación <span class="math">V</span> y todo mundo <span class="math">w \in W</span>. Es válida en una clase de marcos si lo es en cada uno.</p></div><div class="lab" id="11-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El editor de Kripke: dibuja mundos y flechas y evalúa □ y ◇ en cada mundo</h3></div><p class="hint">Toca un mundo para elegirlo y toca otro para agregar o quitar la flecha hacia él; con los botones de abajo cambias qué variables son verdaderas en el mundo elegido. Elige una fórmula y mira su valor en cada mundo. El panel de la derecha dice qué propiedades tiene la relación (reflexiva, transitiva, simétrica) y qué axiomas valen en el marco. Prueba quitar un lazo de un mundo y mira qué pasa con <span class="math">\Box p \rightarrow p</span>.</p><style>
+[id="11-lab-1"] .l11a-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+[id="11-lab-1"] canvas{width:100%;display:block;border-radius:8px;cursor:pointer;touch-action:manipulation}
+[id="11-lab-1"] .l11a-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+[id="11-lab-1"] table{border-collapse:collapse;font:600 .78rem var(--f-display);width:100%}
+[id="11-lab-1"] th,[id="11-lab-1"] td{border:1px solid var(--line);padding:4px 6px;text-align:left}
+[id="11-lab-1"] th{background:var(--paper);color:var(--muted);font-weight:700}
+[id="11-lab-1"] td.si{color:var(--good)}
+[id="11-lab-1"] td.no{color:var(--warm)}
+[id="11-lab-1"] td.m{font-family:var(--f-mono)}
+[id="11-lab-1"] button[aria-pressed="true"]{background:var(--accent);color:var(--card);border-color:var(--accent)}
+</style>
+<div class="opciones">
+  <label>Fórmula<select id="l11a-f" aria-label="Fórmula a evaluar"></select></label>
+  <label>Marco de partida<select id="l11a-pre" aria-label="Marco de partida">
+    <option value="ejemplo">Ejemplo del capítulo</option>
+    <option value="s5">Dos clases de equivalencia (S5)</option>
+    <option value="cadena">Cadena w1 → w2 → w3 → w4</option>
+    <option value="ciclo">Ciclo de cuatro mundos</option>
+    <option value="vacio">Sin flechas</option>
+  </select></label>
+</div>
+<div class="l11a-dos">
+  <div><span class="l11a-rot">El modelo: toca un mundo y luego otro para poner o quitar la flecha</span>
+    <canvas id="l11a-cv" aria-label="Cuatro mundos con flechas de accesibilidad; debajo de cada mundo, el valor de la fórmula"></canvas>
+    <div class="btns" id="l11a-btns" style="margin-top:8px"></div></div>
+  <div><span class="l11a-rot">El marco y sus axiomas</span><table id="l11a-tb" aria-label="Propiedades de la relación y axiomas válidos en el marco"></table></div>
+</div>
+<div class="readout texto" id="l11a-out" aria-live="polite"></div></div></section>
+<section><h2>Los sistemas K, T, S4 y S5 y las propiedades de la accesibilidad</h2><div class="prose"><p>Hay una fórmula que vale en todos los marcos, sin importar la relación, y es la base de todos los sistemas modales normales.</p></div><div class="enunciado enunciado-proposicion" id="prop-k"><p class="enunciado-t"><b>Proposición 11.4</b> <span class="nombre">(el axioma K)</span></p><p>Para todo marco <span class="math">\mathcal{F}</span>, <span class="math">\mathcal{F} \models \Box(p \rightarrow q) \rightarrow (\Box p \rightarrow \Box q)</span>. Además, si <span class="math">\mathcal{F} \models \varphi</span>, entonces <span class="math">\mathcal{F} \models \Box\varphi</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#prop-k">Proposición 11.4</a></summary><p>Sea <span class="math">w</span> un mundo de un modelo sobre <span class="math">\mathcal{F}</span> donde valen <span class="math">\Box(p \rightarrow q)</span> y <span class="math">\Box p</span>. Para cada <span class="math">v</span> con <span class="math">wRv</span> valen <span class="math">p \rightarrow q</span> y <span class="math">p</span>, y por <i>modus ponens</i> vale <span class="math">q</span>. Como <span class="math">v</span> es cualquiera, vale <span class="math">\Box q</span> en <span class="math">w</span>. Para la segunda parte, si <span class="math">\varphi</span> vale en todos los mundos de todos los modelos sobre <span class="math">\mathcal{F}</span>, vale en particular en todos los <span class="math">v</span> accesibles desde cualquier <span class="math">w</span>, así que <span class="math">\Box\varphi</span> vale en todo <span class="math">w</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El <b>sistema K</b> (por Kripke) es la lógica proposicional más el axioma K, <i>modus ponens</i> y la <b>regla de necesitación</b> (<i>necessitation</i>): de <span class="math">\vdash \varphi</span> se infiere <span class="math">\vdash \Box\varphi</span>. La proposición dice que K es correcto respecto de todos los marcos, y también es completo: una fórmula es un teorema de K si y solo si es válida en todos los marcos de Kripke. Otros axiomas, en cambio, valen solo en algunos marcos, y la sorpresa de la semántica de Kripke es que cada uno corresponde a una propiedad elemental de la relación.</p></div><div class="enunciado enunciado-teorema" id="teo-correspondencia"><p class="enunciado-t"><b>Teorema 11.5</b> <span class="nombre">(correspondencia)</span></p><p>Para todo marco <span class="math">\mathcal{F} = (W, R)</span>:</p><ol class="steps"><li><span><span class="math">\mathcal{F} \models \Box p \rightarrow p</span> (axioma <b>T</b>) si y solo si <span class="math">R</span> es reflexiva.</span></li><li><span><span class="math">\mathcal{F} \models \Box p \rightarrow \Box\Box p</span> (axioma <b>4</b>) si y solo si <span class="math">R</span> es transitiva.</span></li><li><span><span class="math">\mathcal{F} \models p \rightarrow \Box\Diamond p</span> (axioma <b>B</b>) si y solo si <span class="math">R</span> es simétrica.</span></li></ol></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#teo-correspondencia">Teorema 11.5</a></summary><p><i>1, hacia la izquierda.</i> Si <span class="math">R</span> es reflexiva y <span class="math">\Box p</span> vale en <span class="math">w</span>, como <span class="math">wRw</span>, vale <span class="math">p</span> en <span class="math">w</span>.</p><p><i>1, hacia la derecha.</i> Supongamos que <span class="math">R</span> no es reflexiva: hay <span class="math">w</span> con <span class="math">\lnot wRw</span>. Tomemos la valuación <span class="math">V(p) = \{v : wRv\}</span>. Entonces <span class="math">\Box p</span> vale en <span class="math">w</span> (todo sucesor de <span class="math">w</span> está en <span class="math">V(p)</span>) y <span class="math">p</span> no vale en <span class="math">w</span> (porque <span class="math">w \notin V(p)</span>). La fórmula falla en <span class="math">w</span>, así que no es válida en el marco.</p><p><i>2, hacia la izquierda.</i> Si <span class="math">R</span> es transitiva y <span class="math">\Box p</span> vale en <span class="math">w</span>, sean <span class="math">wRv</span> y <span class="math">vRu</span>. Por transitividad <span class="math">wRu</span>, así que <span class="math">p</span> vale en <span class="math">u</span>. Luego <span class="math">\Box p</span> vale en cada <span class="math">v</span> accesible, y <span class="math">\Box\Box p</span> vale en <span class="math">w</span>.</p><p><i>2, hacia la derecha.</i> Si hay <span class="math">wRv</span>, <span class="math">vRu</span> y <span class="math">\lnot wRu</span>, la valuación <span class="math">V(p) = \{x : wRx\}</span> hace verdadera <span class="math">\Box p</span> en <span class="math">w</span> y falsa <span class="math">p</span> en <span class="math">u</span>, así que <span class="math">\Box p</span> es falsa en <span class="math">v</span> y <span class="math">\Box\Box p</span> es falsa en <span class="math">w</span>.</p><p><i>3, hacia la izquierda.</i> Si <span class="math">R</span> es simétrica, <span class="math">p</span> vale en <span class="math">w</span> y <span class="math">wRv</span>, entonces <span class="math">vRw</span>, y <span class="math">w</span> es un sucesor de <span class="math">v</span> donde vale <span class="math">p</span>: <span class="math">\Diamond p</span> vale en <span class="math">v</span>. Luego <span class="math">\Box\Diamond p</span> vale en <span class="math">w</span>.</p><p><i>3, hacia la derecha.</i> Si hay <span class="math">wRv</span> con <span class="math">\lnot vRw</span>, la valuación <span class="math">V(p) = \{w\}</span> hace verdadera <span class="math">p</span> en <span class="math">w</span>; en <span class="math">v</span>, ningún sucesor es <span class="math">w</span>, así que <span class="math">\Diamond p</span> es falsa en <span class="math">v</span> y <span class="math">\Box\Diamond p</span> es falsa en <span class="math">w</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La técnica de las demostraciones hacia la derecha merece atención: cuando la propiedad falla, se elige la valuación «mínima» que hace verdadera la hipótesis, y la conclusión cae sola. Con el mismo método se prueba que el axioma <b>D</b>, <span class="math">\Box p \rightarrow \Diamond p</span>, corresponde a la <b>serialidad</b> (todo mundo tiene al menos un sucesor) y el axioma <b>5</b>, <span class="math">\Diamond p \rightarrow \Box\Diamond p</span>, a la propiedad <b>euclidiana</b> (<span class="math">wRv</span> y <span class="math">wRu</span> implican <span class="math">vRu</span>).</p><p>Con esos axiomas se arman los sistemas clásicos, cada uno correcto y completo respecto de su clase de marcos:</p><div class="tbl"><table><thead><tr><th>Sistema</th><th>Axiomas</th><th>Marcos</th><th>Lectura típica</th></tr></thead><tbody><tr><td>K</td><td>K</td><td>todos</td><td>la base común</td></tr><tr><td>D</td><td>K + D</td><td>seriales</td><td>obligación: lo obligatorio es posible</td></tr><tr><td>T</td><td>K + T</td><td>reflexivos</td><td>necesidad: lo necesario es verdad</td></tr><tr><td>S4</td><td>K + T + 4</td><td>reflexivos y transitivos</td><td>demostrabilidad, tiempo «desde ahora»</td></tr><tr><td>S5</td><td>K + T + 5</td><td>de equivalencia</td><td>conocimiento ideal</td></tr></tbody></table></div><p>En S5 la relación es reflexiva y euclidiana, y eso equivale a ser una relación de equivalencia: los mundos se parten en clases, y dentro de cada clase todos ven a todos. Es el modelo natural del conocimiento: un agente no distingue entre los mundos de su clase.</p></div><figure class="fig fig-comparacion" id="11-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:720px" role="img" aria-label="Tabla de cinco axiomas. T, caja p implica p, corresponde a reflexiva; falla en un mundo sin lazo. D, caja p implica diamante p, corresponde a serial; falla en un mundo sin sucesores. 4, caja p implica caja caja p, corresponde a transitiva; falla en w1 a w2 a w3 sin la flecha de w1 a w3. B, p implica caja diamante p, corresponde a simétrica; falla con w1 a w2 sin la vuelta. 5, diamante p implica caja diamante p, corresponde a euclidiana; falla con w1 a w2 y w1 a w3 sin flecha entre w2 y w3. Abajo, la escalera de sistemas K, T, S4 y S5.">
+<defs><marker id="c11d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="28" class="t t-xs t-b t-m">AXIOMA</text>
+<text x="250" y="28" class="t t-xs t-b t-m">PROPIEDAD DE R</text>
+<text x="470" y="28" class="t t-xs t-b t-m">UN MARCO DONDE FALLA SI SE QUITA</text>
+<g>
+<rect x="12" y="38" width="876" height="50" rx="8" class="caja"/>
+<text x="24" y="68" class="t t-b t-mono">T  □p → p</text>
+<text x="250" y="60" class="t t-b">reflexiva</text><text x="250" y="78" class="t t-s t-m">w R w para todo w</text>
+<circle cx="490" cy="63" r="11" class="caja"/><text x="490" y="67" class="t t-xs" text-anchor="middle">w</text>
+<text x="520" y="68" class="t t-s">un mundo sin lazo: □p vale y p no</text>
+</g>
+<g>
+<rect x="12" y="96" width="876" height="50" rx="8" class="caja"/>
+<text x="24" y="126" class="t t-b t-mono">D  □p → ◇p</text>
+<text x="250" y="118" class="t t-b">serial</text><text x="250" y="136" class="t t-s t-m">todo w tiene un sucesor</text>
+<circle cx="490" cy="121" r="11" class="caja"/><text x="490" y="125" class="t t-xs" text-anchor="middle">w</text>
+<text x="520" y="126" class="t t-s">un mundo sin sucesores: □p vale y ◇p no</text>
+</g>
+<g>
+<rect x="12" y="154" width="876" height="50" rx="8" class="caja"/>
+<text x="24" y="184" class="t t-b t-mono">4  □p → □□p</text>
+<text x="250" y="176" class="t t-b">transitiva</text><text x="250" y="194" class="t t-s t-m">wRv y vRu ⇒ wRu</text>
+<circle cx="490" cy="179" r="11" class="caja"/><circle cx="550" cy="179" r="11" class="caja"/><circle cx="610" cy="179" r="11" class="caja"/>
+<line x1="501" y1="179" x2="537" y2="179" class="ln" marker-end="url(#c11d2-m)"/><line x1="561" y1="179" x2="597" y2="179" class="ln" marker-end="url(#c11d2-m)"/>
+<text x="490" y="183" class="t t-xs" text-anchor="middle">1</text><text x="550" y="183" class="t t-xs" text-anchor="middle">2</text><text x="610" y="183" class="t t-xs" text-anchor="middle">3</text>
+<text x="634" y="184" class="t t-s">p en 2 y no en 3: falta 1 → 3</text>
+</g>
+<g>
+<rect x="12" y="212" width="876" height="50" rx="8" class="caja"/>
+<text x="24" y="242" class="t t-b t-mono">B  p → □◇p</text>
+<text x="250" y="234" class="t t-b">simétrica</text><text x="250" y="252" class="t t-s t-m">wRv ⇒ vRw</text>
+<circle cx="490" cy="237" r="11" class="caja"/><circle cx="550" cy="237" r="11" class="caja"/>
+<line x1="501" y1="237" x2="537" y2="237" class="ln" marker-end="url(#c11d2-m)"/>
+<text x="490" y="241" class="t t-xs" text-anchor="middle">1</text><text x="550" y="241" class="t t-xs" text-anchor="middle">2</text>
+<text x="580" y="242" class="t t-s">p solo en 1: desde 2 no se vuelve</text>
+</g>
+<g>
+<rect x="12" y="270" width="876" height="50" rx="8" class="caja"/>
+<text x="24" y="300" class="t t-b t-mono">5  ◇p → □◇p</text>
+<text x="250" y="292" class="t t-b">euclidiana</text><text x="250" y="310" class="t t-s t-m">wRv y wRu ⇒ vRu</text>
+<circle cx="490" cy="295" r="11" class="caja"/><circle cx="550" cy="281" r="10" class="caja"/><circle cx="550" cy="309" r="10" class="caja"/>
+<line x1="500" y1="291" x2="538" y2="283" class="ln" marker-end="url(#c11d2-m)"/><line x1="500" y1="299" x2="538" y2="307" class="ln" marker-end="url(#c11d2-m)"/>
+<text x="490" y="299" class="t t-xs" text-anchor="middle">1</text><text x="550" y="285" class="t t-xs" text-anchor="middle">2</text><text x="550" y="313" class="t t-xs" text-anchor="middle">3</text>
+<text x="580" y="300" class="t t-s">p solo en 2: desde 3 no se ve a 2</text>
+</g>
+<rect x="40" y="338" width="150" height="44" rx="8" class="c-tra"/><text x="115" y="358" class="t t-b k-tra" text-anchor="middle">K</text><text x="115" y="374" class="t t-s" text-anchor="middle">todos los marcos</text>
+<rect x="250" y="338" width="150" height="44" rx="8" class="c-tra"/><text x="325" y="358" class="t t-b k-tra" text-anchor="middle">T = K + T</text><text x="325" y="374" class="t t-s" text-anchor="middle">reflexivos</text>
+<rect x="460" y="338" width="170" height="44" rx="8" class="c-tra"/><text x="545" y="358" class="t t-b k-tra" text-anchor="middle">S4 = T + 4</text><text x="545" y="374" class="t t-s" text-anchor="middle">reflexivos y transitivos</text>
+<rect x="690" y="338" width="170" height="44" rx="8" class="c-red"/><text x="775" y="358" class="t t-b k-red" text-anchor="middle">S5 = T + 5</text><text x="775" y="374" class="t t-s" text-anchor="middle">de equivalencia</text>
+<line x1="192" y1="360" x2="246" y2="360" class="ln" marker-end="url(#c11d2-m)"/><line x1="402" y1="360" x2="456" y2="360" class="ln" marker-end="url(#c11d2-m)"/><line x1="632" y1="360" x2="686" y2="360" class="ln" marker-end="url(#c11d2-m)"/>
+</svg></div><figcaption><b>Cinco axiomas, cinco propiedades.</b> Cada fila une un axioma con la propiedad de la relación que lo hace válido y con un marco mínimo donde <b>falla</b> si se quita la propiedad. Abajo, la escalera de sistemas: K ⊂ T ⊂ S4 ⊂ S5, donde cada paso agrega un axioma y restringe la clase de marcos.</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Z3 busca el marco que refuta un axioma</h3></div><p>Vas a codificar los modelos de Kripke de tres mundos como fórmulas de Z3 (una variable booleana por cada flecha posible y por cada mundo donde vale <span class="math">p</span>) y a pedirle un modelo donde un axioma falle en el mundo 0, con y sin una propiedad de la relación. Usa la carpeta <code>logica</code> del capítulo 10 con el entorno activado.</p><ol class="steps"><li><span>Guarda este programa como <code>kripke.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Busca con Z3 un modelo de Kripke de N mundos donde un axioma modal falla en el mundo 0."""</span>
+<span class="ln">from z3 import Bool, Solver, And, Or, Not, Implies, is_true, sat</span>
+<span class="ln"></span>
+<span class="ln">N = 3</span>
+<span class="ln">R = [[Bool(f"R_{u}_{v}") for v in range(N)] for u in range(N)]  # accesibilidad</span>
+<span class="ln">P = [Bool(f"p_{w}") for w in range(N)]                            # p es verdadera en w</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def caja(f, w):      # [] f en w: f vale en todo mundo accesible</span>
+<span class="ln">    return And([Implies(R[w][v], f(v)) for v in range(N)])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def diamante(f, w):  # &lt;&gt; f en w: f vale en algún mundo accesible</span>
+<span class="ln">    return Or([And(R[w][v], f(v)) for v in range(N)])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">p = lambda w: P[w]</span>
+<span class="ln">AXIOMAS = {</span>
+<span class="ln">    "T: []p -&gt; p": lambda w: Implies(caja(p, w), p(w)),</span>
+<span class="ln">    "4: []p -&gt; [][]p": lambda w: Implies(caja(p, w), caja(lambda v: caja(p, v), w)),</span>
+<span class="ln">    "B: p -&gt; []&lt;&gt;p": lambda w: Implies(p(w), caja(lambda v: diamante(p, v), w)),</span>
+<span class="ln">}</span>
+<span class="ln">PROPIEDADES = {</span>
+<span class="ln">    "ninguna": [],</span>
+<span class="ln">    "reflexiva": [R[w][w] for w in range(N)],</span>
+<span class="ln">    "transitiva": [Implies(And(R[u][v], R[v][x]), R[u][x]) for u in range(N) for v in range(N) for x in range(N)],</span>
+<span class="ln">    "simetrica": [Implies(R[u][v], R[v][u]) for u in range(N) for v in range(N)],</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln">for nombre, ax in AXIOMAS.items():</span>
+<span class="ln">    for prop, restr in PROPIEDADES.items():</span>
+<span class="ln">        s = Solver()</span>
+<span class="ln">        s.add(restr)</span>
+<span class="ln">        s.add(Not(ax(0)))</span>
+<span class="ln">        if s.check() == sat:</span>
+<span class="ln">            m = s.model()</span>
+<span class="ln">            flechas = [f"{u}-&gt;{v}" for u in range(N) for v in range(N) if is_true(m.eval(R[u][v], model_completion=True))]</span>
+<span class="ln">            verdad = [w for w in range(N) if is_true(m.eval(P[w], model_completion=True))]</span>
+<span class="ln">            print(f"{nombre:14} accesibilidad {prop:10}: falla. Flechas {flechas}, p en {verdad}")</span>
+<span class="ln">        else:</span>
+<span class="ln">            print(f"{nombre:14} accesibilidad {prop:10}: vale en todos los modelos de {N} mundos")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 41 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Córrelo:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>python kripke.py</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 kripke.py</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la tabla tiene una diagonal. T solo vale cuando se exige que la relación sea reflexiva, 4 cuando es transitiva y B cuando es simétrica, como dice <a class="ref" href="#teo-correspondencia">Teorema 11.5</a>; en las demás filas Z3 entrega un contramodelo concreto, con sus flechas y los mundos donde vale <span class="math">p</span>. Mira el de T sin propiedades: ninguna flecha y <span class="math">p</span> falsa en todas partes. En el mundo 0, sin sucesores, <span class="math">\Box p</span> es verdadera y <span class="math">p</span> es falsa. Ojo: «vale en todos los modelos de 3 mundos» no es una demostración para marcos de cualquier tamaño; esa la da el teorema.</p></div></section>
+<section><h2>Lógica epistémica: el acertijo de los niños con la cara sucia</h2><div class="prose"><p>En la <b>lógica epistémica</b> (<i>epistemic logic</i>), propuesta por Jaakko Hintikka en <i>Knowledge and Belief</i> (1962), hay un operador <span class="math">K_i</span> por cada agente <span class="math">i</span>, con su propia relación <span class="math">R_i</span>: <span class="math">w R_i v</span> quiere decir que, en el mundo <span class="math">w</span>, el agente <span class="math">i</span> no puede descartar que el mundo real sea <span class="math">v</span>. Entonces <span class="math">K_i\varphi</span>, «<span class="math">i</span> sabe que <span class="math">\varphi</span>», es verdadera cuando <span class="math">\varphi</span> vale en todos los mundos que <span class="math">i</span> considera posibles. Con relaciones de equivalencia, el sistema es S5 para cada agente: lo que se sabe es verdad (T), si se sabe algo se sabe que se sabe (4) y si no se sabe algo se sabe que no se sabe (5).</p><p>Con varios agentes aparecen nociones nuevas. «Todos saben <span class="math">\varphi</span>» es <span class="math">E\varphi = \bigwedge_i K_i\varphi</span>. El <b>conocimiento común</b> (<i>common knowledge</i>), <span class="math">C\varphi</span>, es mucho más fuerte: todos saben <span class="math">\varphi</span>, todos saben que todos saben, y así para siempre:</p><div class="math-display" id="eq:comun">C\varphi \;=\; E\varphi \land EE\varphi \land EEE\varphi \land \cdots\tag{11.2}</div><p>En el modelo de Kripke, <span class="math">C\varphi</span> vale en <span class="math">w</span> si <span class="math">\varphi</span> vale en todo mundo alcanzable desde <span class="math">w</span> por una cadena de flechas de cualquier agente. La diferencia entre «todos saben» y «es conocimiento común» parece filosófica, pero el acertijo clásico de los <b>niños con la cara sucia</b> (<i>muddy children</i>), popularizado por Jon Barwise en 1981, muestra que cambia lo que la gente puede deducir.</p><p>Tres niños del barrio Mirador vuelven del parque. Cada uno ve la cara de los otros, pero no la propia. Dos tienen barro en la frente. Un adulto dice: «Al menos uno de ustedes tiene la cara sucia». Luego pregunta, una y otra vez: «¿Alguno sabe si tiene la cara sucia?», y todos responden a la vez. En la primera ronda todos dicen que no. En la segunda, los dos niños sucios dicen que sí.</p><p>El razonamiento del niño sucio 1: «Veo a un solo niño sucio, el 2. Si yo estuviera limpio, el 2 no vería a nadie sucio y, por el anuncio, habría sabido en la primera ronda que el sucio era él. Como dijo que no, yo también estoy sucio». Lo curioso es que antes del anuncio todos ya sabían que al menos uno estaba sucio: cada uno veía al menos a otro. Lo que el anuncio agrega no es la información, sino que la vuelve <b>conocimiento común</b>.</p></div><div class="enunciado enunciado-teorema" id="teo-sucios"><p class="enunciado-t"><b>Teorema 11.6</b> <span class="nombre">(los niños con la cara sucia)</span></p><p>Hay <span class="math">n</span> niños, <span class="math">k \ge 1</span> de ellos sucios, y el anuncio «al menos uno está sucio» es público. Si en cada ronda todos responden a la vez y con la verdad, en las rondas <span class="math">1, \dots, k-1</span> todos dicen que no, en la ronda <span class="math">k</span> los <span class="math">k</span> niños sucios dicen que sí, y en la ronda <span class="math">k+1</span> los limpios también saben que están limpios.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#teo-sucios">Teorema 11.6</a></summary><p>Los mundos son las cadenas <span class="math">w \in \{0, 1\}^n</span>, donde <span class="math">w_i = 1</span> si el niño <span class="math">i</span> está sucio. El niño <span class="math">i</span> no distingue <span class="math">w</span> de <span class="math">w^{(i)}</span>, el mundo que difiere de <span class="math">w</span> solo en la posición <span class="math">i</span>. Sea <span class="math">|w|</span> el número de unos y sea <span class="math">S_r</span> el conjunto de mundos que siguen posibles para todos después del anuncio y de <span class="math">r</span> rondas en las que todos dijeron que no. El niño <span class="math">i</span> sabe su estado en <span class="math">w</span> exactamente cuando <span class="math">w^{(i)} \notin S_r</span>.</p><p><i>Lema: <span class="math">S_r = \{w : |w| \ge r + 1\}</span> mientras todos digan que no.</i> Por inducción en <span class="math">r</span>. Para <span class="math">r = 0</span>, el anuncio elimina solo el mundo <span class="math">0\cdots0</span>. Supongamos el lema para <span class="math">r</span>. Si <span class="math">|w| = r + 1</span>, cada niño sucio <span class="math">i</span> tiene <span class="math">|w^{(i)}| = r</span>, así que <span class="math">w^{(i)} \notin S_r</span> y sabe que está sucio: en <span class="math">w</span>, alguien dice que sí en la ronda <span class="math">r + 1</span>. Si <span class="math">|w| \ge r + 2</span>, cada <span class="math">w^{(i)}</span> tiene al menos <span class="math">r + 1</span> unos, sigue en <span class="math">S_r</span>, y nadie sabe nada: todos dicen que no. Así, «todos dijeron que no en la ronda <span class="math">r + 1</span>» es verdadero exactamente en los mundos con <span class="math">|w| \ge r + 2</span>, y ese anuncio público deja <span class="math">S_{r+1} = \{w : |w| \ge r + 2\}</span>.</p><p><i>Conclusión.</i> En el mundo real, con <span class="math">|w| = k</span>, el lema da que en las rondas <span class="math">1, \dots, k-1</span> (es decir, con <span class="math">r = 0, \dots, k-2</span>, cuando <span class="math">k \ge r + 2</span>) todos dicen que no, y que en la ronda <span class="math">k</span> los sucios saben. Un niño limpio <span class="math">i</span> tiene <span class="math">|w^{(i)}| = k + 1</span>, que sigue en <span class="math">S_{k-1}</span>: en la ronda <span class="math">k</span> todavía no sabe. Pero cuando los sucios responden que sí, todos aprenden que el mundo real tiene exactamente <span class="math">k</span> sucios, <span class="math">w^{(i)}</span> queda eliminado y en la ronda <span class="math">k + 1</span> el limpio sabe que está limpio.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Sin el anuncio, el mundo <span class="math">0\cdots0</span> nunca se elimina. Con <span class="math">k \ge 2</span>, nadie sabe nada en la primera ronda, la respuesta «todos dicen que no» es verdadera en todos los mundos posibles, no elimina ninguno y la situación se repite para siempre.</p></div><figure class="fig fig-flujo" id="11-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 390" style="min-width:700px" role="img" aria-label="Los ocho mundos de tres niños, de 000 abajo a 111 arriba, agrupados por cuántos sucios tienen. Las aristas unen mundos que difieren en un niño, con un color por niño. El mundo real es 110. Uno: el anuncio tacha 000. Dos: el no de la primera ronda tacha 100, 010 y 001. Tres: en la segunda ronda, desde 110, los niños 1 y 2 ya no tienen aristas hacia mundos vivos y saben que están sucios. Cuatro: su respuesta tacha 111 y en la tercera ronda el niño 3 sabe que está limpio.">
+<line x1="310" y1="340" x2="195" y2="250" class="ln s-tra" style="stroke-width:2.5"/>
+<line x1="310" y1="340" x2="310" y2="250" class="ln s-red" style="stroke-width:2.5"/>
+<line x1="310" y1="340" x2="425" y2="250" class="ln s-apl" style="stroke-width:2.5"/>
+<line x1="195" y1="250" x2="195" y2="160" class="ln s-red" style="stroke-width:2.5"/>
+<line x1="195" y1="250" x2="310" y2="160" class="ln s-apl" style="stroke-width:2.5"/>
+<line x1="310" y1="250" x2="195" y2="160" class="ln s-tra" style="stroke-width:2.5"/>
+<line x1="310" y1="250" x2="425" y2="160" class="ln s-apl" style="stroke-width:2.5"/>
+<line x1="425" y1="250" x2="310" y2="160" class="ln s-tra" style="stroke-width:2.5"/>
+<line x1="425" y1="250" x2="425" y2="160" class="ln s-red" style="stroke-width:2.5"/>
+<line x1="195" y1="160" x2="310" y2="70" class="ln s-apl" style="stroke-width:2.5"/>
+<line x1="310" y1="160" x2="310" y2="70" class="ln s-red" style="stroke-width:2.5"/>
+<line x1="425" y1="160" x2="310" y2="70" class="ln s-tra" style="stroke-width:2.5"/>
+<rect x="276" y="324" width="68" height="32" rx="16" class="caja"/>
+<text x="310" y="345" class="t t-b t-mono" text-anchor="middle">000</text>
+<line x1="282" y1="328" x2="338" y2="352" class="ln s-warm" style="stroke-width:2"/>
+<text x="354" y="330" class="t t-b k-warm">①</text>
+<rect x="161" y="234" width="68" height="32" rx="16" class="caja"/>
+<text x="195" y="255" class="t t-b t-mono" text-anchor="middle">100</text>
+<line x1="167" y1="238" x2="223" y2="262" class="ln s-warm" style="stroke-width:2"/>
+<text x="239" y="240" class="t t-b k-warm">②</text>
+<rect x="276" y="234" width="68" height="32" rx="16" class="caja"/>
+<text x="310" y="255" class="t t-b t-mono" text-anchor="middle">010</text>
+<line x1="282" y1="238" x2="338" y2="262" class="ln s-warm" style="stroke-width:2"/>
+<text x="354" y="240" class="t t-b k-warm">②</text>
+<rect x="391" y="234" width="68" height="32" rx="16" class="caja"/>
+<text x="425" y="255" class="t t-b t-mono" text-anchor="middle">001</text>
+<line x1="397" y1="238" x2="453" y2="262" class="ln s-warm" style="stroke-width:2"/>
+<text x="469" y="240" class="t t-b k-warm">②</text>
+<rect x="161" y="144" width="68" height="32" rx="16" class="c-red"/>
+<text x="195" y="165" class="t t-b t-mono" text-anchor="middle">110</text>
+<rect x="276" y="144" width="68" height="32" rx="16" class="caja"/>
+<text x="310" y="165" class="t t-b t-mono" text-anchor="middle">101</text>
+<rect x="391" y="144" width="68" height="32" rx="16" class="caja"/>
+<text x="425" y="165" class="t t-b t-mono" text-anchor="middle">011</text>
+<rect x="276" y="54" width="68" height="32" rx="16" class="caja"/>
+<text x="310" y="75" class="t t-b t-mono" text-anchor="middle">111</text>
+<line x1="282" y1="58" x2="338" y2="82" class="ln s-warm" style="stroke-width:2"/>
+<text x="354" y="60" class="t t-b k-warm">④</text>
+<text x="155" y="165" class="t t-s t-b k-red" text-anchor="end">mundo real ③</text>
+<line x1="90" y1="24" x2="120" y2="24" class="ln s-tra" style="stroke-width:3"/><text x="126" y="28" class="t t-s">niño 1</text>
+<line x1="200" y1="24" x2="230" y2="24" class="ln s-red" style="stroke-width:3"/><text x="236" y="28" class="t t-s">niño 2</text>
+<line x1="310" y1="24" x2="340" y2="24" class="ln s-apl" style="stroke-width:3"/><text x="346" y="28" class="t t-s">niño 3</text>
+<rect x="590" y="50" width="296" height="300" rx="10" class="caja"/>
+<text x="604" y="80" class="t t-b k-warm">①</text>
+<text x="628" y="80" class="t t-s t-b">Anuncio</text>
+<text x="628" y="98" class="t t-s">se tacha 000: nadie sucio</text>
+<text x="604" y="124" class="t t-b k-warm">②</text>
+<text x="628" y="124" class="t t-s t-b">Ronda 1: todos dicen que no</text>
+<text x="628" y="142" class="t t-s">se tachan los mundos con un sucio</text>
+<text x="604" y="168" class="t t-b k-warm">③</text>
+<text x="628" y="168" class="t t-s t-b">Ronda 2: en 110, el 1 y el 2</text>
+<text x="628" y="186" class="t t-s">ya no ven mundos vivos por su arista:</text>
+<text x="628" y="204" class="t t-s">saben que están sucios</text>
+<text x="604" y="236" class="t t-b k-warm">④</text>
+<text x="628" y="236" class="t t-s t-b">Su «sí» tacha 111</text>
+<text x="628" y="254" class="t t-s">ronda 3: el niño 3 sabe que está limpio</text>
+<text x="604" y="320" class="t t-s t-m">Cada niño distingue dos mundos</text>
+<text x="604" y="338" class="t t-s t-m">solo si su arista lleva a uno tachado.</text>
+</svg></div><figcaption><b>Tres niños, dos sucios, ronda por ronda.</b> Arriba, los ocho mundos posibles en un cubo, con una arista de color por cada niño que no distingue sus dos extremos. El anuncio tacha el mundo 000 ①; el «no» de la primera ronda tacha los tres mundos con un solo sucio ②; en la segunda ronda, desde el mundo real 110, los niños 1 y 2 ya no tienen aristas hacia mundos vivos: saben que están sucios ③. Su respuesta tacha 111, y en la tercera ronda el niño 3 sabe que está limpio ④.</figcaption></figure><div class="lab" id="11-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Los niños con la cara sucia: anuncia ronda por ronda y mira cómo cambia lo que cada uno sabe</h3></div><p class="hint">Elige cuántos niños hay y toca a los que tienen la cara sucia. Con «Siguiente ronda» avanzas: los mundos tachados son los que ya nadie considera posibles, y cada niño muestra si sabe o no su estado. Prueba la versión sin el anuncio con dos o más niños sucios: ¿llega alguien a saber algo?</p><style>
+[id="11-lab-2"] canvas{width:100%;display:block;border-radius:8px}
+[id="11-lab-2"] .l11b-ninos{display:flex;flex-wrap:wrap;gap:8px}
+[id="11-lab-2"] .l11b-n{border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);font:600 .85rem var(--f-display);color:var(--ink);cursor:pointer;display:grid;gap:2px;min-width:92px;text-align:center}
+[id="11-lab-2"] .l11b-n.sucio{border-color:var(--warm);background:var(--warm-soft)}
+[id="11-lab-2"] .l11b-n small{font:600 .72rem var(--f-display);color:var(--muted)}
+[id="11-lab-2"] .l11b-n small.sabe{color:var(--good)}
+[id="11-lab-2"] label.l11b-chk{display:flex;gap:8px;align-items:center;font:500 .88rem var(--f-display)}
+[id="11-lab-2"] .l11b-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+</style>
+<div class="ctls">
+  <div class="ctl"><label for="l11b-n">Cuántos niños</label><input type="range" id="l11b-n" min="2" max="5" step="1" value="3"><output id="l11b-nv">3</output></div>
+  <label class="l11b-chk"><input type="checkbox" id="l11b-anu" checked> El adulto anuncia «al menos uno tiene la cara sucia»</label>
+</div>
+<div><span class="l11b-rot">Toca a un niño para ensuciarlo o limpiarlo</span><div class="l11b-ninos" id="l11b-ninos"></div></div>
+<div class="btns"><button type="button" class="primary" id="l11b-sig">Siguiente ronda</button><button type="button" id="l11b-rei">Reiniciar</button></div>
+<div><span class="l11b-rot">Los mundos posibles (1 = sucio), agrupados por cuántos sucios tienen</span>
+<canvas id="l11b-cv" aria-label="Los mundos posibles como cadenas de ceros y unos, unidos por aristas de color según el niño que no los distingue; los tachados ya no son posibles"></canvas></div>
+<div class="readout texto" id="l11b-out" aria-live="polite"></div></div><div class="prose"><p>La lógica epistémica no es solo un juego. En sistemas distribuidos, Joseph Halpern y Yoram Moses mostraron en 1990 que, si los mensajes se pueden perder, dos procesos nunca alcanzan conocimiento común de un hecho, por muchos acuses de recibo que se manden: es el problema del <b>ataque coordinado</b> (<i>coordinated attack</i>), y explica por qué ningún protocolo de red puede garantizar que dos partes actúen de forma simultánea y segura sobre un canal no confiable. Los detalles están en <a href="https://aaramirez.github.io/sistemas-distribuidos/temario.html" target="_blank" rel="noopener">Sistemas distribuidos</a>.</p></div></section>
+<section><h2>Lógica temporal lineal (LTL): siempre, eventualmente, hasta</h2><div class="prose"><p>Para hablar de sistemas que cambian, los mundos se vuelven instantes y la accesibilidad, el paso del tiempo. En 1977, Amir Pnueli propuso usar esa lógica para especificar programas que no terminan, como un sistema operativo o un controlador, en «The Temporal Logic of Programs»; el trabajo le valió el premio Turing de 1996. Su lógica es la <b>lógica temporal lineal</b> (<i>Linear Temporal Logic</i>, LTL): el tiempo es una sucesión infinita de estados, sin ramas.</p><p>El ejemplo de esta sección es el semáforo del cruce de Centro, en Ciudad Ejemplo, que tiene dos fases: la dirección norte-sur (de Puerto a El Prado) y la este-oeste (de Mirador a La Vega). Cada dirección tiene su luz, y las variables proposicionales son <span class="math">ns_v</span>, <span class="math">ns_a</span>, <span class="math">ns_r</span> («la luz norte-sur está en verde, amarillo o rojo») y las tres análogas <span class="math">eo_v</span>, <span class="math">eo_a</span>, <span class="math">eo_r</span>.</p></div><div class="enunciado enunciado-definicion" id="def-ltl"><p class="enunciado-t"><b>Definición 11.7</b> <span class="nombre">(sintaxis y semántica de LTL)</span></p><p>Las fórmulas de LTL son <span class="math">\varphi ::= p \mid \lnot\varphi \mid \varphi \land \varphi \mid \mathbf{X}\varphi \mid \varphi\, \mathbf{U}\, \varphi</span>. Una <b>traza</b> (<i>trace</i>) es una sucesión infinita <span class="math">\pi = s_0 s_1 s_2 \cdots</span> de conjuntos de variables, y <span class="math">\pi^i</span> es el sufijo que empieza en <span class="math">s_i</span>:</p><div class="math-display">\pi \models p \iff p \in s_0, \qquad \pi \models \mathbf{X}\varphi \iff \pi^1 \models \varphi,</div><div class="math-display">\pi \models \varphi\,\mathbf{U}\,\psi \iff \text{existe } j \ge 0 \text{ con } \pi^j \models \psi \text{ y } \pi^i \models \varphi \text{ para todo } i &lt; j.</div><p>Se definen <span class="math">\mathbf{F}\varphi = \top\,\mathbf{U}\,\varphi</span> («eventualmente», <i>finally</i>) y <span class="math">\mathbf{G}\varphi = \lnot\mathbf{F}\lnot\varphi</span> («siempre», <i>globally</i>).</p></div><div class="prose"><p>Los cuatro operadores se leen así: <span class="math">\mathbf{X}\varphi</span>, «en el siguiente instante»; <span class="math">\mathbf{F}\varphi</span>, «en algún momento desde ahora»; <span class="math">\mathbf{G}\varphi</span>, «desde ahora y para siempre»; <span class="math">\varphi\,\mathbf{U}\,\psi</span>, «<span class="math">\varphi</span> hasta que <span class="math">\psi</span>», con la obligación de que <span class="math">\psi</span> llegue. Combinados dicen cosas precisas sobre el semáforo:</p><ul><li><span class="math">\mathbf{G}\,\lnot(ns_v \land eo_v)</span>: nunca hay verde en las dos direcciones a la vez.</li><li><span class="math">\mathbf{G}(ns_a \rightarrow \mathbf{X}\, ns_r)</span>: después del amarillo viene el rojo.</li><li><span class="math">\mathbf{G}\mathbf{F}\, ns_v</span>: la dirección norte-sur se pone verde infinitas veces; nadie espera para siempre.</li><li><span class="math">\mathbf{F}\mathbf{G}\, eo_r</span>: desde algún momento, la este-oeste queda en rojo para siempre (lo que no se quiere).</li><li><span class="math">ns_r\,\mathbf{U}\,ns_v</span>: la norte-sur está en rojo hasta que se pone verde, y se pone verde.</li></ul></div><figure class="fig fig-esquema" id="11-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 400" style="min-width:700px" role="img" aria-label="Seis trazas, una por fila, con diez instantes cada una; los puntos llenos marcan dónde vale p y los rojos dónde vale q. X p: p en el instante 1. F p: p en el instante 6. G p: p en todos. p U q: p en 0 a 3 y q en 4. G F p: p en los instantes impares, para siempre. F G p: p desde el instante 4 en adelante, para siempre. Las seis fórmulas son verdaderas en el instante 0 de su traza.">
+<text x="20" y="26" class="t t-xs t-b t-m">FÓRMULA</text>
+<text x="230" y="26" class="t t-xs t-m" text-anchor="middle">0</text>
+<text x="274" y="26" class="t t-xs t-m" text-anchor="middle">1</text>
+<text x="318" y="26" class="t t-xs t-m" text-anchor="middle">2</text>
+<text x="362" y="26" class="t t-xs t-m" text-anchor="middle">3</text>
+<text x="406" y="26" class="t t-xs t-m" text-anchor="middle">4</text>
+<text x="450" y="26" class="t t-xs t-m" text-anchor="middle">5</text>
+<text x="494" y="26" class="t t-xs t-m" text-anchor="middle">6</text>
+<text x="538" y="26" class="t t-xs t-m" text-anchor="middle">7</text>
+<text x="582" y="26" class="t t-xs t-m" text-anchor="middle">8</text>
+<text x="626" y="26" class="t t-xs t-m" text-anchor="middle">9</text>
+<text x="690" y="26" class="t t-xs t-b t-m">LECTURA</text>
+<rect x="12" y="38" width="876" height="48" rx="8" class="caja"/>
+<text x="24" y="67" class="t t-b t-mono">X p</text>
+<line x1="230" y1="62" x2="656" y2="62" class="ln"/>
+<circle cx="230" cy="62" r="12" class="caja"/>
+<circle cx="274" cy="62" r="12" class="c-tra"/>
+<text x="274" y="66" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="318" cy="62" r="12" class="caja"/>
+<circle cx="362" cy="62" r="12" class="caja"/>
+<circle cx="406" cy="62" r="12" class="caja"/>
+<circle cx="450" cy="62" r="12" class="caja"/>
+<circle cx="494" cy="62" r="12" class="caja"/>
+<circle cx="538" cy="62" r="12" class="caja"/>
+<circle cx="582" cy="62" r="12" class="caja"/>
+<circle cx="626" cy="62" r="12" class="caja"/>
+<text x="664" y="66" class="t t-s t-m">…</text>
+<text x="690" y="60" class="t t-s">solo importa el instante 1</text>
+<rect x="12" y="94" width="876" height="48" rx="8" class="caja"/>
+<text x="24" y="123" class="t t-b t-mono">F p</text>
+<line x1="230" y1="118" x2="656" y2="118" class="ln"/>
+<circle cx="230" cy="118" r="12" class="caja"/>
+<circle cx="274" cy="118" r="12" class="caja"/>
+<circle cx="318" cy="118" r="12" class="caja"/>
+<circle cx="362" cy="118" r="12" class="caja"/>
+<circle cx="406" cy="118" r="12" class="caja"/>
+<circle cx="450" cy="118" r="12" class="caja"/>
+<circle cx="494" cy="118" r="12" class="c-tra"/>
+<text x="494" y="122" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="538" cy="118" r="12" class="caja"/>
+<circle cx="582" cy="118" r="12" class="caja"/>
+<circle cx="626" cy="118" r="12" class="caja"/>
+<text x="664" y="122" class="t t-s t-m">…</text>
+<text x="690" y="116" class="t t-s">basta un p en algún instante</text>
+<rect x="12" y="150" width="876" height="48" rx="8" class="caja"/>
+<text x="24" y="179" class="t t-b t-mono">G p</text>
+<line x1="230" y1="174" x2="656" y2="174" class="ln"/>
+<circle cx="230" cy="174" r="12" class="c-tra"/>
+<text x="230" y="178" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="274" cy="174" r="12" class="c-tra"/>
+<text x="274" y="178" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="318" cy="174" r="12" class="c-tra"/>
+<text x="318" y="178" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="362" cy="174" r="12" class="c-tra"/>
+<text x="362" y="178" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="406" cy="174" r="12" class="c-tra"/>
+<text x="406" y="178" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="450" cy="174" r="12" class="c-tra"/>
+<text x="450" y="178" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="494" cy="174" r="12" class="c-tra"/>
+<text x="494" y="178" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="538" cy="174" r="12" class="c-tra"/>
+<text x="538" y="178" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="582" cy="174" r="12" class="c-tra"/>
+<text x="582" y="178" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="626" cy="174" r="12" class="c-tra"/>
+<text x="626" y="178" class="t t-xs t-b" text-anchor="middle">p</text>
+<text x="664" y="178" class="t t-s t-m">…</text>
+<text x="690" y="172" class="t t-s">p en todos los instantes</text>
+<rect x="12" y="206" width="876" height="48" rx="8" class="caja"/>
+<text x="24" y="235" class="t t-b t-mono">p U q</text>
+<line x1="230" y1="230" x2="656" y2="230" class="ln"/>
+<circle cx="230" cy="230" r="12" class="c-tra"/>
+<text x="230" y="234" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="274" cy="230" r="12" class="c-tra"/>
+<text x="274" y="234" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="318" cy="230" r="12" class="c-tra"/>
+<text x="318" y="234" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="362" cy="230" r="12" class="c-tra"/>
+<text x="362" y="234" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="406" cy="230" r="12" class="c-red"/>
+<text x="406" y="234" class="t t-xs t-b" text-anchor="middle">q</text>
+<circle cx="450" cy="230" r="12" class="caja"/>
+<circle cx="494" cy="230" r="12" class="caja"/>
+<circle cx="538" cy="230" r="12" class="caja"/>
+<circle cx="582" cy="230" r="12" class="caja"/>
+<circle cx="626" cy="230" r="12" class="caja"/>
+<text x="664" y="234" class="t t-s t-m">…</text>
+<text x="690" y="228" class="t t-s">p hasta que llega q</text>
+<rect x="12" y="262" width="876" height="48" rx="8" class="caja"/>
+<text x="24" y="291" class="t t-b t-mono">G F p</text>
+<line x1="230" y1="286" x2="656" y2="286" class="ln"/>
+<circle cx="230" cy="286" r="12" class="caja"/>
+<circle cx="274" cy="286" r="12" class="c-tra"/>
+<text x="274" y="290" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="318" cy="286" r="12" class="caja"/>
+<circle cx="362" cy="286" r="12" class="c-tra"/>
+<text x="362" y="290" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="406" cy="286" r="12" class="caja"/>
+<circle cx="450" cy="286" r="12" class="c-tra"/>
+<text x="450" y="290" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="494" cy="286" r="12" class="caja"/>
+<circle cx="538" cy="286" r="12" class="c-tra"/>
+<text x="538" y="290" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="582" cy="286" r="12" class="caja"/>
+<circle cx="626" cy="286" r="12" class="c-tra"/>
+<text x="626" y="290" class="t t-xs t-b" text-anchor="middle">p</text>
+<text x="664" y="290" class="t t-s t-m">…</text>
+<text x="690" y="284" class="t t-s">p vuelve una y otra vez</text>
+<rect x="12" y="318" width="876" height="48" rx="8" class="caja"/>
+<text x="24" y="347" class="t t-b t-mono">F G p</text>
+<line x1="230" y1="342" x2="656" y2="342" class="ln"/>
+<circle cx="230" cy="342" r="12" class="caja"/>
+<circle cx="274" cy="342" r="12" class="caja"/>
+<circle cx="318" cy="342" r="12" class="caja"/>
+<circle cx="362" cy="342" r="12" class="caja"/>
+<circle cx="406" cy="342" r="12" class="c-tra"/>
+<text x="406" y="346" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="450" cy="342" r="12" class="c-tra"/>
+<text x="450" y="346" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="494" cy="342" r="12" class="c-tra"/>
+<text x="494" y="346" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="538" cy="342" r="12" class="c-tra"/>
+<text x="538" y="346" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="582" cy="342" r="12" class="c-tra"/>
+<text x="582" y="346" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="626" cy="342" r="12" class="c-tra"/>
+<text x="626" y="346" class="t t-xs t-b" text-anchor="middle">p</text>
+<text x="664" y="346" class="t t-s t-m">…</text>
+<text x="690" y="348" class="t t-s">desde algún momento, p siempre</text>
+<text x="450" y="390" class="t t-s t-m" text-anchor="middle">«…» indica que el patrón sigue para siempre: en GF p, los p no se acaban; en FG p, ya no hay huecos.</text>
+</svg></div><figcaption><b>Los cuatro operadores sobre una traza.</b> Cada fila es una traza dibujada como una fila de instantes; el instante 0 está a la izquierda y los puntos llenos marcan dónde vale la variable. <span class="math">\mathbf{X}p</span> mira solo el instante 1; <span class="math">\mathbf{F}p</span> necesita un punto lleno en algún lugar; <span class="math">\mathbf{G}p</span> los necesita todos; <span class="math">p\,\mathbf{U}\,q</span> necesita una racha de <span class="math">p</span> que termina en un <span class="math">q</span>. Debajo, <span class="math">\mathbf{G}\mathbf{F}p</span> y <span class="math">\mathbf{F}\mathbf{G}p</span>, que solo se distinguen mirando la traza completa.</figcaption></figure><div class="prose"><p>Las trazas son infinitas, pero un sistema finito genera trazas que terminan repitiéndose: un prefijo y un ciclo que se recorre para siempre, la forma de <b>lazo</b> (<i>lasso</i>). Sobre un lazo, cada operador se evalúa en tiempo finito: <span class="math">\mathbf{G}\varphi</span> en la posición <span class="math">i</span> mira las posiciones desde <span class="math">i</span> hasta el final y las del ciclo; <span class="math">\mathbf{F}\varphi</span> busca en esas mismas. El laboratorio hace exactamente eso.</p></div><div class="lab" id="11-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Traza y fórmula: dibuja una ejecución del semáforo y evalúa fórmulas LTL sobre ella</h3></div><p class="hint">La traza es una fila de instantes con las dos luces del cruce de Centro; el último instante vuelve al que marques como inicio del ciclo. Toca una luz para cambiar su color. Elige una fórmula y mira, debajo de cada instante, si es verdadera desde ahí. Empieza con el ciclo correcto, luego carga «Los dos en verde» y «Norte-sur atascada» y busca cuál fórmula falla en cada caso y desde qué instante.</p><style>
+[id="11-lab-3"] .l11c-tr{overflow-x:auto}
+[id="11-lab-3"] table{border-collapse:collapse;font:600 .76rem var(--f-display);margin:0 auto}
+[id="11-lab-3"] th,[id="11-lab-3"] td{border:1px solid var(--line);padding:4px 5px;text-align:center;min-width:2.6rem}
+[id="11-lab-3"] th{background:var(--paper);color:var(--muted);white-space:nowrap}
+[id="11-lab-3"] th.l11c-f{text-align:right;font-family:var(--f-mono);font-weight:600}
+[id="11-lab-3"] td.ciclo{background:var(--accent-soft)}
+[id="11-lab-3"] button.l11c-luz{width:1.9rem;height:1.9rem;border-radius:50%;border:2px solid var(--line);padding:0;font:700 .68rem var(--f-display);cursor:pointer}
+[id="11-lab-3"] button.l11c-v{background:var(--good);color:var(--card);border-color:var(--good)}
+[id="11-lab-3"] button.l11c-a{background:var(--c-fis);color:var(--card);border-color:var(--c-fis)}
+[id="11-lab-3"] button.l11c-r{background:var(--warm);color:var(--card);border-color:var(--warm)}
+[id="11-lab-3"] td.si{color:var(--good);font-weight:800}
+[id="11-lab-3"] td.no{color:var(--warm);background:var(--warm-soft);font-weight:800}
+[id="11-lab-3"] tr.l11c-main td,[id="11-lab-3"] tr.l11c-main th{border-top:2px solid var(--ink)}
+</style>
+<div class="opciones">
+  <label>Fórmula LTL<select id="l11c-f" aria-label="Fórmula LTL"></select></label>
+  <label>Traza de partida<select id="l11c-pre" aria-label="Traza de partida">
+    <option value="bien">Ciclo correcto</option>
+    <option value="dosverdes">Los dos en verde</option>
+    <option value="atasco">Norte-sur atascada</option>
+    <option value="sinrojo">Amarillo sin rojo</option>
+  </select></label>
+  <label>El último instante vuelve a<select id="l11c-L" aria-label="Instante donde empieza el ciclo"></select></label>
+</div>
+<div class="l11c-tr"><table id="l11c-tb" aria-label="La traza del semáforo y el valor de cada subfórmula en cada instante"></table></div>
+<div class="readout texto" id="l11c-out" aria-live="polite"></div></div><div class="prose"><p>LTL está en el corazón de muchas herramientas. El verificador SPIN acepta propiedades en LTL; en hardware, las aserciones de SystemVerilog (SVA) y el lenguaje PSL (norma IEEE 1850) son lógicas temporales lineales con azúcar sintáctica para ciclos de reloj, y los ingenieros de verificación las escriben a diario. Leslie Lamport construyó sobre ellas la <b>lógica temporal de las acciones</b> (<i>Temporal Logic of Actions</i>, TLA, 1994), base del lenguaje TLA+ del capítulo 12.</p></div></section>
+<section><h2>Lógica temporal ramificada (CTL) y la diferencia con LTL</h2><div class="prose"><p>LTL habla de una ejecución. Pero un sistema con elecciones (un botón que el peatón puede apretar o no, un mensaje que puede llegar o perderse) tiene muchas, y desde cada estado el futuro se ramifica. En 1981, Edmund Clarke y Allen Emerson propusieron la <b>lógica de árbol de cómputo</b> (<i>Computation Tree Logic</i>, CTL), que cuantifica sobre esos caminos.</p></div><div class="enunciado enunciado-definicion" id="def-ctl"><p class="enunciado-t"><b>Definición 11.8</b> <span class="nombre">(CTL)</span></p><p>En CTL, cada operador temporal va precedido de un cuantificador de caminos: <span class="math">\mathbf{A}</span> («en todos los caminos») o <span class="math">\mathbf{E}</span> («en algún camino»). Las fórmulas son</p><div class="math-display">\varphi ::= p \mid \lnot\varphi \mid \varphi \land \varphi \mid \mathbf{EX}\varphi \mid \mathbf{E}[\varphi\,\mathbf{U}\,\varphi] \mid \mathbf{EG}\varphi,</div><p>y se evalúan en un estado <span class="math">s</span> de una estructura de Kripke donde todo estado tiene sucesor: <span class="math">s \models \mathbf{EX}\varphi</span> si algún sucesor cumple <span class="math">\varphi</span>; <span class="math">s \models \mathbf{E}[\varphi\,\mathbf{U}\,\psi]</span> si algún camino desde <span class="math">s</span> cumple <span class="math">\varphi\,\mathbf{U}\,\psi</span>; <span class="math">s \models \mathbf{EG}\varphi</span> si algún camino desde <span class="math">s</span> cumple <span class="math">\varphi</span> en todos sus estados. Los demás se definen: <span class="math">\mathbf{EF}\varphi = \mathbf{E}[\top\,\mathbf{U}\,\varphi]</span>, <span class="math">\mathbf{AX}\varphi = \lnot\mathbf{EX}\lnot\varphi</span>, <span class="math">\mathbf{AG}\varphi = \lnot\mathbf{EF}\lnot\varphi</span> y <span class="math">\mathbf{AF}\varphi = \lnot\mathbf{EG}\lnot\varphi</span>.</p></div><div class="prose"><p><span class="math">\mathbf{AG}\,\lnot(ns_v \land eo_v)</span> dice que en todo estado alcanzable no hay dos verdes. <span class="math">\mathbf{EF}\, ns_v</span> dice que es posible llegar a un verde norte-sur, y <span class="math">\mathbf{AG}\,\mathbf{EF}\, inicio</span>, que desde cualquier estado se puede volver al estado inicial (una propiedad de <b>reinicio</b>, <i>reset</i>).</p></div><figure class="fig fig-esquema" id="11-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:720px" role="img" aria-label="A la izquierda, cuatro árboles de cómputo pequeños, con los estados donde vale p llenos. EF p: un solo camino llega a un estado con p. AF p: todos los caminos llegan a un estado con p. EG p: un camino tiene p en todos sus estados. AG p: todos los estados tienen p. A la derecha, una estructura de tres estados: s0 con p y un lazo, que también va a s1 sin p, que va a s2 con p y un lazo. En todos los caminos vale F G p, pero A F A G p es falsa en s0, porque el camino que se queda en s0 nunca llega a un estado desde el que todos los futuros tengan p.">
+<defs><marker id="c11d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker><marker id="c11d5-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker></defs>
+<rect x="16" y="20" width="240" height="214" rx="10" class="caja"/>
+<text x="28" y="42" class="t t-b t-mono">EF p</text>
+<line x1="136" y1="80" x2="76" y2="120" class="ln s-tra" style="stroke-width:3"/>
+<line x1="136" y1="80" x2="196" y2="120" class="ln" style="stroke-width:1.4"/>
+<line x1="76" y1="140" x2="46" y2="180" class="ln" style="stroke-width:1.4"/>
+<line x1="76" y1="140" x2="106" y2="180" class="ln s-tra" style="stroke-width:3"/>
+<line x1="196" y1="140" x2="166" y2="180" class="ln" style="stroke-width:1.4"/>
+<line x1="196" y1="140" x2="226" y2="180" class="ln" style="stroke-width:1.4"/>
+<circle cx="136" cy="70" r="10" class="caja"/>
+<circle cx="76" cy="130" r="10" class="caja"/>
+<circle cx="196" cy="130" r="10" class="caja"/>
+<circle cx="46" cy="190" r="10" class="caja"/>
+<circle cx="106" cy="190" r="10" class="c-tra"/>
+<text x="106" y="194" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="166" cy="190" r="10" class="caja"/>
+<circle cx="226" cy="190" r="10" class="caja"/>
+<text x="46" y="216" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="106" y="216" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="166" y="216" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="226" y="216" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="136" y="228" class="t t-s" text-anchor="middle">algún camino llega a p</text>
+<rect x="272" y="20" width="240" height="214" rx="10" class="caja"/>
+<text x="284" y="42" class="t t-b t-mono">AF p</text>
+<line x1="392" y1="80" x2="332" y2="120" class="ln s-tra" style="stroke-width:3"/>
+<line x1="392" y1="80" x2="452" y2="120" class="ln s-tra" style="stroke-width:3"/>
+<line x1="332" y1="140" x2="302" y2="180" class="ln" style="stroke-width:1.4"/>
+<line x1="332" y1="140" x2="362" y2="180" class="ln" style="stroke-width:1.4"/>
+<line x1="452" y1="140" x2="422" y2="180" class="ln s-tra" style="stroke-width:3"/>
+<line x1="452" y1="140" x2="482" y2="180" class="ln s-tra" style="stroke-width:3"/>
+<circle cx="392" cy="70" r="10" class="caja"/>
+<circle cx="332" cy="130" r="10" class="c-tra"/>
+<text x="332" y="134" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="452" cy="130" r="10" class="caja"/>
+<circle cx="302" cy="190" r="10" class="caja"/>
+<circle cx="362" cy="190" r="10" class="caja"/>
+<circle cx="422" cy="190" r="10" class="c-tra"/>
+<text x="422" y="194" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="482" cy="190" r="10" class="c-tra"/>
+<text x="482" y="194" class="t t-xs t-b" text-anchor="middle">p</text>
+<text x="302" y="216" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="362" y="216" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="422" y="216" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="482" y="216" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="392" y="228" class="t t-s" text-anchor="middle">todo camino llega a p</text>
+<rect x="16" y="240" width="240" height="214" rx="10" class="caja"/>
+<text x="28" y="262" class="t t-b t-mono">EG p</text>
+<line x1="136" y1="300" x2="76" y2="340" class="ln" style="stroke-width:1.4"/>
+<line x1="136" y1="300" x2="196" y2="340" class="ln s-tra" style="stroke-width:3"/>
+<line x1="76" y1="360" x2="46" y2="400" class="ln" style="stroke-width:1.4"/>
+<line x1="76" y1="360" x2="106" y2="400" class="ln" style="stroke-width:1.4"/>
+<line x1="196" y1="360" x2="166" y2="400" class="ln" style="stroke-width:1.4"/>
+<line x1="196" y1="360" x2="226" y2="400" class="ln s-tra" style="stroke-width:3"/>
+<circle cx="136" cy="290" r="10" class="c-tra"/>
+<text x="136" y="294" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="76" cy="350" r="10" class="caja"/>
+<circle cx="196" cy="350" r="10" class="c-tra"/>
+<text x="196" y="354" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="46" cy="410" r="10" class="caja"/>
+<circle cx="106" cy="410" r="10" class="caja"/>
+<circle cx="166" cy="410" r="10" class="caja"/>
+<circle cx="226" cy="410" r="10" class="c-tra"/>
+<text x="226" y="414" class="t t-xs t-b" text-anchor="middle">p</text>
+<text x="46" y="436" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="106" y="436" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="166" y="436" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="226" y="436" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="136" y="448" class="t t-s" text-anchor="middle">un camino con p siempre</text>
+<rect x="272" y="240" width="240" height="214" rx="10" class="caja"/>
+<text x="284" y="262" class="t t-b t-mono">AG p</text>
+<line x1="392" y1="300" x2="332" y2="340" class="ln s-tra" style="stroke-width:3"/>
+<line x1="392" y1="300" x2="452" y2="340" class="ln s-tra" style="stroke-width:3"/>
+<line x1="332" y1="360" x2="302" y2="400" class="ln s-tra" style="stroke-width:3"/>
+<line x1="332" y1="360" x2="362" y2="400" class="ln s-tra" style="stroke-width:3"/>
+<line x1="452" y1="360" x2="422" y2="400" class="ln s-tra" style="stroke-width:3"/>
+<line x1="452" y1="360" x2="482" y2="400" class="ln s-tra" style="stroke-width:3"/>
+<circle cx="392" cy="290" r="10" class="c-tra"/>
+<text x="392" y="294" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="332" cy="350" r="10" class="c-tra"/>
+<text x="332" y="354" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="452" cy="350" r="10" class="c-tra"/>
+<text x="452" y="354" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="302" cy="410" r="10" class="c-tra"/>
+<text x="302" y="414" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="362" cy="410" r="10" class="c-tra"/>
+<text x="362" y="414" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="422" cy="410" r="10" class="c-tra"/>
+<text x="422" y="414" class="t t-xs t-b" text-anchor="middle">p</text>
+<circle cx="482" cy="410" r="10" class="c-tra"/>
+<text x="482" y="414" class="t t-xs t-b" text-anchor="middle">p</text>
+<text x="302" y="436" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="362" y="436" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="422" y="436" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="482" y="436" class="t t-s t-m" text-anchor="middle">⋮</text>
+<text x="392" y="448" class="t t-s" text-anchor="middle">p en todo estado alcanzable</text>
+<rect x="536" y="20" width="350" height="444" rx="10" class="c-red"/>
+<text x="550" y="44" class="t t-xs t-b k-red">LTL DICE ALGO QUE CTL NO</text>
+<circle cx="600" cy="140" r="24" class="c-tra"/>
+<text x="600" y="138" class="t t-b" text-anchor="middle">s0</text>
+<text x="600" y="154" class="t t-xs t-mono" text-anchor="middle">p</text>
+<circle cx="710" cy="140" r="24" class="caja"/>
+<text x="710" y="138" class="t t-b" text-anchor="middle">s1</text>
+<text x="710" y="154" class="t t-xs t-mono" text-anchor="middle">¬p</text>
+<circle cx="820" cy="140" r="24" class="c-tra"/>
+<text x="820" y="138" class="t t-b" text-anchor="middle">s2</text>
+<text x="820" y="154" class="t t-xs t-mono" text-anchor="middle">p</text>
+<line x1="626" y1="140" x2="682" y2="140" class="ln s-tra" style="stroke-width:2" marker-end="url(#c11d5-t)"/>
+<line x1="736" y1="140" x2="792" y2="140" class="ln s-tra" style="stroke-width:2" marker-end="url(#c11d5-t)"/>
+<path d="M586 118 C 560 70, 640 70, 614 116" class="ln s-tra" fill="none" style="stroke-width:2" marker-end="url(#c11d5-t)"/>
+<path d="M806 118 C 780 70, 860 70, 834 116" class="ln s-tra" fill="none" style="stroke-width:2" marker-end="url(#c11d5-t)"/>
+<text x="550" y="200" class="t t-s t-b">Caminos desde s0:</text>
+<text x="550" y="222" class="t t-s t-mono">s0 s0 s0 s0 …  (p siempre)</text>
+<text x="550" y="244" class="t t-s t-mono">s0 … s0 s1 s2 s2 …</text>
+<text x="550" y="270" class="t t-s ">En todos, p termina valiendo</text>
+<text x="550" y="288" class="t t-s ">para siempre: FG p es verdadera.</text>
+<text x="550" y="320" class="t t-s t-b">Pero AF AG p es falsa en s0:</text>
+<text x="550" y="342" class="t t-s ">en el camino s0 s0 s0 …, cada s0</text>
+<text x="550" y="360" class="t t-s ">puede ir a s1, así que AG p nunca</text>
+<text x="550" y="378" class="t t-s ">vale en ese camino.</text>
+</svg></div><figcaption><b>El árbol de cómputo y una fórmula que CTL no expresa.</b> A la izquierda, una estructura de Kripke se desenrolla en un árbol infinito; los estados donde vale <span class="math">p</span> están llenos. En el mismo árbol se marcan los caminos que deciden <span class="math">\mathbf{EF}p</span>, <span class="math">\mathbf{AF}p</span>, <span class="math">\mathbf{EG}p</span> y <span class="math">\mathbf{AG}p</span>. A la derecha, la estructura de tres estados donde <span class="math">\mathbf{FG}p</span> vale en todos los caminos pero <span class="math">\mathbf{AF}\,\mathbf{AG}p</span> es falsa: el camino que se queda en <span class="math">s_0</span> nunca llega a un estado desde el que todos los futuros tengan <span class="math">p</span>.</figcaption></figure><div class="prose"><p>Ninguna de las dos lógicas contiene a la otra. La fórmula de LTL <span class="math">\mathbf{FG}p</span> («en todo camino, <span class="math">p</span> termina valiendo para siempre») no tiene equivalente en CTL: el candidato natural, <span class="math">\mathbf{AF}\,\mathbf{AG}p</span>, falla en la estructura de la derecha de la figura, donde <span class="math">\mathbf{FG}p</span> vale. En sentido contrario, <span class="math">\mathbf{AG}\,\mathbf{EF}p</span> habla de posibilidades que LTL, que mira un camino a la vez, no puede expresar. Las dos caben en <b>CTL\</b>*, que permite mezclar libremente cuantificadores de camino y operadores temporales (Emerson y Halpern, 1986). La elección práctica tiene que ver con el costo: verificar CTL en un modelo es lineal en el tamaño del modelo y de la fórmula, y verificar LTL es lineal en el modelo pero exponencial en la fórmula. El capítulo 12 da los dos algoritmos.</p></div></section>
+<section><h2>Seguridad y vivacidad: nada malo pasa, algo bueno pasará</h2><div class="prose"><p>Leslie Lamport propuso en 1977 una clasificación informal que se volvió el vocabulario de toda la verificación. Una propiedad de <b>seguridad</b> (<i>safety</i>) dice que algo malo nunca pasa: nunca dos verdes, nunca dos procesos en la sección crítica. Una propiedad de <b>vivacidad</b> (<i>liveness</i>) dice que algo bueno termina pasando: el verde llega, la solicitud se atiende. Bowen Alpern y Fred Schneider la formalizaron en 1985.</p></div><div class="enunciado enunciado-definicion" id="def-seguridad"><p class="enunciado-t"><b>Definición 11.9</b> <span class="nombre">(seguridad y vivacidad)</span></p><p>Sea <span class="math">\Sigma</span> el conjunto de estados y <span class="math">P \subseteq \Sigma^\omega</span> una propiedad (un conjunto de trazas infinitas). <span class="math">P</span> es de <b>seguridad</b> si toda traza que no está en <span class="math">P</span> tiene un prefijo finito <span class="math">u</span> tal que ninguna traza que empieza con <span class="math">u</span> está en <span class="math">P</span>: la falla se ve en un prefijo, y ya no tiene arreglo. <span class="math">P</span> es de <b>vivacidad</b> si todo prefijo finito se puede extender a una traza de <span class="math">P</span>: ningún prefijo finito la condena.</p></div><div class="prose"><p><span class="math">\mathbf{G}\,\lnot(ns_v \land eo_v)</span> es de seguridad: si se viola, se viola en un instante concreto, y el prefijo hasta ese instante ya es una prueba. <span class="math">\mathbf{GF}\, ns_v</span> es de vivacidad: después de cualquier historia finita, todavía puede llegar el verde. Por eso los contraejemplos son distintos: el de una propiedad de seguridad es un camino finito; el de una de vivacidad es un lazo, un ciclo que se repite sin que llegue lo bueno.</p></div><div class="enunciado enunciado-teorema" id="teo-alpern"><p class="enunciado-t"><b>Teorema 11.10</b> <span class="nombre">(Alpern y Schneider, 1985)</span></p><p>Toda propiedad es la intersección de una propiedad de seguridad y una de vivacidad.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#teo-alpern">Teorema 11.10</a></summary><p>Para <span class="math">P \subseteq \Sigma^\omega</span> sea <span class="math">\overline{P}</span> el conjunto de las trazas <span class="math">\sigma</span> tales que todo prefijo finito de <span class="math">\sigma</span> se puede extender a alguna traza de <span class="math">P</span>. Se tiene <span class="math">P \subseteq \overline{P}</span>.</p><p><i><span class="math">\overline{P}</span> es de seguridad.</i> Si <span class="math">\sigma \notin \overline{P}</span>, algún prefijo <span class="math">u</span> de <span class="math">\sigma</span> no se extiende a ninguna traza de <span class="math">P</span>. Entonces ninguna traza <span class="math">\tau</span> que empieza con <span class="math">u</span> está en <span class="math">\overline{P}</span>, porque <span class="math">u</span> es un prefijo de <span class="math">\tau</span> sin extensión en <span class="math">P</span>.</p><p><i><span class="math">L = P \cup (\Sigma^\omega \setminus \overline{P})</span> es de vivacidad.</i> Sea <span class="math">u</span> un prefijo finito. Si <span class="math">u</span> se extiende a una traza de <span class="math">P</span>, esa traza está en <span class="math">L</span>. Si no, ninguna extensión de <span class="math">u</span> está en <span class="math">\overline{P}</span> (todas tienen a <span class="math">u</span> como prefijo sin extensión en <span class="math">P</span>), así que cualquier extensión de <span class="math">u</span> está en <span class="math">\Sigma^\omega \setminus \overline{P} \subseteq L</span>.</p><p><i>La intersección es <span class="math">P</span>.</i> <span class="math">\overline{P} \cap L = (\overline{P} \cap P) \cup (\overline{P} \setminus \overline{P}) = P</span>, porque <span class="math">P \subseteq \overline{P}</span>.</p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>En términos topológicos, las propiedades de seguridad son los conjuntos cerrados del espacio de trazas, las de vivacidad son los densos, y el teorema dice que todo conjunto es la intersección de un cerrado y un denso. La consecuencia práctica es que verificar cualquier propiedad se reduce a verificar una de cada tipo, con técnicas distintas: la seguridad se comprueba buscando un estado malo alcanzable; la vivacidad, buscando un ciclo malo.</p></div><figure class="fig fig-comparacion" id="11-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 380" style="min-width:720px" role="img" aria-label="Dos paneles. A la izquierda, seguridad: nunca dos verdes. Una traza de instantes avanza y en el instante 4 aparece una cruz roja porque las dos direcciones están en verde; todo lo que sigue ya es una violación y el contraejemplo es el prefijo de 0 a 4. A la derecha, vivacidad: la norte-sur se pone verde infinitas veces. Una traza llega a un ciclo de tres instantes que se repite para siempre sin verde norte-sur; cualquier prefijo podría haber terminado bien y el contraejemplo es el lazo. Abajo, la descomposición de Alpern y Schneider: P es la intersección de su clausura, que es de seguridad, con P unión el complemento de la clausura, que es de vivacidad.">
+<defs><marker id="c11d6-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--warm)"/></marker><marker id="c11d6-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="12" y="14" width="430" height="270" rx="10" class="caja"/>
+<text x="26" y="38" class="t t-xs t-b t-m">SEGURIDAD: «NADA MALO PASA»</text>
+<text x="26" y="62" class="t t-b t-mono">G ¬(ns_v ∧ eo_v)</text>
+<line x1="40" y1="120" x2="420" y2="120" class="ln"/>
+<circle cx="50" cy="120" r="12" class="caja"/><text x="50" y="148" class="t t-xs t-m" text-anchor="middle">0</text>
+<circle cx="110" cy="120" r="12" class="caja"/><text x="110" y="148" class="t t-xs t-m" text-anchor="middle">1</text>
+<circle cx="170" cy="120" r="12" class="caja"/><text x="170" y="148" class="t t-xs t-m" text-anchor="middle">2</text>
+<circle cx="230" cy="120" r="12" class="caja"/><text x="230" y="148" class="t t-xs t-m" text-anchor="middle">3</text>
+<circle cx="290" cy="120" r="14" class="caja"/><text x="290" y="148" class="t t-xs t-m" text-anchor="middle">4</text>
+<path d="M281 111 L299 129 M299 111 L281 129" class="ln s-warm" style="stroke-width:3"/>
+<circle cx="350" cy="120" r="12" class="caja apagado"/><circle cx="410" cy="120" r="12" class="caja apagado"/>
+<text x="290" y="92" class="t t-s t-b k-warm" text-anchor="middle">dos verdes</text>
+<rect x="38" y="164" width="268" height="10" rx="5" style="fill:var(--warm-soft);stroke:var(--warm)"/>
+<text x="26" y="200" class="t t-s">El contraejemplo es el prefijo 0…4.</text>
+<text x="26" y="220" class="t t-s">Siga como siga la traza, ya está rota:</text>
+<text x="26" y="240" class="t t-s">se detecta mirando un número finito</text>
+<text x="26" y="260" class="t t-s">de instantes, buscando un estado malo.</text>
+<rect x="458" y="14" width="430" height="270" rx="10" class="caja"/>
+<text x="472" y="38" class="t t-xs t-b t-m">VIVACIDAD: «ALGO BUENO PASARÁ»</text>
+<text x="472" y="62" class="t t-b t-mono">G F ns_v</text>
+<line x1="486" y1="120" x2="640" y2="120" class="ln"/>
+<circle cx="496" cy="120" r="12" class="c-tra"/><text x="496" y="124" class="t t-xs t-b" text-anchor="middle">v</text>
+<circle cx="556" cy="120" r="12" class="caja"/>
+<circle cx="616" cy="120" r="12" class="caja"/>
+<circle cx="686" cy="120" r="12" class="caja"/><circle cx="756" cy="120" r="12" class="caja"/><circle cx="826" cy="120" r="12" class="caja"/>
+<line x1="628" y1="120" x2="672" y2="120" class="ln" marker-end="url(#c11d6-m)"/>
+<line x1="698" y1="120" x2="742" y2="120" class="ln s-warm" marker-end="url(#c11d6-r)"/>
+<line x1="768" y1="120" x2="812" y2="120" class="ln s-warm" marker-end="url(#c11d6-r)"/>
+<path d="M826 134 C 820 176, 692 176, 686 136" class="ln s-warm" fill="none" marker-end="url(#c11d6-r)"/>
+<text x="756" y="92" class="t t-s t-b k-warm" text-anchor="middle">ciclo sin verde norte-sur</text>
+<text x="472" y="200" class="t t-s">Cualquier prefijo finito todavía puede</text>
+<text x="472" y="220" class="t t-s">terminar bien. El contraejemplo es un</text>
+<text x="472" y="240" class="t t-s">lazo infinito: un ciclo alcanzable que</text>
+<text x="472" y="260" class="t t-s">se repite sin que llegue el verde.</text>
+<rect x="12" y="300" width="876" height="66" rx="10" class="c-tra"/>
+<text x="450" y="326" class="t t-b t-mono" text-anchor="middle">P  =  P̄  ∩  (P ∪ ¬P̄)</text>
+<text x="450" y="350" class="t t-s" text-anchor="middle">P̄ (las trazas cuyos prefijos aún pueden terminar en P) es de seguridad; P ∪ ¬P̄ es de vivacidad.</text>
+</svg></div><figcaption><b>Seguridad frente a vivacidad.</b> A la izquierda, una propiedad de seguridad: la traza se rompe en un instante (la cruz roja) y todo lo que siga ya es una violación; el contraejemplo es el prefijo finito. A la derecha, una de vivacidad: cualquier prefijo todavía puede terminar bien, y el contraejemplo es un lazo que gira para siempre sin que llegue el verde. Abajo, la descomposición de Alpern y Schneider.</figcaption></figure><div class="prose"><p>La vivacidad suele necesitar una hipótesis de <b>equidad</b> (<i>fairness</i>): si el semáforo tiene un controlador que puede elegir qué dirección atender, <span class="math">\mathbf{GF}\, ns_v</span> falla en la ejecución donde siempre elige la otra. La equidad descarta esas ejecuciones injustas («si una acción está habilitada infinitas veces, se ejecuta infinitas veces»), y las herramientas la piden como una opción explícita.</p></div><div class="ml"><b>En la práctica</b><p><b>Cómo se escriben estas propiedades en un proyecto real.</b> En la verificación de un chip, cada bloque llega con una lista de aserciones en SystemVerilog del tipo «si llega una solicitud, en a lo sumo cuatro ciclos llega su respuesta», que es una propiedad de seguridad acotada, o «toda solicitud tiene respuesta», que es de vivacidad. Las mismas aserciones se usan en simulación, donde se revisan sobre las trazas que produce cada prueba, y en verificación formal, donde una herramienta intenta demostrarlas para todas las trazas. En software, la <b>verificación en tiempo de ejecución</b> (<i>runtime verification</i>) compila una fórmula LTL a un autómata que vigila los registros de un servicio y avisa en cuanto un prefijo viola una propiedad de seguridad.</p></div></section>
+<section><h2>La idea clave</h2><div class="prose"><p>La lógica modal agrega <span class="math">\Box</span> y <span class="math">\Diamond</span>, que cuantifican sobre los mundos accesibles de un modelo de Kripke. Cada axioma corresponde a una propiedad de la accesibilidad (T a la reflexividad, 4 a la transitividad, B a la simetría), y con ellos se arman K, T, S4 y S5. Con un operador por agente se habla de conocimiento, y el acertijo de los niños con la cara sucia muestra que el conocimiento común cambia lo que se puede deducir. Con instantes en lugar de mundos, LTL describe una ejecución (siempre, eventualmente, hasta) y CTL el árbol de todas las ejecuciones; ninguna contiene a la otra. Toda propiedad se parte en una de seguridad, que falla en un prefijo, y una de vivacidad, que falla en un ciclo. La verdad depende del mundo, o del instante, desde donde se mira.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>En un mundo sin sucesores, ¿cuánto valen <span class="math">\Box\bot</span> y <span class="math">\Diamond\top</span>?</summary><p><span class="math">\Box\bot</span> es verdadera, porque no hay ningún mundo accesible que la refute; <span class="math">\Diamond\top</span> es falsa, porque no hay ningún mundo accesible.</p></details><details><summary>¿Por qué el axioma T es razonable para el conocimiento y no para la creencia?</summary><p>T dice que lo que se sabe es verdad: <span class="math">K\varphi \rightarrow \varphi</span>. Una creencia puede ser falsa, así que para la creencia se usa D, <span class="math">\Box\varphi \rightarrow \Diamond\varphi</span>: lo que se cree es al menos consistente.</p></details><details><summary>Con cuatro niños y tres sucios, ¿en qué ronda saben los sucios y en cuál los limpios?</summary><p>Los sucios saben en la ronda 3; el limpio, en la ronda 4.</p></details><details><summary>¿Qué dice <span class="math">\mathbf{G}(ns_a \rightarrow \mathbf{X}\, ns_r)</span> y es de seguridad o de vivacidad?</summary><p>Que todo amarillo norte-sur va seguido de un rojo norte-sur. Es de seguridad: si falla, falla en un par de instantes concretos.</p></details><details><summary>¿Por qué <span class="math">\mathbf{F}p</span> es de vivacidad y no de seguridad?</summary><p>Porque ningún prefijo finito la refuta: aunque <span class="math">p</span> no haya aparecido todavía, puede aparecer después. Un contraejemplo tiene que ser una traza infinita sin <span class="math">p</span>.</p></details><details><summary>¿Qué expresa <span class="math">\mathbf{AG}\,\mathbf{EF}\, inicio</span> que ninguna fórmula LTL puede decir?</summary><p>Que desde todo estado alcanzable existe un camino de vuelta al inicio. Habla de la existencia de un camino, y LTL solo puede decir cosas de todos los caminos a la vez.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la bisimulación y por qué dos modelos bisimilares satisfacen las mismas fórmulas modales?<small>Pista: busca «bisimulation modal logic invariance van Benthem».</small></li><li>¿Qué es la lógica dinámica proposicional (PDL) y cómo se relaciona con la lógica de Hoare del capítulo 10?<small>Pista: busca «propositional dynamic logic Fischer Ladner 1979».</small></li><li>¿Qué es la lógica de anuncios públicos y cómo formaliza la eliminación de mundos de los niños con la cara sucia?<small>Pista: busca «public announcement logic Plaza 1989».</small></li><li>¿Por qué las lógicas modales básicas son decidibles aunque la lógica de primer orden no lo sea?<small>Pista: busca «modal logic finite model property filtration».</small></li><li>¿Qué es la lógica temporal métrica (MTL) y para qué sirve en sistemas de tiempo real?<small>Pista: busca «metric temporal logic Koymans real-time».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://plato.stanford.edu/entries/logic-modal/" target="_blank" rel="noopener">Modal Logic <small>la entrada de la Stanford Encyclopedia of Philosophy, en inglés</small></a><a class="vid" href="https://plato.stanford.edu/entries/logic-temporal/" target="_blank" rel="noopener">Temporal Logic <small>la historia y las variantes de la lógica temporal, en inglés</small></a><a class="vid" href="https://plato.stanford.edu/entries/logic-epistemic/" target="_blank" rel="noopener">Epistemic Logic <small>el conocimiento, el conocimiento común y los niños con la cara sucia, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Linear_temporal_logic" target="_blank" rel="noopener">Linear temporal logic <small>LTL con sus operadores, equivalencias y usos, en inglés</small></a><a class="vid" href="https://plato.stanford.edu/entries/common-knowledge/" target="_blank" rel="noopener">Common Knowledge <small>el conocimiento común, con el ataque coordinado, en inglés</small></a><a class="vid" href="https://builds.openlogicproject.org/" target="_blank" rel="noopener">Open Logic Project <small>textos libres de lógica, con un volumen de lógica modal (<i>Boxes and Diamonds</i>), en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="11-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const L=window.Lab;const N=4;
+  let R=[],V=[],sel=0;
+  const P={
+    ejemplo:{e:[[0,1],[0,2],[1,1],[1,2]],v:[['p'],['p','q'],['q'],[]]},
+    s5:{e:[[0,0],[0,1],[1,0],[1,1],[2,2],[2,3],[3,2],[3,3]],v:[['p'],['p'],['p','q'],['q']]},
+    cadena:{e:[[0,1],[1,2],[2,3]],v:[[],['p'],['p'],[]]},
+    ciclo:{e:[[0,1],[1,2],[2,3],[3,0]],v:[['p'],[],['p'],['q']]},
+    vacio:{e:[],v:[['p'],[],[],['q']]}
+  };
+  // fórmulas como funciones (R, V, w) → bool
+  const box=(f)=>(w)=>R[w].every((x,v)=>!x||f(v));
+  const dia=(f)=>(w)=>R[w].some((x,v)=>x&&f(v));
+  const p=w=>V[w].p,qq=w=>V[w].q;
+  const F=[
+    ['□p',()=>box(p)],['◇p',()=>dia(p)],
+    ['□p → p  (T)',()=>w=>!box(p)(w)||p(w)],
+    ['□p → ◇p  (D)',()=>w=>!box(p)(w)||dia(p)(w)],
+    ['□p → □□p  (4)',()=>w=>!box(p)(w)||box(box(p))(w)],
+    ['p → □◇p  (B)',()=>w=>!p(w)||box(dia(p))(w)],
+    ['◇p → □◇p  (5)',()=>w=>!dia(p)(w)||box(dia(p))(w)],
+    ['□(p → q) → (□p → □q)  (K)',()=>w=>!box(v=>!p(v)||qq(v))(w)||!box(p)(w)||box(qq)(w)],
+    ['◇(p ∧ q)',()=>dia(v=>p(v)&&qq(v))],['□◇p',()=>box(dia(p))]
+  ];
+  const fSel=q('#l11a-f');fSel.innerHTML=F.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');
+  function cargar(k){R=[...Array(N)].map(()=>Array(N).fill(false));P[k].e.forEach(([a,b])=>R[a][b]=true);
+    V=P[k].v.map(s=>({p:s.includes('p'),q:s.includes('q')}));sel=0;}
+  // validez en el marco: todas las valuaciones de p y q
+  function validoMarco(fi){
+    const Vg=V;let ok=true;
+    for(let m=0;m<(1<<(2*N))&&ok;m++){
+      V=[...Array(N)].map((_,w)=>({p:!!(m>>w&1),q:!!(m>>(w+N)&1)}));
+      const f=F[fi][1]();for(let w=0;w<N;w++)if(!f(w)){ok=false;break;}
+    }
+    V=Vg;return ok;
+  }
+  const props=()=>{
+    const I=[...Array(N).keys()];
+    return [
+      ['reflexiva',I.every(w=>R[w][w])],
+      ['serial',I.every(w=>R[w].some(Boolean))],
+      ['transitiva',I.every(a=>I.every(b=>I.every(c=>!(R[a][b]&&R[b][c])||R[a][c])))],
+      ['simétrica',I.every(a=>I.every(b=>!R[a][b]||R[b][a]))],
+      ['euclidiana',I.every(a=>I.every(b=>I.every(c=>!(R[a][b]&&R[a][c])||R[b][c])))]];
+  };
+  const pos=(w,W,H)=>{const m=Math.min(W,H);const cx=W/2,cy=H/2-8,d=Math.min(W*0.3,H*0.32);return [[cx-d,cy-d*0.75],[cx+d,cy-d*0.75],[cx+d,cy+d*0.75],[cx-d,cy+d*0.75]][w];};
+  let vals=[];
+  const draw=L.canvasWidget(q('#l11a-cv'),w=>w<480?0.9:0.7,(ctx,W,H)=>{
+    ctx.clearRect(0,0,W,H);if(!R.length)return;const r=Math.max(22,Math.min(30,W/16));
+    const acc=L.tok('--c-tra'),ink=L.tok('--ink'),mut=L.tok('--muted');
+    for(let a=0;a<N;a++)for(let b=0;b<N;b++){if(!R[a][b])continue;
+      const [x0,y0]=pos(a,W,H),[x1,y1]=pos(b,W,H);
+      if(a===b){ctx.strokeStyle=acc;ctx.lineWidth=2;ctx.beginPath();const ox=x0<W/2?-1:1;
+        const lx=x0+ox*r*1.35,ly=y0;ctx.arc(lx,ly,r*0.5,0,2*Math.PI);ctx.stroke();
+        L.arrow(ctx,lx-ox*r*0.1,ly+r*0.5,lx-ox*r*0.4,ly+r*0.42,acc,2);continue;}
+      const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
+      const off=R[b][a]?6:0,nx=-uy*off,ny=ux*off;
+      L.arrow(ctx,x0+ux*r+nx,y0+uy*r+ny,x1-ux*(r+2)+nx,y1-uy*(r+2)+ny,acc,2);
+    }
+    for(let w=0;w<N;w++){const [x,y]=pos(w,W,H);
+      ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=L.tok('--card');ctx.fill();
+      ctx.lineWidth=w===sel?4:2;ctx.strokeStyle=w===sel?L.tok('--accent'):L.tok('--line');ctx.stroke();
+      ctx.fillStyle=ink;ctx.font='700 13px '+L.tok('--f-display');ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('w'+(w+1),x,y-7);
+      ctx.font='600 12px '+L.tok('--f-mono');ctx.fillStyle=mut;
+      const vs=[V[w].p?'p':'',V[w].q?'q':''].filter(Boolean).join(',')||'—';ctx.fillText(vs,x,y+9);
+      const ok=vals[w];ctx.font='700 12px '+L.tok('--f-display');ctx.fillStyle=L.tok(ok?'--good':'--warm');
+      const below=y<H/2?-(r+12):(r+14);ctx.fillText(ok?'verdadera':'falsa',x,y+below);
+    }
+  });
+  q('#l11a-cv').addEventListener('click',ev=>{
+    const c=q('#l11a-cv'),b=c.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;
+    const W=c.clientWidth,H=c.clientHeight,r=Math.max(22,Math.min(30,W/16));
+    for(let w=0;w<N;w++){const [px,py]=pos(w,W,H);if(Math.hypot(px-x,py-y)<r+6){
+      if(w===sel)R[w][w]=!R[w][w];else R[sel][w]=!R[sel][w];actualizar();return;}}
+  });
+  function botones(){
+    const b=q('#l11a-btns');
+    b.innerHTML=[...Array(N).keys()].map(w=>`<button type="button" data-sel="${w}" aria-pressed="${w===sel}">elegir w${w+1}</button>`).join('')+
+      `<button type="button" data-v="p" aria-pressed="${V[sel].p}">p en w${sel+1}</button><button type="button" data-v="q" aria-pressed="${V[sel].q}">q en w${sel+1}</button>`+
+      `<button type="button" data-lazo="1" aria-pressed="${R[sel][sel]}">lazo en w${sel+1}</button>`;
+  }
+  q('#l11a-btns').addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;
+    if(t.dataset.sel)sel=+t.dataset.sel;else if(t.dataset.v)V[sel][t.dataset.v]=!V[sel][t.dataset.v];else if(t.dataset.lazo)R[sel][sel]=!R[sel][sel];
+    actualizar();});
+  const ax=[['T','□p → p',2,'reflexiva'],['D','□p → ◇p',3,'serial'],['4','□p → □□p',4,'transitiva'],['B','p → □◇p',5,'simétrica'],['5','◇p → □◇p',6,'euclidiana']];
+  function actualizar(){
+    const fi=+fSel.value,f=F[fi][1]();vals=[...Array(N).keys()].map(w=>f(w));
+    botones();draw();
+    const pr=Object.fromEntries(props());
+    q('#l11a-tb').innerHTML='<tr><th>Axioma</th><th>¿Válido en el marco?</th><th>Propiedad</th><th>¿La tiene R?</th></tr>'+
+      ax.map(([n,t,i,pp])=>{const v=validoMarco(i);return `<tr><td class="m">${n}: ${t}</td><td class="${v?'si':'no'}">${v?'sí':'no'}</td><td>${pp}</td><td class="${pr[pp]?'si':'no'}">${pr[pp]?'sí':'no'}</td></tr>`;}).join('');
+    const sucs=w=>R[w].map((x,v)=>x?'w'+(v+1):'').filter(Boolean);
+    const s=sucs(sel);
+    q('#l11a-out').innerHTML=`<span class="big">${F[fi][0].split('  ')[0]} es verdadera en ${vals.filter(Boolean).length} de 4 mundos: ${vals.map((v,w)=>'w'+(w+1)+(v?' ✓':' ✗')).join(' · ')}.</span>`+
+      `<span>Mundo elegido w${sel+1}: ve a ${s.length?s.join(', '):'ningún mundo'}${s.length?'':' (sin sucesores: toda fórmula □ es verdadera allí y toda ◇ es falsa)'}.</span>`+
+      `<span>La tabla prueba las 256 valuaciones posibles de p y q sobre este marco: un axioma es válido en el marco exactamente cuando la relación tiene su propiedad.</span>`;
+  }
+  fSel.addEventListener('change',actualizar);
+  q('#l11a-pre').addEventListener('change',e=>{cargar(e.target.value);actualizar();});
+  cargar('ejemplo');actualizar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="11-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  const L=window.Lab;
+  const COL=['--c-tra','--c-red','--c-apl','--c-enl','--c-fis'];
+  let n=3,real=[1,1,0],S=null,ronda=0,hist=[],fin=false;
+  const bits=w=>[...Array(n)].map((_,i)=>(w>>(n-1-i))&1);
+  const flip=(w,i)=>w^(1<<(n-1-i));
+  const cnt=w=>bits(w).reduce((a,b)=>a+b,0);
+  const idx=()=>real.reduce((a,b)=>a*2+b,0);
+  const sabe=(w,i)=>!S.has(flip(w,i));
+  const resp=w=>[...Array(n)].map((_,i)=>sabe(w,i));
+  function reiniciar(){
+    S=new Set([...Array(1<<n).keys()]);
+    if(q('#l11b-anu').checked)S.delete(0);
+    ronda=0;fin=false;
+    hist=[q('#l11b-anu').checked?'Anuncio: se tacha el mundo '+'0'.repeat(n)+' (nadie sucio).':'Sin anuncio: los '+(1<<n)+' mundos siguen posibles.'];
+    pintar();
+  }
+  function siguiente(){
+    if(fin)return;
+    ronda++;
+    const w=idx(),r=resp(w);
+    const quien=r.map((s,i)=>s?'niño '+(i+1):'').filter(Boolean);
+    hist.push(`Ronda ${ronda}: ${quien.length?quien.join(', ')+' dice'+(quien.length>1?'n':'')+' que sí':'todos dicen que no'}.`);
+    const clave=r.join();const antes=S.size;
+    S=new Set([...S].filter(v=>resp(v).join()===clave));
+    const tach=antes-S.size;
+    hist[hist.length-1]+=tach?` Se tacha${tach>1?'n':''} ${tach} mundo${tach>1?'s':''}.`:' No se tacha ningún mundo.';
+    if(r.every(Boolean))fin=true;
+    if(!tach&&!r.some(Boolean)){hist.push('Nada cambió: la ronda siguiente será igual. Nadie llegará a saber.');fin=true;}
+    pintar();
+  }
+  function ninos(){
+    const w=idx(),r=S?resp(w):[];
+    q('#l11b-ninos').innerHTML=real.map((s,i)=>`<button type="button" class="l11b-n ${s?'sucio':''}" data-i="${i}" style="border-left:6px solid var(${COL[i]})" aria-label="Niño ${i+1}, ${s?'sucio':'limpio'}">Niño ${i+1}<small>${s?'cara sucia':'cara limpia'}</small><small class="${r[i]?'sabe':''}">${r[i]?(s?'sabe: está sucio':'sabe: está limpio'):'no sabe'}</small></button>`).join('');
+  }
+  const draw=L.canvasWidget(q('#l11b-cv'),w=>w<480?1.0:0.55,(ctx,W,H)=>{
+    ctx.clearRect(0,0,W,H);if(!S)return;
+    const niv=[...Array(n+1)].map(()=>[]);for(let w=0;w<(1<<n);w++)niv[cnt(w)].push(w);
+    const P={};const top=22,bot=H-22;
+    niv.forEach((ws,k)=>{const y=bot-(bot-top)*k/n;ws.forEach((w,j)=>{P[w]=[W*(j+1)/(ws.length+1),y];});});
+    for(let w=0;w<(1<<n);w++)for(let i=0;i<n;i++){const v=flip(w,i);if(v<w)continue;
+      const viva=S.has(w)&&S.has(v);ctx.strokeStyle=L.tok(COL[i]);ctx.globalAlpha=viva?0.9:0.15;ctx.lineWidth=viva?2.2:1;
+      ctx.beginPath();ctx.moveTo(...P[w]);ctx.lineTo(...P[v]);ctx.stroke();}
+    ctx.globalAlpha=1;
+    const fs=n>=5?10:12,rw=n>=5?17:22;
+    for(let w=0;w<(1<<n);w++){const [x,y]=P[w],viva=S.has(w),es=w===idx();
+      ctx.beginPath();ctx.ellipse(x,y,rw,11,0,0,2*Math.PI);ctx.fillStyle=viva?L.tok('--card'):L.tok('--paper');ctx.fill();
+      ctx.lineWidth=es?3:1.2;ctx.strokeStyle=es?L.tok('--accent'):L.tok('--line');ctx.stroke();
+      ctx.fillStyle=viva?L.tok('--ink'):L.tok('--muted');ctx.font=`700 ${fs}px `+L.tok('--f-mono');ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(bits(w).join(''),x,y+1);
+      if(!viva){ctx.strokeStyle=L.tok('--warm');ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x-rw+4,y-7);ctx.lineTo(x+rw-4,y+7);ctx.moveTo(x-rw+4,y+7);ctx.lineTo(x+rw-4,y-7);ctx.stroke();}
+    }
+  });
+  function pintar(){
+    q('#l11b-nv').textContent=n;ninos();draw();
+    const k=real.filter(Boolean).length;
+    q('#l11b-out').innerHTML=`<span class="big">Mundo real ${real.join('')} (${k} sucio${k===1?'':'s'}) · ronda ${ronda} · ${S.size} mundos posibles</span>`+hist.map(h=>`<span>${h}</span>`).join('')+
+      (k===0?'<span class="warn">Con nadie sucio, el anuncio sería falso: el acertijo supone al menos un niño sucio.</span>':'');
+    q('#l11b-sig').disabled=fin||k===0;
+  }
+  q('#l11b-ninos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;real[i]=1-real[i];reiniciar();});
+  q('#l11b-n').addEventListener('input',e=>{n=+e.target.value;real=[...Array(n)].map((_,i)=>i<2?1:0);reiniciar();});
+  q('#l11b-anu').addEventListener('change',reiniciar);
+  q('#l11b-sig').addEventListener('click',siguiente);q('#l11b-rei').addEventListener('click',reiniciar);
+  reiniciar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="11-lab-3"]');
+  const q=s=>raiz.querySelector(s);
+  const N=8;
+  const PRE={
+    bien:{L:0,t:['rr','vr','vr','ar','rr','rv','rv','ra']},
+    dosverdes:{L:0,t:['rr','vr','vr','ar','rr','rv','vv','ra']},
+    atasco:{L:4,t:['rr','vr','ar','rr','rv','ra','rr','rr']},
+    sinrojo:{L:0,t:['rr','vr','ar','vr','ar','rr','rv','ra']}
+  };
+  let tr=[],L0=0;
+  // AST
+  const ap=n=>({k:'ap',n,s:n}),no=a=>({k:'no',a,s:'¬'+par(a)}),y=(a,b)=>({k:'y',a,b,s:par(a)+' ∧ '+par(b)}),o=(a,b)=>({k:'o',a,b,s:par(a)+' ∨ '+par(b)}),
+    imp=(a,b)=>({k:'imp',a,b,s:par(a)+' → '+par(b)}),X=a=>({k:'X',a,s:'X '+par(a)}),F=a=>({k:'F',a,s:'F '+par(a)}),G=a=>({k:'G',a,s:'G '+par(a)}),U=(a,b)=>({k:'U',a,b,s:par(a)+' U '+par(b)});
+  function par(f){return ['ap','X','F','G','no'].includes(f.k)?f.s:'('+f.s+')';}
+  const nv=ap('ns_v'),na=ap('ns_a'),nr=ap('ns_r'),ev=ap('eo_v'),er=ap('eo_r');
+  const FS=[
+    [G(no(y(nv,ev))),'seguridad','nunca hay verde en las dos direcciones'],
+    [G(imp(na,X(nr))),'seguridad','después del amarillo norte-sur viene el rojo'],
+    [G(o(nr,er)),'seguridad','siempre hay al menos una dirección en rojo'],
+    [G(F(nv)),'vivacidad','la norte-sur se pone verde infinitas veces'],
+    [G(F(ev)),'vivacidad','la este-oeste se pone verde infinitas veces'],
+    [F(G(er)),'vivacidad','desde algún momento, la este-oeste queda en rojo para siempre'],
+    [U(nr,nv),'mixta','la norte-sur está en rojo hasta que se pone verde (y se pone)']
+  ];
+  q('#l11c-f').innerHTML=FS.map((f,i)=>`<option value="${i}">${f[0].s}</option>`).join('');
+  q('#l11c-L').innerHTML=[...Array(N).keys()].map(i=>`<option value="${i}">instante ${i}</option>`).join('');
+  const succ=i=>i<N-1?i+1:L0;
+  function evalF(f,memo){
+    if(memo.has(f))return memo.get(f);let r;
+    const A=f.a?evalF(f.a,memo):null,B=f.b?evalF(f.b,memo):null;
+    switch(f.k){
+      case 'ap':{const [lado,c]=f.n.split('_');r=tr.map(s=>(lado==='ns'?s[0]:s[1])===c);break;}
+      case 'no':r=A.map(x=>!x);break;
+      case 'y':r=A.map((x,i)=>x&&B[i]);break;
+      case 'o':r=A.map((x,i)=>x||B[i]);break;
+      case 'imp':r=A.map((x,i)=>!x||B[i]);break;
+      case 'X':r=A.map((_,i)=>A[succ(i)]);break;
+      case 'U':case 'F':{const a=f.k==='F'?A.map(()=>true):A,b=f.k==='F'?A:B;r=Array(N).fill(false);
+        for(let it=0;it<2*N+2;it++)for(let i=N-1;i>=0;i--)r[i]=b[i]||(a[i]&&r[succ(i)]);break;}
+      case 'G':{r=Array(N).fill(true);for(let it=0;it<2*N+2;it++)for(let i=N-1;i>=0;i--)r[i]=A[i]&&r[succ(i)];break;}
+    }
+    memo.set(f,r);return r;
+  }
+  function subs(f,acc){if(f.a)subs(f.a,acc);if(f.b)subs(f.b,acc);if(!acc.includes(f)&&f.k!=='ap')acc.push(f);return acc;}
+  const NOM={v:'V',a:'A',r:'R'};
+  function pintar(){
+    const fi=+q('#l11c-f').value,[f,tipo,desc]=FS[fi];
+    const memo=new Map(),sub=subs(f,[]);sub.forEach(s=>evalF(s,memo));
+    const enC=i=>i>=L0;
+    let h='<tr><th>instante</th>'+tr.map((_,i)=>`<th>${i}${i===N-1?' ↺'+L0:''}</th>`).join('')+'</tr>';
+    ['norte-sur','este-oeste'].forEach((lado,k)=>{h+=`<tr><th>${lado}</th>`+tr.map((s,i)=>`<td class="${enC(i)?'ciclo':''}"><button type="button" class="l11c-luz l11c-${s[k]}" data-i="${i}" data-k="${k}" aria-label="${lado}, instante ${i}: ${s[k]==='v'?'verde':s[k]==='a'?'amarillo':'rojo'}">${NOM[s[k]]}</button></td>`).join('')+'</tr>';});
+    sub.forEach(s=>{const r=memo.get(s),m=s===f;
+      h+=`<tr class="${m?'l11c-main':''}"><th class="l11c-f">${s.s}</th>`+r.map(x=>`<td class="${x?'si':'no'}">${x?'V':'F'}</td>`).join('')+'</tr>';});
+    q('#l11c-tb').innerHTML=h;
+    const r=memo.get(f),ok=r[0];
+    let det='';
+    if(!ok&&tipo==='seguridad'){const g=f.a,rg=memo.get(g);let j=0,i=0,vis=new Set();while(rg[i]&&!vis.has(i)){vis.add(i);i=succ(i);j++;}
+      det=`Se rompe en el instante ${i}: el prefijo 0…${i} ya es un contraejemplo, sin importar lo que venga después.`;}
+    else if(!ok&&tipo==='vivacidad')det=`Ningún prefijo finito la refuta: el contraejemplo es el ciclo de los instantes ${L0} a ${N-1}, que se repite para siempre.`;
+    else if(!ok)det='Mira la fila de la fórmula para ver desde qué instantes vuelve a valer.';
+    q('#l11c-out').innerHTML=`<span class="big">${ok?'<span class="ok">π ⊨ '+f.s+'</span>':'<span class="warn">π ⊭ '+f.s+'</span>'} en el instante 0.</span><span>Dice que ${desc}. Es una propiedad de ${tipo}.</span>${det?'<span>'+det+'</span>':''}<span>Las columnas sombreadas forman el ciclo: después del instante ${N-1} la traza vuelve al ${L0} para siempre.</span>`;
+  }
+  function cargar(k){tr=PRE[k].t.map(s=>s.split(''));L0=PRE[k].L;q('#l11c-L').value=L0;pintar();}
+  q('#l11c-tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=+b.dataset.k;
+    tr[i][k]={v:'a',a:'r',r:'v'}[tr[i][k]];pintar();});
+  q('#l11c-f').addEventListener('change',pintar);
+  q('#l11c-pre').addEventListener('change',e=>cargar(e.target.value));
+  q('#l11c-L').addEventListener('change',e=>{L0=+e.target.value;pintar();});
+  cargar('bien');
+})();
+</script>
+</body>
+</html>

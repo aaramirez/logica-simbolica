@@ -1,0 +1,36 @@
+# Lógica simbólica
+
+> La lógica como sistema formal y como herramienta de cómputo: sintaxis y semántica, deducción natural, lógica de predicados, corrección y completitud, resolución y Prolog, SAT y SMT, lógica modal y temporal, verificación de modelos y asistentes de demostración.
+
+Curso visual e interactivo de Alexander A. Ramírez M., con licencia CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.es). Sitio: https://aaramirez.github.io/logica-simbolica/
+
+Cada página tiene su versión en Markdown (el mismo nombre con .md). El curso entero en un solo archivo: https://aaramirez.github.io/logica-simbolica/curso-completo.md
+
+## Tabla de contenido
+
+- [Tabla de contenido](https://aaramirez.github.io/logica-simbolica/temario.md)
+
+## Parte 1 · Lógica proposicional
+
+- [01. Lenguaje formal](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.md)
+- [02. Tablas y formas normales](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.md)
+- [03. Deducción natural](https://aaramirez.github.io/logica-simbolica/03-deduccion-natural.md)
+
+## Parte 2 · Lógica de predicados
+
+- [04. Predicados y cuantificadores](https://aaramirez.github.io/logica-simbolica/04-predicados-y-cuantificadores.md)
+- [05. Modelos](https://aaramirez.github.io/logica-simbolica/05-modelos.md)
+- [06. Corrección y completitud](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.md)
+
+## Parte 3 · Razonamiento automático
+
+- [07. Resolución y unificación](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.md)
+- [08. Prolog](https://aaramirez.github.io/logica-simbolica/08-prolog.md)
+- [09. SAT](https://aaramirez.github.io/logica-simbolica/09-sat.md)
+- [10. SMT](https://aaramirez.github.io/logica-simbolica/10-smt.md)
+
+## Parte 4 · Más allá de la lógica clásica
+
+- [11. Lógica modal y temporal](https://aaramirez.github.io/logica-simbolica/11-modal-y-temporal.md)
+- [12. Verificación de modelos](https://aaramirez.github.io/logica-simbolica/12-verificacion-de-modelos.md)
+- [13. Asistentes de demostración](https://aaramirez.github.io/logica-simbolica/13-asistentes-de-demostracion.md)

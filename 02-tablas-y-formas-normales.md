@@ -55,13 +55,13 @@ Dos teoremas conectan la consecuencia con las ideas de la sección anterior. El 
 
 **Teorema 2.3** (consecuencia y satisfacibilidad). $\Gamma \models \varphi$ si y solo si el conjunto $\Gamma \cup \{\neg\varphi\}$ es insatisfacible.
 
-**Demostración · [Teorema 2.3](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-refutacion).** ($\Rightarrow$) Si alguna valuación $v$ satisficiera $\Gamma \cup \{\neg\varphi\}$, satisfaría $\Gamma$ y, como $\Gamma \models \varphi$, también $\varphi$; pero satisface $\neg\varphi$, así que $\bar v(\varphi) = 0$. Contradicción. ($\Leftarrow$) Sea $v$ una valuación que satisface $\Gamma$. Si $\bar v(\varphi) = 0$, entonces $\bar v(\neg\varphi) = 1$ y $v$ satisfaría $\Gamma \cup \{\neg\varphi\}$, que es insatisfacible. Luego $\bar v(\varphi) = 1$. $\blacksquare$
+**Demostración · [Teorema 2.3](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-refutacion).** ($\Rightarrow$) Si alguna valuación $v$ satisficiera $\Gamma \cup \{\neg\varphi\}$, satisfaría $\Gamma$ y, como $\Gamma \models \varphi$, también $\varphi$; pero satisface $\neg\varphi$, así que $\bar v(\varphi) = 0$. Contradicción. ($\Leftarrow$) Sea $v$ una valuación que satisface $\Gamma$. Si $\bar v(\varphi) = 0$, entonces $\bar v(\neg\varphi) = 1$ y $v$ satisfaría $\Gamma \cup \{\neg\varphi\}$, que es insatisfacible. Luego $\bar v(\varphi) = 1$.
 
 ∎
 
 **Teorema 2.4** (deducción semántica). $\Gamma \cup \{\varphi\} \models \psi$ si y solo si $\Gamma \models \varphi \to \psi$.
 
-**Demostración · [Teorema 2.4](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-deduccion-semantica).** ($\Rightarrow$) Sea $v$ una valuación que satisface $\Gamma$. Si $\bar v(\varphi) = 0$, entonces $\bar v(\varphi \to \psi) = 1$. Si $\bar v(\varphi) = 1$, $v$ satisface $\Gamma \cup \{\varphi\}$, así que $\bar v(\psi) = 1$ y otra vez $\bar v(\varphi \to \psi) = 1$. ($\Leftarrow$) Sea $v$ una valuación que satisface $\Gamma \cup \{\varphi\}$. Por hipótesis, $\bar v(\varphi \to \psi) = 1$, y como $\bar v(\varphi) = 1$, la tabla de la implicación obliga a $\bar v(\psi) = 1$. $\blacksquare$
+**Demostración · [Teorema 2.4](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-deduccion-semantica).** ($\Rightarrow$) Sea $v$ una valuación que satisface $\Gamma$. Si $\bar v(\varphi) = 0$, entonces $\bar v(\varphi \to \psi) = 1$. Si $\bar v(\varphi) = 1$, $v$ satisface $\Gamma \cup \{\varphi\}$, así que $\bar v(\psi) = 1$ y otra vez $\bar v(\varphi \to \psi) = 1$. ($\Leftarrow$) Sea $v$ una valuación que satisface $\Gamma \cup \{\varphi\}$. Por hipótesis, $\bar v(\varphi \to \psi) = 1$, y como $\bar v(\varphi) = 1$, la tabla de la implicación obliga a $\bar v(\psi) = 1$.
 
 ∎
 
@@ -75,7 +75,7 @@ Fíjate en la diferencia de niveles: $\leftrightarrow$ es un símbolo **del** le
 
 **Teorema 2.6** (reemplazo de equivalentes). Si $\varphi \equiv \varphi'$ y $\chi'$ se obtiene de $\chi$ reemplazando una aparición de la subfórmula $\varphi$ por $\varphi'$, entonces $\chi \equiv \chi'$.
 
-**Demostración · [Teorema 2.6](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-reemplazo).** Por inducción estructural sobre $\chi$. Si la aparición reemplazada es $\chi$ entera, $\chi = \varphi$ y $\chi' = \varphi'$, y no hay nada que demostrar. Si no, $\chi$ no es atómica (una fórmula atómica no tiene subfórmulas propias) y la aparición está dentro de un hijo. Si $\chi = \neg\alpha$, entonces $\chi' = \neg\alpha'$ con $\alpha'$ obtenida de $\alpha$ por el reemplazo; por la hipótesis inductiva $\alpha \equiv \alpha'$, así que para toda $v$, $\bar v(\chi) = 1 - \bar v(\alpha) = 1 - \bar v(\alpha') = \bar v(\chi')$. Si $\chi = (\alpha \circ \beta)$ y el reemplazo ocurre en $\alpha$ (el caso de $\beta$ es igual), entonces $\chi' = (\alpha' \circ \beta)$ con $\alpha \equiv \alpha'$, y $\bar v(\chi)$ y $\bar v(\chi')$ se calculan con la misma tabla de $\circ$ a partir de los mismos valores. $\blacksquare$
+**Demostración · [Teorema 2.6](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-reemplazo).** Por inducción estructural sobre $\chi$. Si la aparición reemplazada es $\chi$ entera, $\chi = \varphi$ y $\chi' = \varphi'$, y no hay nada que demostrar. Si no, $\chi$ no es atómica (una fórmula atómica no tiene subfórmulas propias) y la aparición está dentro de un hijo. Si $\chi = \neg\alpha$, entonces $\chi' = \neg\alpha'$ con $\alpha'$ obtenida de $\alpha$ por el reemplazo; por la hipótesis inductiva $\alpha \equiv \alpha'$, así que para toda $v$, $\bar v(\chi) = 1 - \bar v(\alpha) = 1 - \bar v(\alpha') = \bar v(\chi')$. Si $\chi = (\alpha \circ \beta)$ y el reemplazo ocurre en $\alpha$ (el caso de $\beta$ es igual), entonces $\chi' = (\alpha' \circ \beta)$ con $\alpha \equiv \alpha'$, y $\bar v(\chi)$ y $\bar v(\chi')$ se calculan con la misma tabla de $\circ$ a partir de los mismos valores.
 
 ∎
 
@@ -127,7 +127,7 @@ $$
 \mu_{\mathbf e} = \ell_1^{\mathbf e} \wedge \ell_2^{\mathbf e} \wedge \dots \wedge \ell_n^{\mathbf e}.
 $$
 
-Una valuación $v$ satisface $\mu_{\mathbf e}$ si y solo si $v(p_i) = e_i$ para todo $i$: la conjunción describe exactamente la fila $\mathbf e$. Si $f$ vale 0 en todas las filas, tomamos $\varphi = p_1 \wedge \neg p_1$. Si no, sea $\varphi$ la disyunción de los $\mu_{\mathbf e}$ con $f(\mathbf e) = 1$. Para una valuación $v$ con fila $\mathbf e_v = (v(p_1), \dots, v(p_n))$: $\bar v(\varphi) = 1$ si y solo si $v$ satisface algún disyunto $\mu_{\mathbf e}$, si y solo si $\mathbf e = \mathbf e_v$ para algún $\mathbf e$ con $f(\mathbf e) = 1$, si y solo si $f(\mathbf e_v) = 1$. Así que la tabla de $\varphi$ es $f$. $\blacksquare$
+Una valuación $v$ satisface $\mu_{\mathbf e}$ si y solo si $v(p_i) = e_i$ para todo $i$: la conjunción describe exactamente la fila $\mathbf e$. Si $f$ vale 0 en todas las filas, tomamos $\varphi = p_1 \wedge \neg p_1$. Si no, sea $\varphi$ la disyunción de los $\mu_{\mathbf e}$ con $f(\mathbf e) = 1$. Para una valuación $v$ con fila $\mathbf e_v = (v(p_1), \dots, v(p_n))$: $\bar v(\varphi) = 1$ si y solo si $v$ satisface algún disyunto $\mu_{\mathbf e}$, si y solo si $\mathbf e = \mathbf e_v$ para algún $\mathbf e$ con $f(\mathbf e) = 1$, si y solo si $f(\mathbf e_v) = 1$. Así que la tabla de $\varphi$ es $f$.
 
 ∎
 
@@ -135,7 +135,7 @@ De $\{\neg, \wedge, \vee\}$ se puede quitar uno: por De Morgan, $\varphi \vee \p
 
 **Corolario 2.9** (NAND basta). El conjunto $\{\uparrow\}$ es funcionalmente completo.
 
-**Demostración · [Corolario 2.9](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-nand).** Basta expresar $\neg$ y $\wedge$, porque $\{\neg, \wedge\}$ es completo y el reemplazo de equivalentes [Teorema 2.6](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-reemplazo) permite sustituirlos en cualquier fórmula. Comprobando las tablas: $\varphi \uparrow \varphi \equiv \neg(\varphi \wedge \varphi) \equiv \neg\varphi$; y $(\varphi \uparrow \psi) \uparrow (\varphi \uparrow \psi) \equiv \neg(\varphi \uparrow \psi) \equiv \neg\neg(\varphi \wedge \psi) \equiv \varphi \wedge \psi$. $\blacksquare$
+**Demostración · [Corolario 2.9](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-nand).** Basta expresar $\neg$ y $\wedge$, porque $\{\neg, \wedge\}$ es completo y el reemplazo de equivalentes [Teorema 2.6](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-reemplazo) permite sustituirlos en cualquier fórmula. Comprobando las tablas: $\varphi \uparrow \varphi \equiv \neg(\varphi \wedge \varphi) \equiv \neg\varphi$; y $(\varphi \uparrow \psi) \uparrow (\varphi \uparrow \psi) \equiv \neg(\varphi \uparrow \psi) \equiv \neg\neg(\varphi \wedge \psi) \equiv \varphi \wedge \psi$.
 
 ∎
 
@@ -143,7 +143,7 @@ Henry M. Sheffer publicó este resultado en 1913; Charles S. Peirce lo había an
 
 **Proposición 2.10** (sin negación no alcanza). El conjunto $\{\wedge, \vee, \to, \leftrightarrow\}$ no es funcionalmente completo: ninguna fórmula que solo use esos conectivos (y variables) tiene la tabla de $\neg p$.
 
-**Demostración · [Proposición 2.10](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-no-completo).** Sea $\mathbf 1$ la valuación que da 1 a todas las variables. Por inducción estructural, toda fórmula $\varphi$ construida con variables y $\wedge, \vee, \to, \leftrightarrow$ cumple $\bar{\mathbf 1}(\varphi) = 1$: es cierto para las variables, y las tablas de los cuatro conectivos dan 1 cuando sus dos argumentos valen 1. Como $\neg p$ vale 0 en $\mathbf 1$, ninguna de esas fórmulas tiene su tabla. $\blacksquare$
+**Demostración · [Proposición 2.10](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-no-completo).** Sea $\mathbf 1$ la valuación que da 1 a todas las variables. Por inducción estructural, toda fórmula $\varphi$ construida con variables y $\wedge, \vee, \to, \leftrightarrow$ cumple $\bar{\mathbf 1}(\varphi) = 1$: es cierto para las variables, y las tablas de los cuatro conectivos dan 1 cuando sus dos argumentos valen 1. Como $\neg p$ vale 0 en $\mathbf 1$, ninguna de esas fórmulas tiene su tabla.
 
 ∎
 
@@ -172,7 +172,7 @@ Como $\vee$ y $\wedge$ son asociativas, conmutativas e idempotentes, una cláusu
 
 **Demostración · [Teorema 2.12](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-fn).** **FND.** La fórmula construida en la demostración de [Teorema 2.8](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-completitud-funcional) para la función de $\varphi$ es una disyunción de conjunciones de literales con la misma tabla que $\varphi$. Se llama **FND canónica**: un disyunto por cada fila verdadera.
 
-**FNC.** Aplicamos lo anterior a $\neg\varphi$: $\neg\varphi \equiv \mu_1 \vee \dots \vee \mu_m$, con cada $\mu_j$ una conjunción de literales. Negando los dos lados y aplicando De Morgan dos veces, $\varphi \equiv \neg\mu_1 \wedge \dots \wedge \neg\mu_m$, y cada $\neg\mu_j = \neg(\ell_1 \wedge \dots \wedge \ell_n) \equiv \bar\ell_1 \vee \dots \vee \bar\ell_n$, donde $\bar\ell$ es el literal opuesto (con $\neg\neg p$ reemplazado por $p$). Es la **FNC canónica**: una cláusula por cada fila falsa, que «prohíbe» esa fila. $\blacksquare$
+**FNC.** Aplicamos lo anterior a $\neg\varphi$: $\neg\varphi \equiv \mu_1 \vee \dots \vee \mu_m$, con cada $\mu_j$ una conjunción de literales. Negando los dos lados y aplicando De Morgan dos veces, $\varphi \equiv \neg\mu_1 \wedge \dots \wedge \neg\mu_m$, y cada $\neg\mu_j = \neg(\ell_1 \wedge \dots \wedge \ell_n) \equiv \bar\ell_1 \vee \dots \vee \bar\ell_n$, donde $\bar\ell$ es el literal opuesto (con $\neg\neg p$ reemplazado por $p$). Es la **FNC canónica**: una cláusula por cada fila falsa, que «prohíbe» esa fila.
 
 ∎
 
@@ -267,7 +267,7 @@ una fórmula de tamaño lineal en $n$. Distribuyendo, cada cláusula de la FNC e
 
 **Demostración · [Proposición 2.13](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-explosion).** Sea $\psi$ una FNC equivalente a $\varphi_n$. Cada cláusula $C$ de $\psi$ cumple $\varphi_n \models C$, porque $\varphi_n \equiv \psi$ y $\psi$ es la conjunción de sus cláusulas. Para cada elección $s = (s_1, \dots, s_n)$ con $s_i \in \{x_i, y_i\}$, sea $\tau_s$ la valuación que hace falsa a $s_i$ y verdadera a la otra variable del par $i$, para cada $i$. Cada par $x_i \wedge y_i$ tiene una variable falsa, así que $\tau_s$ hace falsa a $\varphi_n$ y, por lo tanto, a alguna cláusula $C_s$ de $\psi$.
 
-Afirmamos que si $s \ne s'$, entonces $C_s \ne C_{s'}$. Supongamos que $C_s = C_{s'} = C$ y que $s_i \ne s'_i$, digamos $s_i = x_i$ y $s'_i = y_i$. Una cláusula es falsa en una valuación solo si todos sus literales lo son. $\tau_s$ hace $x_i$ falsa e $y_i$ verdadera; $\tau_{s'}$, al revés. Si $C$ contuviera $x_i$, $\neg x_i$, $y_i$ o $\neg y_i$, ese literal sería verdadero en $\tau_s$ o en $\tau_{s'}$, y $C$ no sería falsa en las dos. Así que $C$ no menciona $x_i$ ni $y_i$. Sea $\tau$ la valuación igual a $\tau_s$ salvo que hace verdaderas a $x_i$ y a $y_i$. Entonces $\tau$ satisface el par $i$, y con él $\varphi_n$; pero coincide con $\tau_s$ en las variables de $C$, así que $C$ es falsa en $\tau$ (lema de coincidencia). Eso contradice $\varphi_n \models C$. Hay $2^n$ elecciones $s$ y cada una tiene su propia cláusula: $\psi$ tiene al menos $2^n$ cláusulas. $\blacksquare$
+Afirmamos que si $s \ne s'$, entonces $C_s \ne C_{s'}$. Supongamos que $C_s = C_{s'} = C$ y que $s_i \ne s'_i$, digamos $s_i = x_i$ y $s'_i = y_i$. Una cláusula es falsa en una valuación solo si todos sus literales lo son. $\tau_s$ hace $x_i$ falsa e $y_i$ verdadera; $\tau_{s'}$, al revés. Si $C$ contuviera $x_i$, $\neg x_i$, $y_i$ o $\neg y_i$, ese literal sería verdadero en $\tau_s$ o en $\tau_{s'}$, y $C$ no sería falsa en las dos. Así que $C$ no menciona $x_i$ ni $y_i$. Sea $\tau$ la valuación igual a $\tau_s$ salvo que hace verdaderas a $x_i$ y a $y_i$. Entonces $\tau$ satisface el par $i$, y con él $\varphi_n$; pero coincide con $\tau_s$ en las variables de $C$, así que $C$ es falsa en $\tau$ (lema de coincidencia). Eso contradice $\varphi_n \models C$. Hay $2^n$ elecciones $s$ y cada una tiene su propia cláusula: $\psi$ tiene al menos $2^n$ cláusulas.
 
 ∎
 
@@ -300,7 +300,7 @@ Para una subfórmula $\psi$ escribimos $\hat\psi$ para el literal que la represe
 
 **(1)** Sea $v \models \varphi$. Extendemos $v$ a las variables nuevas con $v(t_\psi) = \bar v(\psi)$. Para $\psi = \alpha \circ \beta$, por la inducción obvia $\bar v(\hat\alpha) = \bar v(\alpha)$ y $\bar v(\hat\beta) = \bar v(\beta)$, así que $v(t_\psi) = \bar v(\alpha \circ \beta) = \bar v(\hat\alpha \circ \hat\beta)$, y las cláusulas de $\psi$ se cumplen. La cláusula $\{t_\varphi\}$ se cumple porque $v(t_\varphi) = \bar v(\varphi) = 1$.
 
-**(2)** Sea $w \models T(\varphi)$. Demostramos por inducción estructural sobre las subfórmulas $\psi$ de $\varphi$ que $\bar w(\hat\psi) = \bar w(\psi)$. Para las atómicas es trivial. Para $\psi = \alpha \circ \beta$, las cláusulas de $\psi$ dan $w(t_\psi) = \bar w(\hat\alpha \circ \hat\beta)$, y por la hipótesis inductiva esto es $\bar w(\alpha \circ \beta) = \bar w(\psi)$. Igual para $\neg$. Con $\psi = \varphi$ y la cláusula $\{t_\varphi\}$, $\bar w(\varphi) = w(t_\varphi) = 1$. $\blacksquare$
+**(2)** Sea $w \models T(\varphi)$. Demostramos por inducción estructural sobre las subfórmulas $\psi$ de $\varphi$ que $\bar w(\hat\psi) = \bar w(\psi)$. Para las atómicas es trivial. Para $\psi = \alpha \circ \beta$, las cláusulas de $\psi$ dan $w(t_\psi) = \bar w(\hat\alpha \circ \hat\beta)$, y por la hipótesis inductiva esto es $\bar w(\alpha \circ \beta) = \bar w(\psi)$. Igual para $\neg$. Con $\psi = \varphi$ y la cláusula $\{t_\varphi\}$, $\bar w(\varphi) = w(t_\varphi) = 1$.
 
 ∎
 

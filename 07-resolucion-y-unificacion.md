@@ -31,7 +31,7 @@ $$
 
 **Lema 7.2** (la resolvente es consecuencia). Si una valuación $v$ satisface $C_1$ y $C_2$, también satisface $\mathrm{Res}_p(C_1, C_2)$.
 
-**Demostración · [Lema 7.2](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-lema-correccion).** Si $v(p) = V$, entonces $\neg p$ es falso y, como $v$ satisface $D \cup \{\neg p\}$, algún literal de $D$ es verdadero. Si $v(p) = F$, por el mismo argumento algún literal de $C$ es verdadero. En los dos casos $v$ satisface $C \cup D$. $\blacksquare$
+**Demostración · [Lema 7.2](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-lema-correccion).** Si $v(p) = V$, entonces $\neg p$ es falso y, como $v$ satisface $D \cup \{\neg p\}$, algún literal de $D$ es verdadero. Si $v(p) = F$, por el mismo argumento algún literal de $C$ es verdadero. En los dos casos $v$ satisface $C \cup D$.
 
 ∎
 
@@ -72,7 +72,7 @@ Sea $\mathrm{Res}(S)$ el conjunto $S$ más todas las resolventes de pares de cl�
 
 **Teorema 7.3** (corrección de la resolución). Si $\square \in \mathrm{Res}^*(S)$, entonces $S$ es insatisfacible.
 
-**Demostración · [Teorema 7.3](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-correccion).** Por el lema [Lema 7.2](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-lema-correccion) y una inducción en $n$, toda valuación que satisface $S$ satisface cada cláusula de $\mathrm{Res}^n(S)$. Ninguna valuación satisface $\square$; por lo tanto, si $\square$ está en la clausura, ninguna valuación satisface $S$. $\blacksquare$
+**Demostración · [Teorema 7.3](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-correccion).** Por el lema [Lema 7.2](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-lema-correccion) y una inducción en $n$, toda valuación que satisface $S$ satisface cada cláusula de $\mathrm{Res}^n(S)$. Ninguna valuación satisface $\square$; por lo tanto, si $\square$ está en la clausura, ninguna valuación satisface $S$.
 
 ∎
 
@@ -86,7 +86,7 @@ Si $k = 0$, la única cláusula posible es $\square$, y como $S$ es insatisfacib
 
 Si $k > 0$, elegimos una variable $p$ de $S$. Los conjuntos $S|_p$ y $S|_{\neg p}$ tienen menos de $k$ variables y son insatisfacibles: si una valuación $v$ satisficiera $S|_p$, la misma $v$ con $p$ verdadero satisfaría $S$ (las cláusulas borradas contienen $p$ y las demás no dependían de $\neg p$ para ser verdaderas). Igual con $\neg p$. Por hipótesis de inducción, $\square \in \mathrm{Res}^*(S|_p)$ y $\square \in \mathrm{Res}^*(S|_{\neg p})$.
 
-Ahora «devolvemos» el literal. Cada cláusula de $S|_p$ es una cláusula de $S$ a la que, quizás, se le quitó $\neg p$. Si repetimos la derivación de $\square$ desde $S|_p$, pero con las cláusulas originales de $S$, cada paso sigue siendo una resolución válida (sobre una variable distinta de $p$) y el resultado es el mismo con, a lo más, $\neg p$ agregado. Así, $\mathrm{Res}^*(S)$ contiene $\square$ o $\{\neg p\}$. Por el mismo argumento con $S|_{\neg p}$, contiene $\square$ o $\{p\}$. Si contiene $\{p\}$ y $\{\neg p\}$, su resolvente es $\square$. $\blacksquare$
+Ahora «devolvemos» el literal. Cada cláusula de $S|_p$ es una cláusula de $S$ a la que, quizás, se le quitó $\neg p$. Si repetimos la derivación de $\square$ desde $S|_p$, pero con las cláusulas originales de $S$, cada paso sigue siendo una resolución válida (sobre una variable distinta de $p$) y el resultado es el mismo con, a lo más, $\neg p$ agregado. Así, $\mathrm{Res}^*(S)$ contiene $\square$ o $\{\neg p\}$. Por el mismo argumento con $S|_{\neg p}$, contiene $\square$ o $\{p\}$. Si contiene $\{p\}$ y $\{\neg p\}$, su resolvente es $\square$.
 
 ∎
 
@@ -204,7 +204,7 @@ En primer orden, el acertijo del capítulo 4 tiene cuantificadores, y una cláus
 
 **Proposición 7.5** (forma prenexa). Toda fórmula de primer orden es equivalente a una de la forma $Q_1 x_1 \cdots Q_n x_n\, \psi$, con cada $Q_i \in \{\forall, \exists\}$ y $\psi$ sin cuantificadores.
 
-**Demostración · [Proposición 7.5](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-prenexa).** Por inducción en la fórmula, ya en forma normal negativa y con las variables ligadas renombradas para que sean distintas entre sí y de las libres. Los átomos y sus negaciones ya son prenexos. Si $\varphi \equiv Q_1 x_1 \cdots \psi_1$ y $\chi \equiv Q'_1 y_1 \cdots \psi_2$, entonces, como ninguna $x_i$ aparece en $\chi$ ni ninguna $y_j$ en $\varphi$, valen $(\forall x\, \alpha) \wedge \beta \equiv \forall x\,(\alpha \wedge \beta)$ y $(\exists x\, \alpha) \wedge \beta \equiv \exists x\,(\alpha \wedge \beta)$ cuando $x$ no está libre en $\beta$, y lo mismo con $\vee$. Aplicándolas una vez por cuantificador, $\varphi \wedge \chi$ y $\varphi \vee \chi$ quedan prenexas. Un cuantificador delante de una prenexa da una prenexa. $\blacksquare$
+**Demostración · [Proposición 7.5](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-prenexa).** Por inducción en la fórmula, ya en forma normal negativa y con las variables ligadas renombradas para que sean distintas entre sí y de las libres. Los átomos y sus negaciones ya son prenexos. Si $\varphi \equiv Q_1 x_1 \cdots \psi_1$ y $\chi \equiv Q'_1 y_1 \cdots \psi_2$, entonces, como ninguna $x_i$ aparece en $\chi$ ni ninguna $y_j$ en $\varphi$, valen $(\forall x\, \alpha) \wedge \beta \equiv \forall x\,(\alpha \wedge \beta)$ y $(\exists x\, \alpha) \wedge \beta \equiv \exists x\,(\alpha \wedge \beta)$ cuando $x$ no está libre en $\beta$, y lo mismo con $\vee$. Aplicándolas una vez por cuantificador, $\varphi \wedge \chi$ y $\varphi \vee \chi$ quedan prenexas. Un cuantificador delante de una prenexa da una prenexa.
 
 ∎
 
@@ -214,7 +214,7 @@ El paso 5 es el que cambia las reglas. La fórmula $\forall x\, \exists y\, \mat
 
 **Demostración · [Teorema 7.6](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-skolem).** ($\Leftarrow$) Si $\mathcal{M} \models \varphi'$, para cada $\vec a$ del dominio, $\psi$ se cumple con $y$ igual a $f^{\mathcal{M}}(\vec a)$; ese elemento es testigo del $\exists$, así que $\mathcal{M} \models \varphi$.
 
-($\Rightarrow$) Si $\mathcal{M} \models \varphi$, para cada tupla $\vec a$ el conjunto $W_{\vec a} = \{\, b : \mathcal{M} \models \psi[\vec a, b] \,\}$ no es vacío. Por el axioma de elección hay una función $h$ que elige un $b \in W_{\vec a}$ para cada $\vec a$. La estructura $\mathcal{M}'$, igual a $\mathcal{M}$ pero con $f^{\mathcal{M}'} = h$, satisface $\varphi'$. Como $f$ no aparecía en $\varphi$, darle significado no altera nada más. $\blacksquare$
+($\Rightarrow$) Si $\mathcal{M} \models \varphi$, para cada tupla $\vec a$ el conjunto $W_{\vec a} = \{\, b : \mathcal{M} \models \psi[\vec a, b] \,\}$ no es vacío. Por el axioma de elección hay una función $h$ que elige un $b \in W_{\vec a}$ para cada $\vec a$. La estructura $\mathcal{M}'$, igual a $\mathcal{M}$ pero con $f^{\mathcal{M}'} = h$, satisface $\varphi'$. Como $f$ no aparecía en $\varphi$, darle significado no altera nada más.
 
 ∎
 
@@ -255,7 +255,7 @@ Para el acertijo, $H_S = \{\mathsf{alma}, \mathsf{benito}, \mathsf{celia}, k\}$:
 
 **Demostración · [Teorema 7.8](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-herbrand).** ($\Leftarrow$) Cada instancia base es consecuencia de su cláusula, porque las variables de una cláusula se leen universales. Si un modelo satisficiera $S$, satisfaría todas las instancias, y estas no tendrían un subconjunto insatisfacible.
 
-($\Rightarrow$) Supongamos que todo conjunto finito de instancias base es satisfacible. Por la compacidad proposicional (capítulo 6), el conjunto $G$ de **todas** las instancias base es satisfacible: hay una valuación $v$ de los átomos base que las hace verdaderas. Definimos la estructura de Herbrand $\mathcal{H}$ en la que un átomo base es verdadero si y solo si $v$ lo hace verdadero. Sea $C$ una cláusula de $S$ con variables $\vec x$. En $\mathcal{H}$, el dominio es $H_S$ y cada término se interpreta como sí mismo, así que asignar a $\vec x$ los términos $\vec t$ hace que $C$ valga lo mismo que su instancia $C[\vec t/\vec x]$, que $v$ satisface. Entonces $\mathcal{H} \models \forall \vec x\, C$ para cada $C \in S$, y $S$ es satisfacible. $\blacksquare$
+($\Rightarrow$) Supongamos que todo conjunto finito de instancias base es satisfacible. Por la compacidad proposicional (capítulo 6), el conjunto $G$ de **todas** las instancias base es satisfacible: hay una valuación $v$ de los átomos base que las hace verdaderas. Definimos la estructura de Herbrand $\mathcal{H}$ en la que un átomo base es verdadero si y solo si $v$ lo hace verdadero. Sea $C$ una cláusula de $S$ con variables $\vec x$. En $\mathcal{H}$, el dominio es $H_S$ y cada término se interpreta como sí mismo, así que asignar a $\vec x$ los términos $\vec t$ hace que $C$ valga lo mismo que su instancia $C[\vec t/\vec x]$, que $v$ satisface. Entonces $\mathcal{H} \models \forall \vec x\, C$ para cada $C \in S$, y $S$ es satisfacible.
 
 ∎
 
@@ -300,7 +300,7 @@ Si no falla, termina en un conjunto **resuelto** $\{x_1 \doteq t_1, \ldots, x_n 
 
 **Terminación.** A cada conjunto le asignamos la terna $(n_1, n_2, n_3)$: $n_1$ es el número de variables que no están **resueltas** (una variable está resuelta si aparece una sola vez, como lado izquierdo de una ecuación $x \doteq t$ con $x$ fuera de $t$); $n_2$, el total de símbolos de los lados izquierdos y derechos; $n_3$, el número de ecuaciones de la forma $t \doteq x$ con $t$ que no es variable. Eliminar resuelve una variable y no crea variables nuevas: baja $n_1$. Borrar y descomponer no aumentan $n_1$ y bajan $n_2$. Orientar no cambia $n_1$ ni $n_2$ y baja $n_3$. En el orden lexicográfico la terna siempre baja, y ese orden no tiene cadenas descendentes infinitas.
 
-**Resultado.** Si ninguna regla se aplica y no hubo falla, el conjunto está resuelto, y su sustitución $\sigma$ lo unifica. Si $\theta$ es otro unificador, como $x_i\theta = t_i\theta$ para cada ecuación, se cumple $\theta = \sigma\theta$, así que $\sigma$ es más general. Por el invariante, eso vale para el $E$ original. $\blacksquare$
+**Resultado.** Si ninguna regla se aplica y no hubo falla, el conjunto está resuelto, y su sustitución $\sigma$ lo unifica. Si $\theta$ es otro unificador, como $x_i\theta = t_i\theta$ para cada ecuación, se cumple $\theta = \sigma\theta$, así que $\sigma$ es más general. Por el invariante, eso vale para el $E$ original.
 
 ∎
 
@@ -324,13 +324,13 @@ La factorización hace falta. Con $\{P(x), P(y)\}$ y $\{\neg P(u), \neg P(v)\}$,
 
 **Lema 7.12** (levantamiento). Si $C'_1$ y $C'_2$ son instancias base de $C_1$ y $C_2$, y $R'$ es una resolvente proposicional de $C'_1$ y $C'_2$, entonces hay una resolvente $R$ de factores de $C_1$ y $C_2$ tal que $R'$ es una instancia de $R$.
 
-**Demostración · [Lema 7.12](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-levantamiento).** Sean $C'_i = C_i\theta_i$ y sea $L$ el átomo base sobre el que se resuelve. Como $C_1$ y $C_2$ no comparten variables, $\theta = \theta_1 \cup \theta_2$ es una sola sustitución. Los literales de $C_1$ que $\theta$ manda a $L$ tienen a $\theta$ como unificador, así que tienen un mgu, y factorizar con él los funde en uno, $L_1$; lo mismo con los de $C_2$ que van a $\neg L$, fundidos en $\neg L_2$. Ahora $L_1\theta = L_2\theta = L$: $\theta$ unifica $L_1$ y $L_2$, que tienen un mgu $\sigma$ con $\theta = \sigma\lambda$. La resolvente $R$ sobre $L_1$ y $L_2$ cumple $R\lambda = R'$, porque $\theta$ quita exactamente los literales que se resuelven y deja los demás como en $R'$. $\blacksquare$
+**Demostración · [Lema 7.12](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-levantamiento).** Sean $C'_i = C_i\theta_i$ y sea $L$ el átomo base sobre el que se resuelve. Como $C_1$ y $C_2$ no comparten variables, $\theta = \theta_1 \cup \theta_2$ es una sola sustitución. Los literales de $C_1$ que $\theta$ manda a $L$ tienen a $\theta$ como unificador, así que tienen un mgu, y factorizar con él los funde en uno, $L_1$; lo mismo con los de $C_2$ que van a $\neg L$, fundidos en $\neg L_2$. Ahora $L_1\theta = L_2\theta = L$: $\theta$ unifica $L_1$ y $L_2$, que tienen un mgu $\sigma$ con $\theta = \sigma\lambda$. La resolvente $R$ sobre $L_1$ y $L_2$ cumple $R\lambda = R'$, porque $\theta$ quita exactamente los literales que se resuelven y deja los demás como en $R'$.
 
 ∎
 
 **Teorema 7.13** (Robinson, 1965). Un conjunto $S$ de cláusulas de primer orden es insatisfacible si y solo si $\square$ se deriva de $S$ con resolución binaria y factorización.
 
-**Demostración · [Teorema 7.13](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-robinson).** La corrección es la del caso proposicional: cada resolvente y cada factor son consecuencia de sus padres. Para la completitud, si $S$ es insatisfacible, por Herbrand ([Teorema 7.8](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-herbrand)) hay un conjunto finito de instancias base insatisfacible, y por [Teorema 7.4](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-completitud) hay una refutación proposicional desde ellas. Con el lema de levantamiento, paso a paso desde las hojas, cada cláusula de esa refutación es instancia de una cláusula derivable desde $S$. La última es $\square$, y la única cláusula que tiene a $\square$ como instancia es $\square$. $\blacksquare$
+**Demostración · [Teorema 7.13](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-robinson).** La corrección es la del caso proposicional: cada resolvente y cada factor son consecuencia de sus padres. Para la completitud, si $S$ es insatisfacible, por Herbrand ([Teorema 7.8](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-herbrand)) hay un conjunto finito de instancias base insatisfacible, y por [Teorema 7.4](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-completitud) hay una refutación proposicional desde ellas. Con el lema de levantamiento, paso a paso desde las hojas, cada cláusula de esa refutación es instancia de una cláusula derivable desde $S$. La última es $\square$, y la única cláusula que tiene a $\square$ como instancia es $\square$.
 
 ∎
 

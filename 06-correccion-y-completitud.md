@@ -39,7 +39,7 @@ La **corrección** (*soundness*) se demuestra por inducción sobre la derivació
 
 *$\forall\mathrm{I}$.* Por hipótesis inductiva, $\Gamma'\models\varphi[y/x]$, donde $\Gamma'\subseteq\Gamma$ son los supuestos abiertos y $y$ no es libre en $\Gamma'$ ni en $\forall x\,\varphi$. Sea $(\mathcal M,s)$ que satisface $\Gamma'$ y sea $d\in M$. Como $y$ no es libre en $\Gamma'$, por el lema de coincidencia $s[y\mapsto d]$ también satisface $\Gamma'$, así que $\mathcal M\models\varphi[y/x]\,[s[y\mapsto d]]$. Por el lema de sustitución, $\mathcal M\models\varphi\,[s[y\mapsto d][x\mapsto d]]$, y como $y$ no es libre en $\forall x\,\varphi$, por coincidencia, $\mathcal M\models\varphi[s[x\mapsto d]]$. Valiendo para todo $d$, $\mathcal M\models\forall x\,\varphi\,[s]$.
 
-*$\exists\mathrm{E}$.* Tenemos $\Gamma\models\exists x\,\varphi$ y $\Gamma\cup\{\varphi[y/x]\}\models\chi$, con $y$ no libre en $\Gamma$, en $\exists x\,\varphi$ ni en $\chi$. Sea $(\mathcal M,s)$ que satisface $\Gamma$. Hay un testigo $d$ con $\mathcal M\models\varphi[s[x\mapsto d]]$. La asignación $s'=s[y\mapsto d]$ satisface $\Gamma$ (coincidencia) y $\varphi[y/x]$ (sustitución, más coincidencia porque $y$ no es libre en $\exists x\,\varphi$). Por hipótesis, $\mathcal M\models\chi[s']$, y como $y$ no es libre en $\chi$, $\mathcal M\models\chi[s]$. $\square$
+*$\exists\mathrm{E}$.* Tenemos $\Gamma\models\exists x\,\varphi$ y $\Gamma\cup\{\varphi[y/x]\}\models\chi$, con $y$ no libre en $\Gamma$, en $\exists x\,\varphi$ ni en $\chi$. Sea $(\mathcal M,s)$ que satisface $\Gamma$. Hay un testigo $d$ con $\mathcal M\models\varphi[s[x\mapsto d]]$. La asignación $s'=s[y\mapsto d]$ satisface $\Gamma$ (coincidencia) y $\varphi[y/x]$ (sustitución, más coincidencia porque $y$ no es libre en $\exists x\,\varphi$). Por hipótesis, $\mathcal M\models\chi[s']$, y como $y$ no es libre en $\chi$, $\mathcal M\models\chi[s]$.
 
 ∎
 
@@ -59,7 +59,7 @@ Las dos formas son equivalentes: si $\Gamma\not\vdash\varphi$, entonces $\Gamma\
 
 **Lema 6.3** (agregar un testigo conserva la consistencia). Si $\Gamma$ es consistente y $c$ es una constante que no aparece en $\Gamma$ ni en $\varphi$, entonces $\Gamma\cup\{\exists x\,\varphi\to\varphi[c/x]\}$ es consistente.
 
-**Demostración · [Lema 6.3](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-testigo).** Supongamos que $\Gamma\cup\{\exists x\,\varphi\to\varphi[c/x]\}\vdash\bot$. Por reducción al absurdo, $\Gamma\vdash\neg(\exists x\,\varphi\to\varphi[c/x])$, y de ahí, por reglas proposicionales, $\Gamma\vdash\exists x\,\varphi$ y $\Gamma\vdash\neg\varphi[c/x]$. Como $c$ no aparece en $\Gamma$, en la derivación de $\neg\varphi[c/x]$ podemos cambiar $c$ por una variable $y$ que no aparezca en ella, y sigue siendo una derivación correcta desde $\Gamma$: $\Gamma\vdash\neg\varphi[y/x]$. Como $y$ no es libre en $\Gamma$, $\forall\mathrm{I}$ da $\Gamma\vdash\forall y\,\neg\varphi[y/x]$, y por De Morgan para cuantificadores (capítulo 4), $\Gamma\vdash\neg\exists x\,\varphi$. Junto con $\Gamma\vdash\exists x\,\varphi$, $\Gamma\vdash\bot$: contradicción. $\square$
+**Demostración · [Lema 6.3](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-testigo).** Supongamos que $\Gamma\cup\{\exists x\,\varphi\to\varphi[c/x]\}\vdash\bot$. Por reducción al absurdo, $\Gamma\vdash\neg(\exists x\,\varphi\to\varphi[c/x])$, y de ahí, por reglas proposicionales, $\Gamma\vdash\exists x\,\varphi$ y $\Gamma\vdash\neg\varphi[c/x]$. Como $c$ no aparece en $\Gamma$, en la derivación de $\neg\varphi[c/x]$ podemos cambiar $c$ por una variable $y$ que no aparezca en ella, y sigue siendo una derivación correcta desde $\Gamma$: $\Gamma\vdash\neg\varphi[y/x]$. Como $y$ no es libre en $\Gamma$, $\forall\mathrm{I}$ da $\Gamma\vdash\forall y\,\neg\varphi[y/x]$, y por De Morgan para cuantificadores (capítulo 4), $\Gamma\vdash\neg\exists x\,\varphi$. Junto con $\Gamma\vdash\exists x\,\varphi$, $\Gamma\vdash\bot$: contradicción.
 
 ∎
 
@@ -69,7 +69,7 @@ Agregar constantes crea enunciados existenciales nuevos que también necesitan t
 
 **Lema 6.4** (lema de Lindenbaum). Todo conjunto consistente $\Gamma_H$ de enunciados de una signatura numerable está contenido en un conjunto $\Delta$ consistente y **maximal**: para cada enunciado $\psi$, $\psi\in\Delta$ o $\neg\psi\in\Delta$.
 
-**Demostración · [Lema 6.4](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-lindenbaum).** Como la signatura es numerable, los enunciados se pueden listar: $\psi_0,\psi_1,\psi_2,\dots$ Sea $\Delta_0=\Gamma_H$ y $\Delta_{n+1}=\Delta_n\cup\{\psi_n\}$ si eso es consistente, o $\Delta_n\cup\{\neg\psi_n\}$ si no. Cada $\Delta_n$ es consistente: si $\Delta_n\cup\{\psi_n\}$ y $\Delta_n\cup\{\neg\psi_n\}$ fueran ambos inconsistentes, tendríamos $\Delta_n\vdash\neg\psi_n$ y $\Delta_n\vdash\neg\neg\psi_n$, y $\Delta_n$ sería inconsistente. Sea $\Delta=\bigcup_n\Delta_n$. Es maximal por construcción. Es consistente porque una derivación de $\bot$ usa un número finito de supuestos, todos en algún $\Delta_n$. $\square$
+**Demostración · [Lema 6.4](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-lindenbaum).** Como la signatura es numerable, los enunciados se pueden listar: $\psi_0,\psi_1,\psi_2,\dots$ Sea $\Delta_0=\Gamma_H$ y $\Delta_{n+1}=\Delta_n\cup\{\psi_n\}$ si eso es consistente, o $\Delta_n\cup\{\neg\psi_n\}$ si no. Cada $\Delta_n$ es consistente: si $\Delta_n\cup\{\psi_n\}$ y $\Delta_n\cup\{\neg\psi_n\}$ fueran ambos inconsistentes, tendríamos $\Delta_n\vdash\neg\psi_n$ y $\Delta_n\vdash\neg\neg\psi_n$, y $\Delta_n$ sería inconsistente. Sea $\Delta=\bigcup_n\Delta_n$. Es maximal por construcción. Es consistente porque una derivación de $\bot$ usa un número finito de supuestos, todos en algún $\Delta_n$.
 
 ∎
 
@@ -103,7 +103,7 @@ $$
 \end{aligned}
 $$
 
-El universal se reduce al existencial con $\forall x\,\varphi\leftrightarrow\neg\exists x\,\neg\varphi$. $\square$
+El universal se reduce al existencial con $\forall x\,\varphi\leftrightarrow\neg\exists x\,\neg\varphi$.
 
 ∎
 
@@ -123,7 +123,7 @@ Una derivación es un objeto finito: usa un número finito de premisas. Esa triv
 
 **Teorema 6.6** (teorema de compacidad). Un conjunto de enunciados $\Gamma$ tiene un modelo si y solo si cada subconjunto finito de $\Gamma$ tiene un modelo.
 
-**Demostración · [Teorema 6.6](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-compacidad).** Si $\Gamma$ tiene un modelo, ese modelo lo es de cada subconjunto. Recíprocamente, si $\Gamma$ no tiene modelo, $\Gamma\models\bot$; por completitud, $\Gamma\vdash\bot$; la derivación usa un subconjunto finito $\Gamma_0\subseteq\Gamma$, así que $\Gamma_0\vdash\bot$; por corrección, $\Gamma_0\models\bot$, y $\Gamma_0$ no tiene modelo. $\square$
+**Demostración · [Teorema 6.6](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-compacidad).** Si $\Gamma$ tiene un modelo, ese modelo lo es de cada subconjunto. Recíprocamente, si $\Gamma$ no tiene modelo, $\Gamma\models\bot$; por completitud, $\Gamma\vdash\bot$; la derivación usa un subconjunto finito $\Gamma_0\subseteq\Gamma$, así que $\Gamma_0\vdash\bot$; por corrección, $\Gamma_0\models\bot$, y $\Gamma_0$ no tiene modelo.
 
 ∎
 
@@ -131,7 +131,7 @@ Gödel la obtuvo en 1930 para lenguajes numerables, y Anatoli Maltsev la extendi
 
 **Corolario 6.7** (la finitud no es expresable). Si una teoría $T$ tiene modelos finitos de tamaño arbitrariamente grande, tiene un modelo infinito. En consecuencia, ningún conjunto de enunciados tiene como modelos exactamente las estructuras finitas.
 
-**Demostración · [Corolario 6.7](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-finitud).** Sea $\Gamma=T\cup\{\lambda_n:n\ge2\}$, donde $\lambda_n$ dice «hay al menos $n$ elementos» (capítulo 5). Un subconjunto finito de $\Gamma$ contiene solo finitos $\lambda_n$, con $n\le N$; un modelo finito de $T$ con al menos $N$ elementos lo satisface. Por compacidad, $\Gamma$ tiene un modelo, y ese modelo satisface todos los $\lambda_n$: es infinito. Si un conjunto $\Phi$ tuviera como modelos exactamente las estructuras finitas, tendría modelos finitos de todo tamaño y, por lo anterior, uno infinito. $\square$
+**Demostración · [Corolario 6.7](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-finitud).** Sea $\Gamma=T\cup\{\lambda_n:n\ge2\}$, donde $\lambda_n$ dice «hay al menos $n$ elementos» (capítulo 5). Un subconjunto finito de $\Gamma$ contiene solo finitos $\lambda_n$, con $n\le N$; un modelo finito de $T$ con al menos $N$ elementos lo satisface. Por compacidad, $\Gamma$ tiene un modelo, y ese modelo satisface todos los $\lambda_n$: es infinito. Si un conjunto $\Phi$ tuviera como modelos exactamente las estructuras finitas, tendría modelos finitos de todo tamaño y, por lo anterior, uno infinito.
 
 ∎
 
@@ -164,7 +164,7 @@ La demostración de Henkin dice algo más que «hay un modelo»: el modelo de t�
 
 **Demostración · [Teorema 6.8](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-ls).** (1) Si $\Gamma$ tiene modelo, por corrección es consistente, y el modelo de términos de la demostración de completitud es numerable.
 
-(2) Agreguemos $\kappa$ constantes nuevas $c_i$ y los enunciados $c_i\neq c_j$ para $i\neq j$. Un subconjunto finito menciona finitas constantes, y el modelo infinito de $\Gamma$ lo satisface interpretándolas como elementos distintos. Por compacidad, todo el conjunto tiene un modelo, con al menos $\kappa$ elementos. La versión general de la parte (1), para signaturas de tamaño $\kappa$ (la demostración de Henkin con $\kappa$ constantes), da uno de tamaño exactamente $\kappa$. $\square$
+(2) Agreguemos $\kappa$ constantes nuevas $c_i$ y los enunciados $c_i\neq c_j$ para $i\neq j$. Un subconjunto finito menciona finitas constantes, y el modelo infinito de $\Gamma$ lo satisface interpretándolas como elementos distintos. Por compacidad, todo el conjunto tiene un modelo, con al menos $\kappa$ elementos. La versión general de la parte (1), para signaturas de tamaño $\kappa$ (la demostración de Henkin con $\kappa$ constantes), da uno de tamaño exactamente $\kappa$.
 
 ∎
 

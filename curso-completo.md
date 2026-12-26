@@ -388,13 +388,13 @@ La pregunta delicada es si cada fórmula se puede leer **de una sola manera**. S
 
 (a) Una fórmula atómica no tiene paréntesis. Si $\varphi$ tiene peso 0, $\neg\varphi$ también. Si $\varphi$ y $\psi$ tienen peso 0, $(\varphi \circ \psi)$ tiene peso $1 + 0 + 0 + 0 - 1 = 0$.
 
-(b) Una fórmula atómica tiene un solo símbolo, así que no tiene prefijos propios no vacíos. Los prefijos propios no vacíos de $\neg\varphi$ son $\neg$, que está formado solo por $\neg$, y $\neg\pi$ con $\pi$ un prefijo propio no vacío de $\varphi$; por la hipótesis inductiva, $\pi$ tiene peso positivo o solo tiene $\neg$, y lo mismo vale para $\neg\pi$. Los prefijos propios de $(\varphi \circ \psi)$ son de cuatro tipos: $($, de peso 1; $(\pi$ con $\pi$ prefijo no vacío de $\varphi$ (propio o el propio $\varphi$), de peso $1 + w(\pi) \ge 1$, porque por la hipótesis o por (a) $w(\pi) \ge 0$; $(\varphi\circ$, de peso 1; y $(\varphi \circ \pi$ con $\pi$ prefijo no vacío de $\psi$, de peso $1 + 0 + w(\pi) \ge 1$. El único prefijo que vuelve a peso 0 es la fórmula entera, que no es propio. $\blacksquare$
+(b) Una fórmula atómica tiene un solo símbolo, así que no tiene prefijos propios no vacíos. Los prefijos propios no vacíos de $\neg\varphi$ son $\neg$, que está formado solo por $\neg$, y $\neg\pi$ con $\pi$ un prefijo propio no vacío de $\varphi$; por la hipótesis inductiva, $\pi$ tiene peso positivo o solo tiene $\neg$, y lo mismo vale para $\neg\pi$. Los prefijos propios de $(\varphi \circ \psi)$ son de cuatro tipos: $($, de peso 1; $(\pi$ con $\pi$ prefijo no vacío de $\varphi$ (propio o el propio $\varphi$), de peso $1 + w(\pi) \ge 1$, porque por la hipótesis o por (a) $w(\pi) \ge 0$; $(\varphi\circ$, de peso 1; y $(\varphi \circ \pi$ con $\pi$ prefijo no vacío de $\psi$, de peso $1 + 0 + w(\pi) \ge 1$. El único prefijo que vuelve a peso 0 es la fórmula entera, que no es propio.
 
 ∎
 
 **Corolario 1.4** (ningún prefijo propio es fórmula). Si $\varphi$ es una fórmula, ningún prefijo propio y no vacío de $\varphi$ es una fórmula.
 
-**Demostración · [Corolario 1.4](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-prefijo).** Si un prefijo propio $\pi$ de $\varphi$ fuera fórmula, por el lema tendría peso 0 (por la parte a) y, a la vez, peso positivo o solo símbolos $\neg$ (por la parte b). Lo primero descarta el peso positivo, así que $\pi$ estaría formada solo por $\neg$. Pero toda fórmula contiene al menos un símbolo atómico (es inmediato por inducción estructural), así que $\pi$ no es fórmula. $\blacksquare$
+**Demostración · [Corolario 1.4](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-prefijo).** Si un prefijo propio $\pi$ de $\varphi$ fuera fórmula, por el lema tendría peso 0 (por la parte a) y, a la vez, peso positivo o solo símbolos $\neg$ (por la parte b). Lo primero descarta el peso positivo, así que $\pi$ estaría formada solo por $\neg$. Pero toda fórmula contiene al menos un símbolo atómico (es inmediato por inducción estructural), así que $\pi$ no es fórmula.
 
 ∎
 
@@ -402,7 +402,7 @@ La pregunta delicada es si cada fórmula se puede leer **de una sola manera**. S
 
 La idea de la demostración: el primer símbolo dice en qué caso estamos, y si una fórmula se pudiera partir de dos maneras, una de las dos partes izquierdas sería un prefijo propio de la otra, lo que el corolario prohíbe.
 
-**Demostración · [Teorema 1.5](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-lectura-unica).** Por la definición, toda fórmula está en alguno de los tres casos. Son excluyentes porque empiezan con símbolos distintos: un símbolo atómico, $\neg$ o $($. En el caso $\neg\psi$, la fórmula $\psi$ es la cadena que sigue al primer símbolo, así que es única. En el tercer caso, supongamos que $(\psi \circ \chi) = (\psi' \circ' \chi')$. Quitando el primer paréntesis, las cadenas $\psi \circ \chi)$ y $\psi' \circ' \chi')$ son iguales, así que $\psi$ y $\psi'$ son prefijos de la misma cadena y uno es prefijo del otro. Si fueran distintas, una sería prefijo propio y no vacío de la otra, y las dos son fórmulas: contradice el corolario [Corolario 1.4](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-prefijo). Luego $\psi = \psi'$; el símbolo siguiente da $\circ = \circ'$, y lo que queda antes del último paréntesis da $\chi = \chi'$. $\blacksquare$
+**Demostración · [Teorema 1.5](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-lectura-unica).** Por la definición, toda fórmula está en alguno de los tres casos. Son excluyentes porque empiezan con símbolos distintos: un símbolo atómico, $\neg$ o $($. En el caso $\neg\psi$, la fórmula $\psi$ es la cadena que sigue al primer símbolo, así que es única. En el tercer caso, supongamos que $(\psi \circ \chi) = (\psi' \circ' \chi')$. Quitando el primer paréntesis, las cadenas $\psi \circ \chi)$ y $\psi' \circ' \chi')$ son iguales, así que $\psi$ y $\psi'$ son prefijos de la misma cadena y uno es prefijo del otro. Si fueran distintas, una sería prefijo propio y no vacío de la otra, y las dos son fórmulas: contradice el corolario [Corolario 1.4](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-prefijo). Luego $\psi = \psi'$; el símbolo siguiente da $\circ = \circ'$, y lo que queda antes del último paréntesis da $\chi = \chi'$.
 
 ∎
 
@@ -574,7 +574,7 @@ Si $\bar v(\varphi) = 1$ decimos que $v$ **satisface** $\varphi$, o que es un **
 
 **Demostración · [Teorema 1.7](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-extension).** **Unicidad.** Si $\bar v$ y $\bar v'$ cumplen las igualdades, se demuestra $\bar v(\varphi) = \bar v'(\varphi)$ por inducción estructural: en las atómicas las dos valen $v(p)$ o $0$, y en $\neg\varphi$ o en $\varphi \circ \psi$ las dos se calculan con la misma operación a partir de valores que, por la hipótesis inductiva, coinciden.
 
-**Existencia.** Se define $\bar v(\varphi)$ por recursión sobre el número de conectivos de $\varphi$. Si $\varphi$ es atómica, el valor está dado. Si no, por el teorema de lectura única [Teorema 1.5](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-lectura-unica) $\varphi$ es $\neg\psi$ o $(\psi \circ \chi)$ de una sola manera, con $\psi$ y $\chi$ de menos conectivos, cuyos valores ya están definidos; se aplica la igualdad correspondiente. Como la descomposición es única, a cada fórmula le toca exactamente una igualdad y el valor queda bien definido. $\blacksquare$
+**Existencia.** Se define $\bar v(\varphi)$ por recursión sobre el número de conectivos de $\varphi$. Si $\varphi$ es atómica, el valor está dado. Si no, por el teorema de lectura única [Teorema 1.5](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-lectura-unica) $\varphi$ es $\neg\psi$ o $(\psi \circ \chi)$ de una sola manera, con $\psi$ y $\chi$ de menos conectivos, cuyos valores ya están definidos; se aplica la igualdad correspondiente. Como la descomposición es única, a cada fórmula le toca exactamente una igualdad y el valor queda bien definido.
 
 ∎
 
@@ -582,7 +582,7 @@ Fíjate dónde se usó la lectura única: sin ella, la cadena «p ∧ q ∨ r» 
 
 **Lema 1.8** (coincidencia). Si dos valuaciones $v$ y $w$ coinciden en las variables que aparecen en $\varphi$, entonces $\bar v(\varphi) = \bar w(\varphi)$.
 
-**Demostración · [Lema 1.8](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-coincidencia).** Por inducción estructural. Si $\varphi$ es una variable $p$, por hipótesis $v(p) = w(p)$; si es $\bot$, las dos valen 0. Si $\varphi = \neg\psi$, las variables de $\psi$ son las de $\varphi$, así que $\bar v(\psi) = \bar w(\psi)$ por la hipótesis inductiva y $\bar v(\varphi) = 1 - \bar v(\psi) = 1 - \bar w(\psi) = \bar w(\varphi)$. Si $\varphi = (\psi \circ \chi)$, las variables de $\psi$ y de $\chi$ están entre las de $\varphi$; por la hipótesis inductiva sus valores coinciden, y el de $\varphi$ se calcula con la misma operación. $\blacksquare$
+**Demostración · [Lema 1.8](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-coincidencia).** Por inducción estructural. Si $\varphi$ es una variable $p$, por hipótesis $v(p) = w(p)$; si es $\bot$, las dos valen 0. Si $\varphi = \neg\psi$, las variables de $\psi$ son las de $\varphi$, así que $\bar v(\psi) = \bar w(\psi)$ por la hipótesis inductiva y $\bar v(\varphi) = 1 - \bar v(\psi) = 1 - \bar w(\psi) = \bar w(\varphi)$. Si $\varphi = (\psi \circ \chi)$, las variables de $\psi$ y de $\chi$ están entre las de $\varphi$; por la hipótesis inductiva sus valores coinciden, y el de $\varphi$ se calcula con la misma operación.
 
 ∎
 
@@ -622,7 +622,7 @@ $$
 
 **Proposición 1.9** (la solución del acertijo de Mirador). La fórmula $A \wedge B \wedge C$ tiene un único modelo: $a = 1$, $b = 0$, $c = 1$. Alma y Celia son caballeros y Benito es bribón.
 
-**Demostración · [Proposición 1.9](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-mirador).** Sea $v$ una valuación que satisface $A$, $B$ y $C$. Supongamos $v(a) = 0$. Entonces $\bar v(\neg a) = 1$, así que $\bar v(\neg a \vee \neg b \vee \neg c) = 1$; como $v$ satisface $A$, los dos lados del bicondicional tienen el mismo valor y $v(a) = 1$, una contradicción. Luego $v(a) = 1$. Como $v$ satisface $B$, $v(b) = \bar v(\neg a) = 0$. Como satisface $C$, $v(c) = \bar v(\neg b) = 1$. Así que la única valuación posible en $a, b, c$ es $(1, 0, 1)$. Falta ver que lo es: con esos valores, $\bar v(\neg a \vee \neg b \vee \neg c) = 1$ porque $\neg b$ vale 1, igual que $a$, así que $A$ se cumple; $B$ y $C$ se cumplen por construcción. Por el lema de coincidencia, el resto de las variables no importa. $\blacksquare$
+**Demostración · [Proposición 1.9](https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html#c1-mirador).** Sea $v$ una valuación que satisface $A$, $B$ y $C$. Supongamos $v(a) = 0$. Entonces $\bar v(\neg a) = 1$, así que $\bar v(\neg a \vee \neg b \vee \neg c) = 1$; como $v$ satisface $A$, los dos lados del bicondicional tienen el mismo valor y $v(a) = 1$, una contradicción. Luego $v(a) = 1$. Como $v$ satisface $B$, $v(b) = \bar v(\neg a) = 0$. Como satisface $C$, $v(c) = \bar v(\neg b) = 1$. Así que la única valuación posible en $a, b, c$ es $(1, 0, 1)$. Falta ver que lo es: con esos valores, $\bar v(\neg a \vee \neg b \vee \neg c) = 1$ porque $\neg b$ vale 1, igual que $a$, así que $A$ se cumple; $B$ y $C$ se cumplen por construcción. Por el lema de coincidencia, el resto de las variables no importa.
 
 ∎
 
@@ -814,13 +814,13 @@ Dos teoremas conectan la consecuencia con las ideas de la sección anterior. El 
 
 **Teorema 2.3** (consecuencia y satisfacibilidad). $\Gamma \models \varphi$ si y solo si el conjunto $\Gamma \cup \{\neg\varphi\}$ es insatisfacible.
 
-**Demostración · [Teorema 2.3](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-refutacion).** ($\Rightarrow$) Si alguna valuación $v$ satisficiera $\Gamma \cup \{\neg\varphi\}$, satisfaría $\Gamma$ y, como $\Gamma \models \varphi$, también $\varphi$; pero satisface $\neg\varphi$, así que $\bar v(\varphi) = 0$. Contradicción. ($\Leftarrow$) Sea $v$ una valuación que satisface $\Gamma$. Si $\bar v(\varphi) = 0$, entonces $\bar v(\neg\varphi) = 1$ y $v$ satisfaría $\Gamma \cup \{\neg\varphi\}$, que es insatisfacible. Luego $\bar v(\varphi) = 1$. $\blacksquare$
+**Demostración · [Teorema 2.3](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-refutacion).** ($\Rightarrow$) Si alguna valuación $v$ satisficiera $\Gamma \cup \{\neg\varphi\}$, satisfaría $\Gamma$ y, como $\Gamma \models \varphi$, también $\varphi$; pero satisface $\neg\varphi$, así que $\bar v(\varphi) = 0$. Contradicción. ($\Leftarrow$) Sea $v$ una valuación que satisface $\Gamma$. Si $\bar v(\varphi) = 0$, entonces $\bar v(\neg\varphi) = 1$ y $v$ satisfaría $\Gamma \cup \{\neg\varphi\}$, que es insatisfacible. Luego $\bar v(\varphi) = 1$.
 
 ∎
 
 **Teorema 2.4** (deducción semántica). $\Gamma \cup \{\varphi\} \models \psi$ si y solo si $\Gamma \models \varphi \to \psi$.
 
-**Demostración · [Teorema 2.4](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-deduccion-semantica).** ($\Rightarrow$) Sea $v$ una valuación que satisface $\Gamma$. Si $\bar v(\varphi) = 0$, entonces $\bar v(\varphi \to \psi) = 1$. Si $\bar v(\varphi) = 1$, $v$ satisface $\Gamma \cup \{\varphi\}$, así que $\bar v(\psi) = 1$ y otra vez $\bar v(\varphi \to \psi) = 1$. ($\Leftarrow$) Sea $v$ una valuación que satisface $\Gamma \cup \{\varphi\}$. Por hipótesis, $\bar v(\varphi \to \psi) = 1$, y como $\bar v(\varphi) = 1$, la tabla de la implicación obliga a $\bar v(\psi) = 1$. $\blacksquare$
+**Demostración · [Teorema 2.4](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-deduccion-semantica).** ($\Rightarrow$) Sea $v$ una valuación que satisface $\Gamma$. Si $\bar v(\varphi) = 0$, entonces $\bar v(\varphi \to \psi) = 1$. Si $\bar v(\varphi) = 1$, $v$ satisface $\Gamma \cup \{\varphi\}$, así que $\bar v(\psi) = 1$ y otra vez $\bar v(\varphi \to \psi) = 1$. ($\Leftarrow$) Sea $v$ una valuación que satisface $\Gamma \cup \{\varphi\}$. Por hipótesis, $\bar v(\varphi \to \psi) = 1$, y como $\bar v(\varphi) = 1$, la tabla de la implicación obliga a $\bar v(\psi) = 1$.
 
 ∎
 
@@ -834,7 +834,7 @@ Fíjate en la diferencia de niveles: $\leftrightarrow$ es un símbolo **del** le
 
 **Teorema 2.6** (reemplazo de equivalentes). Si $\varphi \equiv \varphi'$ y $\chi'$ se obtiene de $\chi$ reemplazando una aparición de la subfórmula $\varphi$ por $\varphi'$, entonces $\chi \equiv \chi'$.
 
-**Demostración · [Teorema 2.6](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-reemplazo).** Por inducción estructural sobre $\chi$. Si la aparición reemplazada es $\chi$ entera, $\chi = \varphi$ y $\chi' = \varphi'$, y no hay nada que demostrar. Si no, $\chi$ no es atómica (una fórmula atómica no tiene subfórmulas propias) y la aparición está dentro de un hijo. Si $\chi = \neg\alpha$, entonces $\chi' = \neg\alpha'$ con $\alpha'$ obtenida de $\alpha$ por el reemplazo; por la hipótesis inductiva $\alpha \equiv \alpha'$, así que para toda $v$, $\bar v(\chi) = 1 - \bar v(\alpha) = 1 - \bar v(\alpha') = \bar v(\chi')$. Si $\chi = (\alpha \circ \beta)$ y el reemplazo ocurre en $\alpha$ (el caso de $\beta$ es igual), entonces $\chi' = (\alpha' \circ \beta)$ con $\alpha \equiv \alpha'$, y $\bar v(\chi)$ y $\bar v(\chi')$ se calculan con la misma tabla de $\circ$ a partir de los mismos valores. $\blacksquare$
+**Demostración · [Teorema 2.6](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-reemplazo).** Por inducción estructural sobre $\chi$. Si la aparición reemplazada es $\chi$ entera, $\chi = \varphi$ y $\chi' = \varphi'$, y no hay nada que demostrar. Si no, $\chi$ no es atómica (una fórmula atómica no tiene subfórmulas propias) y la aparición está dentro de un hijo. Si $\chi = \neg\alpha$, entonces $\chi' = \neg\alpha'$ con $\alpha'$ obtenida de $\alpha$ por el reemplazo; por la hipótesis inductiva $\alpha \equiv \alpha'$, así que para toda $v$, $\bar v(\chi) = 1 - \bar v(\alpha) = 1 - \bar v(\alpha') = \bar v(\chi')$. Si $\chi = (\alpha \circ \beta)$ y el reemplazo ocurre en $\alpha$ (el caso de $\beta$ es igual), entonces $\chi' = (\alpha' \circ \beta)$ con $\alpha \equiv \alpha'$, y $\bar v(\chi)$ y $\bar v(\chi')$ se calculan con la misma tabla de $\circ$ a partir de los mismos valores.
 
 ∎
 
@@ -886,7 +886,7 @@ $$
 \mu_{\mathbf e} = \ell_1^{\mathbf e} \wedge \ell_2^{\mathbf e} \wedge \dots \wedge \ell_n^{\mathbf e}.
 $$
 
-Una valuación $v$ satisface $\mu_{\mathbf e}$ si y solo si $v(p_i) = e_i$ para todo $i$: la conjunción describe exactamente la fila $\mathbf e$. Si $f$ vale 0 en todas las filas, tomamos $\varphi = p_1 \wedge \neg p_1$. Si no, sea $\varphi$ la disyunción de los $\mu_{\mathbf e}$ con $f(\mathbf e) = 1$. Para una valuación $v$ con fila $\mathbf e_v = (v(p_1), \dots, v(p_n))$: $\bar v(\varphi) = 1$ si y solo si $v$ satisface algún disyunto $\mu_{\mathbf e}$, si y solo si $\mathbf e = \mathbf e_v$ para algún $\mathbf e$ con $f(\mathbf e) = 1$, si y solo si $f(\mathbf e_v) = 1$. Así que la tabla de $\varphi$ es $f$. $\blacksquare$
+Una valuación $v$ satisface $\mu_{\mathbf e}$ si y solo si $v(p_i) = e_i$ para todo $i$: la conjunción describe exactamente la fila $\mathbf e$. Si $f$ vale 0 en todas las filas, tomamos $\varphi = p_1 \wedge \neg p_1$. Si no, sea $\varphi$ la disyunción de los $\mu_{\mathbf e}$ con $f(\mathbf e) = 1$. Para una valuación $v$ con fila $\mathbf e_v = (v(p_1), \dots, v(p_n))$: $\bar v(\varphi) = 1$ si y solo si $v$ satisface algún disyunto $\mu_{\mathbf e}$, si y solo si $\mathbf e = \mathbf e_v$ para algún $\mathbf e$ con $f(\mathbf e) = 1$, si y solo si $f(\mathbf e_v) = 1$. Así que la tabla de $\varphi$ es $f$.
 
 ∎
 
@@ -894,7 +894,7 @@ De $\{\neg, \wedge, \vee\}$ se puede quitar uno: por De Morgan, $\varphi \vee \p
 
 **Corolario 2.9** (NAND basta). El conjunto $\{\uparrow\}$ es funcionalmente completo.
 
-**Demostración · [Corolario 2.9](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-nand).** Basta expresar $\neg$ y $\wedge$, porque $\{\neg, \wedge\}$ es completo y el reemplazo de equivalentes [Teorema 2.6](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-reemplazo) permite sustituirlos en cualquier fórmula. Comprobando las tablas: $\varphi \uparrow \varphi \equiv \neg(\varphi \wedge \varphi) \equiv \neg\varphi$; y $(\varphi \uparrow \psi) \uparrow (\varphi \uparrow \psi) \equiv \neg(\varphi \uparrow \psi) \equiv \neg\neg(\varphi \wedge \psi) \equiv \varphi \wedge \psi$. $\blacksquare$
+**Demostración · [Corolario 2.9](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-nand).** Basta expresar $\neg$ y $\wedge$, porque $\{\neg, \wedge\}$ es completo y el reemplazo de equivalentes [Teorema 2.6](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-reemplazo) permite sustituirlos en cualquier fórmula. Comprobando las tablas: $\varphi \uparrow \varphi \equiv \neg(\varphi \wedge \varphi) \equiv \neg\varphi$; y $(\varphi \uparrow \psi) \uparrow (\varphi \uparrow \psi) \equiv \neg(\varphi \uparrow \psi) \equiv \neg\neg(\varphi \wedge \psi) \equiv \varphi \wedge \psi$.
 
 ∎
 
@@ -902,7 +902,7 @@ Henry M. Sheffer publicó este resultado en 1913; Charles S. Peirce lo había an
 
 **Proposición 2.10** (sin negación no alcanza). El conjunto $\{\wedge, \vee, \to, \leftrightarrow\}$ no es funcionalmente completo: ninguna fórmula que solo use esos conectivos (y variables) tiene la tabla de $\neg p$.
 
-**Demostración · [Proposición 2.10](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-no-completo).** Sea $\mathbf 1$ la valuación que da 1 a todas las variables. Por inducción estructural, toda fórmula $\varphi$ construida con variables y $\wedge, \vee, \to, \leftrightarrow$ cumple $\bar{\mathbf 1}(\varphi) = 1$: es cierto para las variables, y las tablas de los cuatro conectivos dan 1 cuando sus dos argumentos valen 1. Como $\neg p$ vale 0 en $\mathbf 1$, ninguna de esas fórmulas tiene su tabla. $\blacksquare$
+**Demostración · [Proposición 2.10](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-no-completo).** Sea $\mathbf 1$ la valuación que da 1 a todas las variables. Por inducción estructural, toda fórmula $\varphi$ construida con variables y $\wedge, \vee, \to, \leftrightarrow$ cumple $\bar{\mathbf 1}(\varphi) = 1$: es cierto para las variables, y las tablas de los cuatro conectivos dan 1 cuando sus dos argumentos valen 1. Como $\neg p$ vale 0 en $\mathbf 1$, ninguna de esas fórmulas tiene su tabla.
 
 ∎
 
@@ -931,7 +931,7 @@ Como $\vee$ y $\wedge$ son asociativas, conmutativas e idempotentes, una cláusu
 
 **Demostración · [Teorema 2.12](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-fn).** **FND.** La fórmula construida en la demostración de [Teorema 2.8](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-completitud-funcional) para la función de $\varphi$ es una disyunción de conjunciones de literales con la misma tabla que $\varphi$. Se llama **FND canónica**: un disyunto por cada fila verdadera.
 
-**FNC.** Aplicamos lo anterior a $\neg\varphi$: $\neg\varphi \equiv \mu_1 \vee \dots \vee \mu_m$, con cada $\mu_j$ una conjunción de literales. Negando los dos lados y aplicando De Morgan dos veces, $\varphi \equiv \neg\mu_1 \wedge \dots \wedge \neg\mu_m$, y cada $\neg\mu_j = \neg(\ell_1 \wedge \dots \wedge \ell_n) \equiv \bar\ell_1 \vee \dots \vee \bar\ell_n$, donde $\bar\ell$ es el literal opuesto (con $\neg\neg p$ reemplazado por $p$). Es la **FNC canónica**: una cláusula por cada fila falsa, que «prohíbe» esa fila. $\blacksquare$
+**FNC.** Aplicamos lo anterior a $\neg\varphi$: $\neg\varphi \equiv \mu_1 \vee \dots \vee \mu_m$, con cada $\mu_j$ una conjunción de literales. Negando los dos lados y aplicando De Morgan dos veces, $\varphi \equiv \neg\mu_1 \wedge \dots \wedge \neg\mu_m$, y cada $\neg\mu_j = \neg(\ell_1 \wedge \dots \wedge \ell_n) \equiv \bar\ell_1 \vee \dots \vee \bar\ell_n$, donde $\bar\ell$ es el literal opuesto (con $\neg\neg p$ reemplazado por $p$). Es la **FNC canónica**: una cláusula por cada fila falsa, que «prohíbe» esa fila.
 
 ∎
 
@@ -1026,7 +1026,7 @@ una fórmula de tamaño lineal en $n$. Distribuyendo, cada cláusula de la FNC e
 
 **Demostración · [Proposición 2.13](https://aaramirez.github.io/logica-simbolica/02-tablas-y-formas-normales.html#c2-explosion).** Sea $\psi$ una FNC equivalente a $\varphi_n$. Cada cláusula $C$ de $\psi$ cumple $\varphi_n \models C$, porque $\varphi_n \equiv \psi$ y $\psi$ es la conjunción de sus cláusulas. Para cada elección $s = (s_1, \dots, s_n)$ con $s_i \in \{x_i, y_i\}$, sea $\tau_s$ la valuación que hace falsa a $s_i$ y verdadera a la otra variable del par $i$, para cada $i$. Cada par $x_i \wedge y_i$ tiene una variable falsa, así que $\tau_s$ hace falsa a $\varphi_n$ y, por lo tanto, a alguna cláusula $C_s$ de $\psi$.
 
-Afirmamos que si $s \ne s'$, entonces $C_s \ne C_{s'}$. Supongamos que $C_s = C_{s'} = C$ y que $s_i \ne s'_i$, digamos $s_i = x_i$ y $s'_i = y_i$. Una cláusula es falsa en una valuación solo si todos sus literales lo son. $\tau_s$ hace $x_i$ falsa e $y_i$ verdadera; $\tau_{s'}$, al revés. Si $C$ contuviera $x_i$, $\neg x_i$, $y_i$ o $\neg y_i$, ese literal sería verdadero en $\tau_s$ o en $\tau_{s'}$, y $C$ no sería falsa en las dos. Así que $C$ no menciona $x_i$ ni $y_i$. Sea $\tau$ la valuación igual a $\tau_s$ salvo que hace verdaderas a $x_i$ y a $y_i$. Entonces $\tau$ satisface el par $i$, y con él $\varphi_n$; pero coincide con $\tau_s$ en las variables de $C$, así que $C$ es falsa en $\tau$ (lema de coincidencia). Eso contradice $\varphi_n \models C$. Hay $2^n$ elecciones $s$ y cada una tiene su propia cláusula: $\psi$ tiene al menos $2^n$ cláusulas. $\blacksquare$
+Afirmamos que si $s \ne s'$, entonces $C_s \ne C_{s'}$. Supongamos que $C_s = C_{s'} = C$ y que $s_i \ne s'_i$, digamos $s_i = x_i$ y $s'_i = y_i$. Una cláusula es falsa en una valuación solo si todos sus literales lo son. $\tau_s$ hace $x_i$ falsa e $y_i$ verdadera; $\tau_{s'}$, al revés. Si $C$ contuviera $x_i$, $\neg x_i$, $y_i$ o $\neg y_i$, ese literal sería verdadero en $\tau_s$ o en $\tau_{s'}$, y $C$ no sería falsa en las dos. Así que $C$ no menciona $x_i$ ni $y_i$. Sea $\tau$ la valuación igual a $\tau_s$ salvo que hace verdaderas a $x_i$ y a $y_i$. Entonces $\tau$ satisface el par $i$, y con él $\varphi_n$; pero coincide con $\tau_s$ en las variables de $C$, así que $C$ es falsa en $\tau$ (lema de coincidencia). Eso contradice $\varphi_n \models C$. Hay $2^n$ elecciones $s$ y cada una tiene su propia cláusula: $\psi$ tiene al menos $2^n$ cláusulas.
 
 ∎
 
@@ -1059,7 +1059,7 @@ Para una subfórmula $\psi$ escribimos $\hat\psi$ para el literal que la represe
 
 **(1)** Sea $v \models \varphi$. Extendemos $v$ a las variables nuevas con $v(t_\psi) = \bar v(\psi)$. Para $\psi = \alpha \circ \beta$, por la inducción obvia $\bar v(\hat\alpha) = \bar v(\alpha)$ y $\bar v(\hat\beta) = \bar v(\beta)$, así que $v(t_\psi) = \bar v(\alpha \circ \beta) = \bar v(\hat\alpha \circ \hat\beta)$, y las cláusulas de $\psi$ se cumplen. La cláusula $\{t_\varphi\}$ se cumple porque $v(t_\varphi) = \bar v(\varphi) = 1$.
 
-**(2)** Sea $w \models T(\varphi)$. Demostramos por inducción estructural sobre las subfórmulas $\psi$ de $\varphi$ que $\bar w(\hat\psi) = \bar w(\psi)$. Para las atómicas es trivial. Para $\psi = \alpha \circ \beta$, las cláusulas de $\psi$ dan $w(t_\psi) = \bar w(\hat\alpha \circ \hat\beta)$, y por la hipótesis inductiva esto es $\bar w(\alpha \circ \beta) = \bar w(\psi)$. Igual para $\neg$. Con $\psi = \varphi$ y la cláusula $\{t_\varphi\}$, $\bar w(\varphi) = w(t_\varphi) = 1$. $\blacksquare$
+**(2)** Sea $w \models T(\varphi)$. Demostramos por inducción estructural sobre las subfórmulas $\psi$ de $\varphi$ que $\bar w(\hat\psi) = \bar w(\psi)$. Para las atómicas es trivial. Para $\psi = \alpha \circ \beta$, las cláusulas de $\psi$ dan $w(t_\psi) = \bar w(\hat\alpha \circ \hat\beta)$, y por la hipótesis inductiva esto es $\bar w(\alpha \circ \beta) = \bar w(\psi)$. Igual para $\neg$. Con $\psi = \varphi$ y la cláusula $\{t_\varphi\}$, $\bar w(\varphi) = w(t_\varphi) = 1$.
 
 ∎
 
@@ -1343,7 +1343,7 @@ Ahora podemos ver por qué las reglas son correctas. Una regla es **correcta** s
 
 **Teorema 3.5** (corrección de la deducción natural). Si $\Gamma \vdash \varphi$ en NK, entonces $\Gamma \models \varphi$.
 
-**Demostración · [Teorema 3.5](https://aaramirez.github.io/logica-simbolica/03-deduccion-natural.html#c3-correccion).** Por inducción sobre la altura de la derivación demostramos: si $\mathcal D$ deriva $\varphi$ con supuestos abiertos en $\Delta$, entonces $\Delta \models \varphi$. **Hoja**: $\mathcal D$ es el supuesto $\varphi$, y $\{\varphi\} \models \varphi$. **Regla**: miramos la última. ${\wedge}\mathrm{I}$: si $\Delta_1 \models \varphi$ y $\Delta_2 \models \psi$, toda valuación que satisface $\Delta_1 \cup \Delta_2$ satisface las dos, y por la tabla, $\varphi \wedge \psi$. ${\to}\mathrm{I}$: la subderivación da $\Delta \cup \{\varphi\} \models \psi$, y por el teorema de deducción semántica del capítulo 2, $\Delta \models \varphi \to \psi$. ${\to}\mathrm{E}$: si $v$ satisface $\Delta$, satisface $\varphi$ y $\varphi \to \psi$, y la tabla obliga $\psi$. ${\vee}\mathrm{E}$: si $v$ satisface $\Delta$ y $\varphi \vee \psi$, satisface $\varphi$ o $\psi$; en el primer caso satisface $\Delta \cup \{\varphi\}$ y por la hipótesis inductiva, $\chi$; el segundo es igual. ${\neg}\mathrm{I}$: si $\Delta \cup \{\varphi\} \models \bot$, ninguna valuación satisface $\Delta$ y $\varphi$ a la vez, así que las que satisfacen $\Delta$ dan $\varphi = 0$ y $\neg\varphi = 1$. ${\neg}\mathrm{E}$: una valuación que satisficiera $\Delta$ satisfaría $\varphi$ y $\neg\varphi$, lo que es imposible; así que nada satisface $\Delta$ y $\Delta \models \bot$ se cumple. ${\bot}\mathrm{E}$: si $\Delta \models \bot$, ninguna valuación satisface $\Delta$ y $\Delta \models \varphi$ vale sin condiciones. RAA: si $\Delta \cup \{\neg\varphi\} \models \bot$, toda $v$ que satisface $\Delta$ da $\neg\varphi = 0$, es decir, $\varphi = 1$. Las reglas ${\vee}\mathrm{I}$, ${\wedge}\mathrm{E}$ y las del bicondicional se comprueban igual con sus tablas. $\blacksquare$
+**Demostración · [Teorema 3.5](https://aaramirez.github.io/logica-simbolica/03-deduccion-natural.html#c3-correccion).** Por inducción sobre la altura de la derivación demostramos: si $\mathcal D$ deriva $\varphi$ con supuestos abiertos en $\Delta$, entonces $\Delta \models \varphi$. **Hoja**: $\mathcal D$ es el supuesto $\varphi$, y $\{\varphi\} \models \varphi$. **Regla**: miramos la última. ${\wedge}\mathrm{I}$: si $\Delta_1 \models \varphi$ y $\Delta_2 \models \psi$, toda valuación que satisface $\Delta_1 \cup \Delta_2$ satisface las dos, y por la tabla, $\varphi \wedge \psi$. ${\to}\mathrm{I}$: la subderivación da $\Delta \cup \{\varphi\} \models \psi$, y por el teorema de deducción semántica del capítulo 2, $\Delta \models \varphi \to \psi$. ${\to}\mathrm{E}$: si $v$ satisface $\Delta$, satisface $\varphi$ y $\varphi \to \psi$, y la tabla obliga $\psi$. ${\vee}\mathrm{E}$: si $v$ satisface $\Delta$ y $\varphi \vee \psi$, satisface $\varphi$ o $\psi$; en el primer caso satisface $\Delta \cup \{\varphi\}$ y por la hipótesis inductiva, $\chi$; el segundo es igual. ${\neg}\mathrm{I}$: si $\Delta \cup \{\varphi\} \models \bot$, ninguna valuación satisface $\Delta$ y $\varphi$ a la vez, así que las que satisfacen $\Delta$ dan $\varphi = 0$ y $\neg\varphi = 1$. ${\neg}\mathrm{E}$: una valuación que satisficiera $\Delta$ satisfaría $\varphi$ y $\neg\varphi$, lo que es imposible; así que nada satisface $\Delta$ y $\Delta \models \bot$ se cumple. ${\bot}\mathrm{E}$: si $\Delta \models \bot$, ninguna valuación satisface $\Delta$ y $\Delta \models \varphi$ vale sin condiciones. RAA: si $\Delta \cup \{\neg\varphi\} \models \bot$, toda $v$ que satisface $\Delta$ da $\neg\varphi = 0$, es decir, $\varphi = 1$. Las reglas ${\vee}\mathrm{I}$, ${\wedge}\mathrm{E}$ y las del bicondicional se comprueban igual con sus tablas.
 
 ∎
 
@@ -1427,7 +1427,7 @@ La regla RAA y la ley del tercero excluido, $\varphi \vee \neg\varphi$, son dos 
 | 7 | │ $\bot$ | ${\neg}\mathrm{E}$ 6, 1 |
 | 8 | $p \vee \neg p$ | RAA 1–7 |
 
-Solo la última línea usa RAA. Las líneas 1 a 7 son intuicionistas y demuestran, con ${\neg}\mathrm{I}$ en lugar de RAA, que $\vdash_{NJ} \neg\neg(p \vee \neg p)$. $\blacksquare$
+Solo la última línea usa RAA. Las líneas 1 a 7 son intuicionistas y demuestran, con ${\neg}\mathrm{I}$ en lugar de RAA, que $\vdash_{NJ} \neg\neg(p \vee \neg p)$.
 
 ∎
 
@@ -1437,7 +1437,7 @@ Un ejemplo clásico muestra la diferencia. **Existen irracionales $x$ e $y$ tale
 
 **Proposición 3.7** (tres formas del razonamiento clásico). En NJ, cada uno de estos principios permite derivar los otros dos: el tercero excluido $\varphi \vee \neg\varphi$; la eliminación de la doble negación $\neg\neg\varphi \to \varphi$; y la regla RAA. Agregar cualquiera de ellos a NJ da NK.
 
-**Demostración · [Proposición 3.7](https://aaramirez.github.io/logica-simbolica/03-deduccion-natural.html#c3-equiv-clasicas).** **RAA da la doble negación**: es el ejemplo [Ejemplo 3.4](https://aaramirez.github.io/logica-simbolica/03-deduccion-natural.html#c3-ej-dne) seguido de ${\to}\mathrm{I}$. **La doble negación da el tercero excluido**: por [Proposición 3.6](https://aaramirez.github.io/logica-simbolica/03-deduccion-natural.html#c3-tnd), NJ deriva $\neg\neg(\varphi \vee \neg\varphi)$, y la doble negación da $\varphi \vee \neg\varphi$. **El tercero excluido da RAA**: supongamos una derivación de $\bot$ desde $\neg\varphi$. Hacemos ${\vee}\mathrm{E}$ sobre $\varphi \vee \neg\varphi$: en el caso $\varphi$ ya terminamos; en el caso $\neg\varphi$, la derivación da $\bot$ y ${\bot}\mathrm{E}$ da $\varphi$. En los dos casos se obtiene $\varphi$, con el supuesto $\neg\varphi$ descargado, que es lo que hace RAA. $\blacksquare$
+**Demostración · [Proposición 3.7](https://aaramirez.github.io/logica-simbolica/03-deduccion-natural.html#c3-equiv-clasicas).** **RAA da la doble negación**: es el ejemplo [Ejemplo 3.4](https://aaramirez.github.io/logica-simbolica/03-deduccion-natural.html#c3-ej-dne) seguido de ${\to}\mathrm{I}$. **La doble negación da el tercero excluido**: por [Proposición 3.6](https://aaramirez.github.io/logica-simbolica/03-deduccion-natural.html#c3-tnd), NJ deriva $\neg\neg(\varphi \vee \neg\varphi)$, y la doble negación da $\varphi \vee \neg\varphi$. **El tercero excluido da RAA**: supongamos una derivación de $\bot$ desde $\neg\varphi$. Hacemos ${\vee}\mathrm{E}$ sobre $\varphi \vee \neg\varphi$: en el caso $\varphi$ ya terminamos; en el caso $\neg\varphi$, la derivación da $\bot$ y ${\bot}\mathrm{E}$ da $\varphi$. En los dos casos se obtiene $\varphi$, con el supuesto $\neg\varphi$ descargado, que es lo que hace RAA.
 
 ∎
 
@@ -1483,7 +1483,7 @@ La idea de la demostración: cada regla **conserva la validez en las dos direcci
 
 **Inversión.** Para cada regla, una valuación $v$ **falsifica** la conclusión (satisface todo $\Gamma$ y nada de $\Delta$) si y solo si falsifica alguna premisa. Lo comprobamos para tres reglas; las demás son iguales. ${\mathrm R}{\to}$: $v$ falsifica $\Gamma \Rightarrow \Delta, \varphi \to \psi$ si y solo si satisface $\Gamma$, ninguna de $\Delta$ y $\varphi \to \psi$ es falsa, es decir, $\varphi = 1$ y $\psi = 0$; eso es falsificar $\varphi, \Gamma \Rightarrow \Delta, \psi$. ${\mathrm L}{\to}$: $v$ falsifica $\varphi \to \psi, \Gamma \Rightarrow \Delta$ si y solo si falsifica $\Gamma \Rightarrow \Delta$ en lo demás y $\varphi \to \psi = 1$, es decir, $\varphi = 0$ (falsifica la premisa izquierda $\Gamma \Rightarrow \Delta, \varphi$) o $\psi = 1$ (falsifica la derecha $\psi, \Gamma \Rightarrow \Delta$). ${\mathrm R}\wedge$: $\varphi \wedge \psi = 0$ si y solo si $\varphi = 0$ o $\psi = 0$, una por premisa. Como «válido» es «nadie lo falsifica», la conclusión es válida si y solo si todas las premisas lo son.
 
-**(2) y (3).** Por inversión, aplicada a lo largo de cada rama, una valuación falsifica la raíz si y solo si falsifica alguna hoja. Una hoja tiene solo variables (y quizás $\bot$). Si es un axioma (una variable a los dos lados) o tiene $\bot$ a la izquierda, nadie la falsifica. Si no, la valuación $v$ que da 1 a las variables de su izquierda y 0 a las demás la falsifica: satisface todo lo de la izquierda, y ninguna variable de la derecha está a la izquierda, así que todas valen 0. Por lo tanto, la raíz es válida si y solo si todas las hojas son axiomas, y si alguna no lo es, su $v$ falsifica la raíz. Por último, si todas las hojas son axiomas, el árbol de búsqueda **es** una derivación en G3cp, y toda derivación es correcta porque cada regla conserva la validez. $\blacksquare$
+**(2) y (3).** Por inversión, aplicada a lo largo de cada rama, una valuación falsifica la raíz si y solo si falsifica alguna hoja. Una hoja tiene solo variables (y quizás $\bot$). Si es un axioma (una variable a los dos lados) o tiene $\bot$ a la izquierda, nadie la falsifica. Si no, la valuación $v$ que da 1 a las variables de su izquierda y 0 a las demás la falsifica: satisface todo lo de la izquierda, y ninguna variable de la derecha está a la izquierda, así que todas valen 0. Por lo tanto, la raíz es válida si y solo si todas las hojas son axiomas, y si alguna no lo es, su $v$ falsifica la raíz. Por último, si todas las hojas son axiomas, el árbol de búsqueda **es** una derivación en G3cp, y toda derivación es correcta porque cada regla conserva la validez.
 
 ∎
 
@@ -1628,7 +1628,7 @@ La herramienta que hace usables los sistemas de Hilbert es un metateorema que re
 
 **$\psi_i$ sale por MP** de $\psi_j$ y $\psi_k = \psi_j \to \psi_i$, con $j, k < i$. Por la hipótesis inductiva, $\Gamma \vdash_H \varphi \to \psi_j$ y $\Gamma \vdash_H \varphi \to (\psi_j \to \psi_i)$. El axioma A2 da $(\varphi \to (\psi_j \to \psi_i)) \to ((\varphi \to \psi_j) \to (\varphi \to \psi_i))$; MP con la segunda da $(\varphi \to \psi_j) \to (\varphi \to \psi_i)$, y MP con la primera, $\varphi \to \psi_i$.
 
-Con $i = n$ se obtiene $\Gamma \vdash_H \varphi \to \psi$. $\blacksquare$
+Con $i = n$ se obtiene $\Gamma \vdash_H \varphi \to \psi$.
 
 ∎
 
@@ -1912,7 +1912,7 @@ $$
 
 **Proposición 4.7** (la solución no cambia). Si el dominio es $\{\text{Alma},\text{Benito},\text{Celia}\}$, con los tres distintos, el conjunto de fórmulas anterior se cumple si y solo si Alma y Celia son caballeros y Benito es bribón.
 
-**Demostración · [Proposición 4.7](https://aaramirez.github.io/logica-simbolica/04-predicados-y-cuantificadores.html#pc-mirador).** Supongamos que Alma es bribona. Entonces su dicho es falso: ningún vecino de la estación es bribón, y en particular ella no lo es, contradicción. Así, Alma es caballero, y su dicho es verdadero: hay al menos un bribón en la estación. Benito acusa a Alma, que es caballero, así que por (A) $\mathrm{Cab}(\mathsf{benito})\leftrightarrow\neg\mathrm{Cab}(\mathsf{alma})$ da que Benito es bribón. Celia acusa a Benito, que es bribón, y por (A) Celia es caballero. Recíprocamente, con Alma y Celia caballeros y Benito bribón, el dicho de Alma es verdadero (Benito es el bribón), la acusación de Benito es falsa y la de Celia, verdadera, de modo que (A) se cumple para los dos pares de $\mathrm{Acusa}$. $\square$
+**Demostración · [Proposición 4.7](https://aaramirez.github.io/logica-simbolica/04-predicados-y-cuantificadores.html#pc-mirador).** Supongamos que Alma es bribona. Entonces su dicho es falso: ningún vecino de la estación es bribón, y en particular ella no lo es, contradicción. Así, Alma es caballero, y su dicho es verdadero: hay al menos un bribón en la estación. Benito acusa a Alma, que es caballero, así que por (A) $\mathrm{Cab}(\mathsf{benito})\leftrightarrow\neg\mathrm{Cab}(\mathsf{alma})$ da que Benito es bribón. Celia acusa a Benito, que es bribón, y por (A) Celia es caballero. Recíprocamente, con Alma y Celia caballeros y Benito bribón, el dicho de Alma es verdadero (Benito es el bribón), la acusación de Benito es falsa y la de Celia, verdadera, de modo que (A) se cumple para los dos pares de $\mathrm{Acusa}$.
 
 ∎
 
@@ -1924,7 +1924,7 @@ $$
 
 **Proposición 4.8** (la ronda de la junta). En una ronda de $n\ge2$ vecinos en la que cada uno acusa al de su derecha, el acertijo tiene exactamente 2 soluciones si $n$ es par y ninguna si $n$ es impar.
 
-**Demostración · [Proposición 4.8](https://aaramirez.github.io/logica-simbolica/04-predicados-y-cuantificadores.html#pc-ronda).** Numeremos los vecinos $0,1,\dots,n-1$ en el sentido de la ronda, de modo que $\mathrm{der}(i)=i+1$ módulo $n$. La fórmula dice que vecinos consecutivos tienen tipos opuestos, así que el tipo del vecino $0$ determina todos los demás: el vecino $i$ tiene el tipo del $0$ si $i$ es par y el opuesto si $i$ es impar. Falta cerrar la ronda: el vecino $n-1$ acusa al $0$, y debe tener el tipo opuesto al del $0$, es decir, $n-1$ debe ser impar. Si $n$ es par, se cumple, y hay dos soluciones (el vecino $0$ caballero o bribón). Si $n$ es impar, $n-1$ es par, el vecino $n-1$ tiene el mismo tipo que el $0$, y la acusación de cierre es imposible: no hay solución. $\square$
+**Demostración · [Proposición 4.8](https://aaramirez.github.io/logica-simbolica/04-predicados-y-cuantificadores.html#pc-ronda).** Numeremos los vecinos $0,1,\dots,n-1$ en el sentido de la ronda, de modo que $\mathrm{der}(i)=i+1$ módulo $n$. La fórmula dice que vecinos consecutivos tienen tipos opuestos, así que el tipo del vecino $0$ determina todos los demás: el vecino $i$ tiene el tipo del $0$ si $i$ es par y el opuesto si $i$ es impar. Falta cerrar la ronda: el vecino $n-1$ acusa al $0$, y debe tener el tipo opuesto al del $0$, es decir, $n-1$ debe ser impar. Si $n$ es par, se cumple, y hay dos soluciones (el vecino $0$ caballero o bribón). Si $n$ es impar, $n-1$ es par, el vecino $n-1$ tiene el mismo tipo que el $0$, y la acusación de cierre es imposible: no hay solución.
 
 ∎
 
@@ -2048,7 +2048,7 @@ Un ejemplo muestra para qué sirven las condiciones. Sin la condición de $\fora
 3. $\quad R(u,v)$ — $\forall\mathrm{E}$ en 2, con $v$ nueva.
 4. $\quad\exists x\,R(x,v)$ — $\exists\mathrm{I}$ en 3, con $t=u$.
 5. $\quad\forall y\,\exists x\,R(x,y)$ — $\forall\mathrm{I}$ en 4. La variable $v$ no aparece en el supuesto abierto 2 ni en la premisa 1.
-6. $\forall y\,\exists x\,R(x,y)$ — $\exists\mathrm{E}$ en 1 y 2–5. La variable $u$ no aparece en 1 ni en la conclusión. $\square$
+6. $\forall y\,\exists x\,R(x,y)$ — $\exists\mathrm{E}$ en 1 y 2–5. La variable $u$ no aparece en 1 ni en la conclusión.
 
 ∎
 
@@ -2060,7 +2060,7 @@ El recíproco no se puede demostrar, y el intento muestra dónde falla. Partiend
 
 *Segunda.* Supongamos $\forall x\,\neg\varphi$ y, para $\neg\mathrm{I}$, $\exists x\,\varphi$. Por $\exists\mathrm{E}$, con un testigo $y$ nuevo, suponemos $\varphi[y/x]$; por $\forall\mathrm{E}$, $\neg\varphi[y/x]$; de las dos, $\bot$, que no contiene $y$ y sale de la caja. Así, $\exists x\,\varphi$ lleva a $\bot$ y se concluye $\neg\exists x\,\varphi$.
 
-*Tercera.* Supongamos $\neg\forall x\,\varphi$ y, por reducción al absurdo, $\neg\exists x\,\neg\varphi$. Por la primera parte aplicada a $\neg\varphi$, $\forall x\,\neg\neg\varphi$. Para $y$ nueva, $\forall\mathrm{E}$ da $\neg\neg\varphi[y/x]$ y la doble negación, $\varphi[y/x]$; por $\forall\mathrm{I}$, $\forall x\,\varphi$, que contradice la premisa. La reducción al absurdo concluye $\exists x\,\neg\varphi$. $\square$
+*Tercera.* Supongamos $\neg\forall x\,\varphi$ y, por reducción al absurdo, $\neg\exists x\,\neg\varphi$. Por la primera parte aplicada a $\neg\varphi$, $\forall x\,\neg\neg\varphi$. Para $y$ nueva, $\forall\mathrm{E}$ da $\neg\neg\varphi[y/x]$ y la doble negación, $\varphi[y/x]$; por $\forall\mathrm{I}$, $\forall x\,\varphi$, que contradice la premisa. La reducción al absurdo concluye $\exists x\,\neg\varphi$.
 
 ∎
 
@@ -2235,7 +2235,7 @@ Dos lemas sostienen todo lo que sigue. El primero dice que la asignación solo i
 
 **Lema 5.4** (lema de coincidencia). Si $s$ y $s'$ coinciden en las variables libres de $\varphi$, entonces $\mathcal M\models\varphi[s]$ si y solo si $\mathcal M\models\varphi[s']$. En particular, si $\varphi$ es un enunciado, su verdad no depende de la asignación, y se escribe $\mathcal M\models\varphi$.
 
-**Demostración · [Lema 5.4](https://aaramirez.github.io/logica-simbolica/05-modelos.html#mo-coincidencia).** Primero, por inducción sobre términos: si $s$ y $s'$ coinciden en las variables de $t$, entonces $t^{\mathcal M}[s]=t^{\mathcal M}[s']$; es inmediato en variables y constantes, y en $f(t_1,\dots,t_n)$ sale de la hipótesis inductiva. Luego, por inducción sobre $\varphi$. En las atómicas, las variables libres son las de sus términos, que tienen el mismo valor bajo $s$ y $s'$. Los conectivos pasan directamente de la hipótesis inductiva. Para $\forall x\,\varphi$: las variables libres de $\varphi$ están en $\mathrm{VL}(\forall x\,\varphi)\cup\{x\}$. Para cada $d\in M$, las asignaciones $s[x\mapsto d]$ y $s'[x\mapsto d]$ coinciden en ese conjunto: en $x$ valen $d$ y en el resto coinciden por hipótesis. Por la hipótesis inductiva, $\mathcal M\models\varphi[s[x\mapsto d]]$ si y solo si $\mathcal M\models\varphi[s'[x\mapsto d]]$, y eso vale para todo $d$. El caso de $\exists$ es igual. $\square$
+**Demostración · [Lema 5.4](https://aaramirez.github.io/logica-simbolica/05-modelos.html#mo-coincidencia).** Primero, por inducción sobre términos: si $s$ y $s'$ coinciden en las variables de $t$, entonces $t^{\mathcal M}[s]=t^{\mathcal M}[s']$; es inmediato en variables y constantes, y en $f(t_1,\dots,t_n)$ sale de la hipótesis inductiva. Luego, por inducción sobre $\varphi$. En las atómicas, las variables libres son las de sus términos, que tienen el mismo valor bajo $s$ y $s'$. Los conectivos pasan directamente de la hipótesis inductiva. Para $\forall x\,\varphi$: las variables libres de $\varphi$ están en $\mathrm{VL}(\forall x\,\varphi)\cup\{x\}$. Para cada $d\in M$, las asignaciones $s[x\mapsto d]$ y $s'[x\mapsto d]$ coinciden en ese conjunto: en $x$ valen $d$ y en el resto coinciden por hipótesis. Por la hipótesis inductiva, $\mathcal M\models\varphi[s[x\mapsto d]]$ si y solo si $\mathcal M\models\varphi[s'[x\mapsto d]]$, y eso vale para todo $d$. El caso de $\exists$ es igual.
 
 ∎
 
@@ -2243,7 +2243,7 @@ El segundo justifica la sustitución sin captura del capítulo 4: sustituir en l
 
 **Lema 5.5** (lema de sustitución). Si $t$ está libre para $x$ en $\varphi$, entonces $\mathcal M\models\varphi[t/x]\,[s]$ si y solo si $\mathcal M\models\varphi\,[s[x\mapsto t^{\mathcal M}[s]]]$.
 
-**Demostración · [Lema 5.5](https://aaramirez.github.io/logica-simbolica/05-modelos.html#mo-sustitucion).** Sea $d=t^{\mathcal M}[s]$. Para términos, $u[t/x]^{\mathcal M}[s]=u^{\mathcal M}[s[x\mapsto d]]$, por inducción sobre $u$: si $u=x$ ambos lados valen $d$, y si $u$ es otra variable o una constante, la sustitución no lo toca. Para fórmulas, por inducción; el único caso con contenido es $\forall y\,\psi$ con $y\neq x$. Como $t$ está libre para $x$, o bien $x$ no está libre en $\psi$ (y la sustitución no cambia nada; se concluye por el [Lema 5.4](https://aaramirez.github.io/logica-simbolica/05-modelos.html#mo-coincidencia)), o bien $y$ no aparece en $t$. En el segundo caso, para cada $e\in M$, el valor de $t$ bajo $s[y\mapsto e]$ sigue siendo $d$, por el [Lema 5.4](https://aaramirez.github.io/logica-simbolica/05-modelos.html#mo-coincidencia) aplicado a términos, y la hipótesis inductiva da que $\mathcal M\models\psi[t/x]\,[s[y\mapsto e]]$ equivale a $\mathcal M\models\psi\,[s[y\mapsto e][x\mapsto d]]$. Como $x\neq y$, esa asignación es $s[x\mapsto d][y\mapsto e]$, y cuantificando sobre $e$ queda el resultado. $\square$
+**Demostración · [Lema 5.5](https://aaramirez.github.io/logica-simbolica/05-modelos.html#mo-sustitucion).** Sea $d=t^{\mathcal M}[s]$. Para términos, $u[t/x]^{\mathcal M}[s]=u^{\mathcal M}[s[x\mapsto d]]$, por inducción sobre $u$: si $u=x$ ambos lados valen $d$, y si $u$ es otra variable o una constante, la sustitución no lo toca. Para fórmulas, por inducción; el único caso con contenido es $\forall y\,\psi$ con $y\neq x$. Como $t$ está libre para $x$, o bien $x$ no está libre en $\psi$ (y la sustitución no cambia nada; se concluye por el [Lema 5.4](https://aaramirez.github.io/logica-simbolica/05-modelos.html#mo-coincidencia)), o bien $y$ no aparece en $t$. En el segundo caso, para cada $e\in M$, el valor de $t$ bajo $s[y\mapsto e]$ sigue siendo $d$, por el [Lema 5.4](https://aaramirez.github.io/logica-simbolica/05-modelos.html#mo-coincidencia) aplicado a términos, y la hipótesis inductiva da que $\mathcal M\models\psi[t/x]\,[s[y\mapsto e]]$ equivale a $\mathcal M\models\psi\,[s[y\mapsto e][x\mapsto d]]$. Como $x\neq y$, esa asignación es $s[x\mapsto d][y\mapsto e]$, y cuantificando sobre $e$ queda el resultado.
 
 ∎
 
@@ -2274,7 +2274,7 @@ Son válidas, por ejemplo, $\forall x\,\mathrm{Cab}(x)\to\mathrm{Cab}(\mathsf{al
 2. $\Gamma\models\varphi$ si y solo si $\Gamma\cup\{\neg\varphi\}$ es insatisfacible;
 3. si $\Gamma=\{\gamma_1,\dots,\gamma_n\}$ es finito, $\Gamma\models\varphi$ si y solo si $\models(\gamma_1\wedge\dots\wedge\gamma_n)\to\varphi$.
 
-**Demostración · [Proposición 5.7](https://aaramirez.github.io/logica-simbolica/05-modelos.html#mo-reduccion).** (2) Si $\Gamma\models\varphi$ y $\mathcal M\models\Gamma$, entonces $\mathcal M\models\varphi$, así que $\mathcal M\not\models\neg\varphi$: ningún modelo de $\Gamma$ satisface $\neg\varphi$. Recíprocamente, si $\Gamma\cup\{\neg\varphi\}$ no tiene modelos, todo modelo de $\Gamma$ falla en $\neg\varphi$, es decir, satisface $\varphi$. (1) es el caso $\Gamma=\varnothing$. (3) Por la definición de Tarski, $\mathcal M\models(\gamma_1\wedge\dots\wedge\gamma_n)\to\varphi$ si y solo si $\mathcal M$ no satisface todas las $\gamma_i$ o satisface $\varphi$; que eso ocurra en toda $\mathcal M$ es $\Gamma\models\varphi$. $\square$
+**Demostración · [Proposición 5.7](https://aaramirez.github.io/logica-simbolica/05-modelos.html#mo-reduccion).** (2) Si $\Gamma\models\varphi$ y $\mathcal M\models\Gamma$, entonces $\mathcal M\models\varphi$, así que $\mathcal M\not\models\neg\varphi$: ningún modelo de $\Gamma$ satisface $\neg\varphi$. Recíprocamente, si $\Gamma\cup\{\neg\varphi\}$ no tiene modelos, todo modelo de $\Gamma$ falla en $\neg\varphi$, es decir, satisface $\varphi$. (1) es el caso $\Gamma=\varnothing$. (3) Por la definición de Tarski, $\mathcal M\models(\gamma_1\wedge\dots\wedge\gamma_n)\to\varphi$ si y solo si $\mathcal M$ no satisface todas las $\gamma_i$ o satisface $\varphi$; que eso ocurra en toda $\mathcal M$ es $\Gamma\models\varphi$.
 
 ∎
 
@@ -2363,7 +2363,7 @@ $$
 
 es satisfacible, pero no tiene ningún modelo finito.
 
-**Demostración · [Proposición 5.11](https://aaramirez.github.io/logica-simbolica/05-modelos.html#mo-solo-infinitos).** $\mathbb N$ con $R$ interpretada como $<$ es un modelo: $<$ es irreflexiva y transitiva, y cada $n$ cumple $n<n+1$. Supongamos ahora un modelo $\mathcal M$ con dominio finito de $k$ elementos. Partiendo de cualquier $d_0$, el tercer axioma da $d_1$ con $R(d_0,d_1)$, luego $d_2$ con $R(d_1,d_2)$, y así hasta $d_k$. Son $k+1$ elementos en un dominio de $k$, así que por el principio del palomar hay $i<j$ con $d_i=d_j$. Por transitividad, aplicada a la cadena $d_i,d_{i+1},\dots,d_j$, vale $R(d_i,d_j)$, es decir, $R(d_i,d_i)$, contra el primer axioma. $\square$
+**Demostración · [Proposición 5.11](https://aaramirez.github.io/logica-simbolica/05-modelos.html#mo-solo-infinitos).** $\mathbb N$ con $R$ interpretada como $<$ es un modelo: $<$ es irreflexiva y transitiva, y cada $n$ cumple $n<n+1$. Supongamos ahora un modelo $\mathcal M$ con dominio finito de $k$ elementos. Partiendo de cualquier $d_0$, el tercer axioma da $d_1$ con $R(d_0,d_1)$, luego $d_2$ con $R(d_1,d_2)$, y así hasta $d_k$. Son $k+1$ elementos en un dominio de $k$, así que por el principio del palomar hay $i<j$ con $d_i=d_j$. Por transitividad, aplicada a la cadena $d_i,d_{i+1},\dots,d_j$, vale $R(d_i,d_j)$, es decir, $R(d_i,d_i)$, contra el primer axioma.
 
 ∎
 
@@ -2601,7 +2601,7 @@ La **corrección** (*soundness*) se demuestra por inducción sobre la derivació
 
 *$\forall\mathrm{I}$.* Por hipótesis inductiva, $\Gamma'\models\varphi[y/x]$, donde $\Gamma'\subseteq\Gamma$ son los supuestos abiertos y $y$ no es libre en $\Gamma'$ ni en $\forall x\,\varphi$. Sea $(\mathcal M,s)$ que satisface $\Gamma'$ y sea $d\in M$. Como $y$ no es libre en $\Gamma'$, por el lema de coincidencia $s[y\mapsto d]$ también satisface $\Gamma'$, así que $\mathcal M\models\varphi[y/x]\,[s[y\mapsto d]]$. Por el lema de sustitución, $\mathcal M\models\varphi\,[s[y\mapsto d][x\mapsto d]]$, y como $y$ no es libre en $\forall x\,\varphi$, por coincidencia, $\mathcal M\models\varphi[s[x\mapsto d]]$. Valiendo para todo $d$, $\mathcal M\models\forall x\,\varphi\,[s]$.
 
-*$\exists\mathrm{E}$.* Tenemos $\Gamma\models\exists x\,\varphi$ y $\Gamma\cup\{\varphi[y/x]\}\models\chi$, con $y$ no libre en $\Gamma$, en $\exists x\,\varphi$ ni en $\chi$. Sea $(\mathcal M,s)$ que satisface $\Gamma$. Hay un testigo $d$ con $\mathcal M\models\varphi[s[x\mapsto d]]$. La asignación $s'=s[y\mapsto d]$ satisface $\Gamma$ (coincidencia) y $\varphi[y/x]$ (sustitución, más coincidencia porque $y$ no es libre en $\exists x\,\varphi$). Por hipótesis, $\mathcal M\models\chi[s']$, y como $y$ no es libre en $\chi$, $\mathcal M\models\chi[s]$. $\square$
+*$\exists\mathrm{E}$.* Tenemos $\Gamma\models\exists x\,\varphi$ y $\Gamma\cup\{\varphi[y/x]\}\models\chi$, con $y$ no libre en $\Gamma$, en $\exists x\,\varphi$ ni en $\chi$. Sea $(\mathcal M,s)$ que satisface $\Gamma$. Hay un testigo $d$ con $\mathcal M\models\varphi[s[x\mapsto d]]$. La asignación $s'=s[y\mapsto d]$ satisface $\Gamma$ (coincidencia) y $\varphi[y/x]$ (sustitución, más coincidencia porque $y$ no es libre en $\exists x\,\varphi$). Por hipótesis, $\mathcal M\models\chi[s']$, y como $y$ no es libre en $\chi$, $\mathcal M\models\chi[s]$.
 
 ∎
 
@@ -2621,7 +2621,7 @@ Las dos formas son equivalentes: si $\Gamma\not\vdash\varphi$, entonces $\Gamma\
 
 **Lema 6.3** (agregar un testigo conserva la consistencia). Si $\Gamma$ es consistente y $c$ es una constante que no aparece en $\Gamma$ ni en $\varphi$, entonces $\Gamma\cup\{\exists x\,\varphi\to\varphi[c/x]\}$ es consistente.
 
-**Demostración · [Lema 6.3](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-testigo).** Supongamos que $\Gamma\cup\{\exists x\,\varphi\to\varphi[c/x]\}\vdash\bot$. Por reducción al absurdo, $\Gamma\vdash\neg(\exists x\,\varphi\to\varphi[c/x])$, y de ahí, por reglas proposicionales, $\Gamma\vdash\exists x\,\varphi$ y $\Gamma\vdash\neg\varphi[c/x]$. Como $c$ no aparece en $\Gamma$, en la derivación de $\neg\varphi[c/x]$ podemos cambiar $c$ por una variable $y$ que no aparezca en ella, y sigue siendo una derivación correcta desde $\Gamma$: $\Gamma\vdash\neg\varphi[y/x]$. Como $y$ no es libre en $\Gamma$, $\forall\mathrm{I}$ da $\Gamma\vdash\forall y\,\neg\varphi[y/x]$, y por De Morgan para cuantificadores (capítulo 4), $\Gamma\vdash\neg\exists x\,\varphi$. Junto con $\Gamma\vdash\exists x\,\varphi$, $\Gamma\vdash\bot$: contradicción. $\square$
+**Demostración · [Lema 6.3](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-testigo).** Supongamos que $\Gamma\cup\{\exists x\,\varphi\to\varphi[c/x]\}\vdash\bot$. Por reducción al absurdo, $\Gamma\vdash\neg(\exists x\,\varphi\to\varphi[c/x])$, y de ahí, por reglas proposicionales, $\Gamma\vdash\exists x\,\varphi$ y $\Gamma\vdash\neg\varphi[c/x]$. Como $c$ no aparece en $\Gamma$, en la derivación de $\neg\varphi[c/x]$ podemos cambiar $c$ por una variable $y$ que no aparezca en ella, y sigue siendo una derivación correcta desde $\Gamma$: $\Gamma\vdash\neg\varphi[y/x]$. Como $y$ no es libre en $\Gamma$, $\forall\mathrm{I}$ da $\Gamma\vdash\forall y\,\neg\varphi[y/x]$, y por De Morgan para cuantificadores (capítulo 4), $\Gamma\vdash\neg\exists x\,\varphi$. Junto con $\Gamma\vdash\exists x\,\varphi$, $\Gamma\vdash\bot$: contradicción.
 
 ∎
 
@@ -2631,7 +2631,7 @@ Agregar constantes crea enunciados existenciales nuevos que también necesitan t
 
 **Lema 6.4** (lema de Lindenbaum). Todo conjunto consistente $\Gamma_H$ de enunciados de una signatura numerable está contenido en un conjunto $\Delta$ consistente y **maximal**: para cada enunciado $\psi$, $\psi\in\Delta$ o $\neg\psi\in\Delta$.
 
-**Demostración · [Lema 6.4](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-lindenbaum).** Como la signatura es numerable, los enunciados se pueden listar: $\psi_0,\psi_1,\psi_2,\dots$ Sea $\Delta_0=\Gamma_H$ y $\Delta_{n+1}=\Delta_n\cup\{\psi_n\}$ si eso es consistente, o $\Delta_n\cup\{\neg\psi_n\}$ si no. Cada $\Delta_n$ es consistente: si $\Delta_n\cup\{\psi_n\}$ y $\Delta_n\cup\{\neg\psi_n\}$ fueran ambos inconsistentes, tendríamos $\Delta_n\vdash\neg\psi_n$ y $\Delta_n\vdash\neg\neg\psi_n$, y $\Delta_n$ sería inconsistente. Sea $\Delta=\bigcup_n\Delta_n$. Es maximal por construcción. Es consistente porque una derivación de $\bot$ usa un número finito de supuestos, todos en algún $\Delta_n$. $\square$
+**Demostración · [Lema 6.4](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-lindenbaum).** Como la signatura es numerable, los enunciados se pueden listar: $\psi_0,\psi_1,\psi_2,\dots$ Sea $\Delta_0=\Gamma_H$ y $\Delta_{n+1}=\Delta_n\cup\{\psi_n\}$ si eso es consistente, o $\Delta_n\cup\{\neg\psi_n\}$ si no. Cada $\Delta_n$ es consistente: si $\Delta_n\cup\{\psi_n\}$ y $\Delta_n\cup\{\neg\psi_n\}$ fueran ambos inconsistentes, tendríamos $\Delta_n\vdash\neg\psi_n$ y $\Delta_n\vdash\neg\neg\psi_n$, y $\Delta_n$ sería inconsistente. Sea $\Delta=\bigcup_n\Delta_n$. Es maximal por construcción. Es consistente porque una derivación de $\bot$ usa un número finito de supuestos, todos en algún $\Delta_n$.
 
 ∎
 
@@ -2665,7 +2665,7 @@ $$
 \end{aligned}
 $$
 
-El universal se reduce al existencial con $\forall x\,\varphi\leftrightarrow\neg\exists x\,\neg\varphi$. $\square$
+El universal se reduce al existencial con $\forall x\,\varphi\leftrightarrow\neg\exists x\,\neg\varphi$.
 
 ∎
 
@@ -2685,7 +2685,7 @@ Una derivación es un objeto finito: usa un número finito de premisas. Esa triv
 
 **Teorema 6.6** (teorema de compacidad). Un conjunto de enunciados $\Gamma$ tiene un modelo si y solo si cada subconjunto finito de $\Gamma$ tiene un modelo.
 
-**Demostración · [Teorema 6.6](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-compacidad).** Si $\Gamma$ tiene un modelo, ese modelo lo es de cada subconjunto. Recíprocamente, si $\Gamma$ no tiene modelo, $\Gamma\models\bot$; por completitud, $\Gamma\vdash\bot$; la derivación usa un subconjunto finito $\Gamma_0\subseteq\Gamma$, así que $\Gamma_0\vdash\bot$; por corrección, $\Gamma_0\models\bot$, y $\Gamma_0$ no tiene modelo. $\square$
+**Demostración · [Teorema 6.6](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-compacidad).** Si $\Gamma$ tiene un modelo, ese modelo lo es de cada subconjunto. Recíprocamente, si $\Gamma$ no tiene modelo, $\Gamma\models\bot$; por completitud, $\Gamma\vdash\bot$; la derivación usa un subconjunto finito $\Gamma_0\subseteq\Gamma$, así que $\Gamma_0\vdash\bot$; por corrección, $\Gamma_0\models\bot$, y $\Gamma_0$ no tiene modelo.
 
 ∎
 
@@ -2693,7 +2693,7 @@ Gödel la obtuvo en 1930 para lenguajes numerables, y Anatoli Maltsev la extendi
 
 **Corolario 6.7** (la finitud no es expresable). Si una teoría $T$ tiene modelos finitos de tamaño arbitrariamente grande, tiene un modelo infinito. En consecuencia, ningún conjunto de enunciados tiene como modelos exactamente las estructuras finitas.
 
-**Demostración · [Corolario 6.7](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-finitud).** Sea $\Gamma=T\cup\{\lambda_n:n\ge2\}$, donde $\lambda_n$ dice «hay al menos $n$ elementos» (capítulo 5). Un subconjunto finito de $\Gamma$ contiene solo finitos $\lambda_n$, con $n\le N$; un modelo finito de $T$ con al menos $N$ elementos lo satisface. Por compacidad, $\Gamma$ tiene un modelo, y ese modelo satisface todos los $\lambda_n$: es infinito. Si un conjunto $\Phi$ tuviera como modelos exactamente las estructuras finitas, tendría modelos finitos de todo tamaño y, por lo anterior, uno infinito. $\square$
+**Demostración · [Corolario 6.7](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-finitud).** Sea $\Gamma=T\cup\{\lambda_n:n\ge2\}$, donde $\lambda_n$ dice «hay al menos $n$ elementos» (capítulo 5). Un subconjunto finito de $\Gamma$ contiene solo finitos $\lambda_n$, con $n\le N$; un modelo finito de $T$ con al menos $N$ elementos lo satisface. Por compacidad, $\Gamma$ tiene un modelo, y ese modelo satisface todos los $\lambda_n$: es infinito. Si un conjunto $\Phi$ tuviera como modelos exactamente las estructuras finitas, tendría modelos finitos de todo tamaño y, por lo anterior, uno infinito.
 
 ∎
 
@@ -2726,7 +2726,7 @@ La demostración de Henkin dice algo más que «hay un modelo»: el modelo de t�
 
 **Demostración · [Teorema 6.8](https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html#cc-ls).** (1) Si $\Gamma$ tiene modelo, por corrección es consistente, y el modelo de términos de la demostración de completitud es numerable.
 
-(2) Agreguemos $\kappa$ constantes nuevas $c_i$ y los enunciados $c_i\neq c_j$ para $i\neq j$. Un subconjunto finito menciona finitas constantes, y el modelo infinito de $\Gamma$ lo satisface interpretándolas como elementos distintos. Por compacidad, todo el conjunto tiene un modelo, con al menos $\kappa$ elementos. La versión general de la parte (1), para signaturas de tamaño $\kappa$ (la demostración de Henkin con $\kappa$ constantes), da uno de tamaño exactamente $\kappa$. $\square$
+(2) Agreguemos $\kappa$ constantes nuevas $c_i$ y los enunciados $c_i\neq c_j$ para $i\neq j$. Un subconjunto finito menciona finitas constantes, y el modelo infinito de $\Gamma$ lo satisface interpretándolas como elementos distintos. Por compacidad, todo el conjunto tiene un modelo, con al menos $\kappa$ elementos. La versión general de la parte (1), para signaturas de tamaño $\kappa$ (la demostración de Henkin con $\kappa$ constantes), da uno de tamaño exactamente $\kappa$.
 
 ∎
 
@@ -2965,7 +2965,7 @@ $$
 
 **Lema 7.2** (la resolvente es consecuencia). Si una valuación $v$ satisface $C_1$ y $C_2$, también satisface $\mathrm{Res}_p(C_1, C_2)$.
 
-**Demostración · [Lema 7.2](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-lema-correccion).** Si $v(p) = V$, entonces $\neg p$ es falso y, como $v$ satisface $D \cup \{\neg p\}$, algún literal de $D$ es verdadero. Si $v(p) = F$, por el mismo argumento algún literal de $C$ es verdadero. En los dos casos $v$ satisface $C \cup D$. $\blacksquare$
+**Demostración · [Lema 7.2](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-lema-correccion).** Si $v(p) = V$, entonces $\neg p$ es falso y, como $v$ satisface $D \cup \{\neg p\}$, algún literal de $D$ es verdadero. Si $v(p) = F$, por el mismo argumento algún literal de $C$ es verdadero. En los dos casos $v$ satisface $C \cup D$.
 
 ∎
 
@@ -3006,7 +3006,7 @@ Sea $\mathrm{Res}(S)$ el conjunto $S$ más todas las resolventes de pares de cl�
 
 **Teorema 7.3** (corrección de la resolución). Si $\square \in \mathrm{Res}^*(S)$, entonces $S$ es insatisfacible.
 
-**Demostración · [Teorema 7.3](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-correccion).** Por el lema [Lema 7.2](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-lema-correccion) y una inducción en $n$, toda valuación que satisface $S$ satisface cada cláusula de $\mathrm{Res}^n(S)$. Ninguna valuación satisface $\square$; por lo tanto, si $\square$ está en la clausura, ninguna valuación satisface $S$. $\blacksquare$
+**Demostración · [Teorema 7.3](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-correccion).** Por el lema [Lema 7.2](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-lema-correccion) y una inducción en $n$, toda valuación que satisface $S$ satisface cada cláusula de $\mathrm{Res}^n(S)$. Ninguna valuación satisface $\square$; por lo tanto, si $\square$ está en la clausura, ninguna valuación satisface $S$.
 
 ∎
 
@@ -3020,7 +3020,7 @@ Si $k = 0$, la única cláusula posible es $\square$, y como $S$ es insatisfacib
 
 Si $k > 0$, elegimos una variable $p$ de $S$. Los conjuntos $S|_p$ y $S|_{\neg p}$ tienen menos de $k$ variables y son insatisfacibles: si una valuación $v$ satisficiera $S|_p$, la misma $v$ con $p$ verdadero satisfaría $S$ (las cláusulas borradas contienen $p$ y las demás no dependían de $\neg p$ para ser verdaderas). Igual con $\neg p$. Por hipótesis de inducción, $\square \in \mathrm{Res}^*(S|_p)$ y $\square \in \mathrm{Res}^*(S|_{\neg p})$.
 
-Ahora «devolvemos» el literal. Cada cláusula de $S|_p$ es una cláusula de $S$ a la que, quizás, se le quitó $\neg p$. Si repetimos la derivación de $\square$ desde $S|_p$, pero con las cláusulas originales de $S$, cada paso sigue siendo una resolución válida (sobre una variable distinta de $p$) y el resultado es el mismo con, a lo más, $\neg p$ agregado. Así, $\mathrm{Res}^*(S)$ contiene $\square$ o $\{\neg p\}$. Por el mismo argumento con $S|_{\neg p}$, contiene $\square$ o $\{p\}$. Si contiene $\{p\}$ y $\{\neg p\}$, su resolvente es $\square$. $\blacksquare$
+Ahora «devolvemos» el literal. Cada cláusula de $S|_p$ es una cláusula de $S$ a la que, quizás, se le quitó $\neg p$. Si repetimos la derivación de $\square$ desde $S|_p$, pero con las cláusulas originales de $S$, cada paso sigue siendo una resolución válida (sobre una variable distinta de $p$) y el resultado es el mismo con, a lo más, $\neg p$ agregado. Así, $\mathrm{Res}^*(S)$ contiene $\square$ o $\{\neg p\}$. Por el mismo argumento con $S|_{\neg p}$, contiene $\square$ o $\{p\}$. Si contiene $\{p\}$ y $\{\neg p\}$, su resolvente es $\square$.
 
 ∎
 
@@ -3138,7 +3138,7 @@ En primer orden, el acertijo del capítulo 4 tiene cuantificadores, y una cláus
 
 **Proposición 7.5** (forma prenexa). Toda fórmula de primer orden es equivalente a una de la forma $Q_1 x_1 \cdots Q_n x_n\, \psi$, con cada $Q_i \in \{\forall, \exists\}$ y $\psi$ sin cuantificadores.
 
-**Demostración · [Proposición 7.5](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-prenexa).** Por inducción en la fórmula, ya en forma normal negativa y con las variables ligadas renombradas para que sean distintas entre sí y de las libres. Los átomos y sus negaciones ya son prenexos. Si $\varphi \equiv Q_1 x_1 \cdots \psi_1$ y $\chi \equiv Q'_1 y_1 \cdots \psi_2$, entonces, como ninguna $x_i$ aparece en $\chi$ ni ninguna $y_j$ en $\varphi$, valen $(\forall x\, \alpha) \wedge \beta \equiv \forall x\,(\alpha \wedge \beta)$ y $(\exists x\, \alpha) \wedge \beta \equiv \exists x\,(\alpha \wedge \beta)$ cuando $x$ no está libre en $\beta$, y lo mismo con $\vee$. Aplicándolas una vez por cuantificador, $\varphi \wedge \chi$ y $\varphi \vee \chi$ quedan prenexas. Un cuantificador delante de una prenexa da una prenexa. $\blacksquare$
+**Demostración · [Proposición 7.5](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-prenexa).** Por inducción en la fórmula, ya en forma normal negativa y con las variables ligadas renombradas para que sean distintas entre sí y de las libres. Los átomos y sus negaciones ya son prenexos. Si $\varphi \equiv Q_1 x_1 \cdots \psi_1$ y $\chi \equiv Q'_1 y_1 \cdots \psi_2$, entonces, como ninguna $x_i$ aparece en $\chi$ ni ninguna $y_j$ en $\varphi$, valen $(\forall x\, \alpha) \wedge \beta \equiv \forall x\,(\alpha \wedge \beta)$ y $(\exists x\, \alpha) \wedge \beta \equiv \exists x\,(\alpha \wedge \beta)$ cuando $x$ no está libre en $\beta$, y lo mismo con $\vee$. Aplicándolas una vez por cuantificador, $\varphi \wedge \chi$ y $\varphi \vee \chi$ quedan prenexas. Un cuantificador delante de una prenexa da una prenexa.
 
 ∎
 
@@ -3148,7 +3148,7 @@ El paso 5 es el que cambia las reglas. La fórmula $\forall x\, \exists y\, \mat
 
 **Demostración · [Teorema 7.6](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-skolem).** ($\Leftarrow$) Si $\mathcal{M} \models \varphi'$, para cada $\vec a$ del dominio, $\psi$ se cumple con $y$ igual a $f^{\mathcal{M}}(\vec a)$; ese elemento es testigo del $\exists$, así que $\mathcal{M} \models \varphi$.
 
-($\Rightarrow$) Si $\mathcal{M} \models \varphi$, para cada tupla $\vec a$ el conjunto $W_{\vec a} = \{\, b : \mathcal{M} \models \psi[\vec a, b] \,\}$ no es vacío. Por el axioma de elección hay una función $h$ que elige un $b \in W_{\vec a}$ para cada $\vec a$. La estructura $\mathcal{M}'$, igual a $\mathcal{M}$ pero con $f^{\mathcal{M}'} = h$, satisface $\varphi'$. Como $f$ no aparecía en $\varphi$, darle significado no altera nada más. $\blacksquare$
+($\Rightarrow$) Si $\mathcal{M} \models \varphi$, para cada tupla $\vec a$ el conjunto $W_{\vec a} = \{\, b : \mathcal{M} \models \psi[\vec a, b] \,\}$ no es vacío. Por el axioma de elección hay una función $h$ que elige un $b \in W_{\vec a}$ para cada $\vec a$. La estructura $\mathcal{M}'$, igual a $\mathcal{M}$ pero con $f^{\mathcal{M}'} = h$, satisface $\varphi'$. Como $f$ no aparecía en $\varphi$, darle significado no altera nada más.
 
 ∎
 
@@ -3189,7 +3189,7 @@ Para el acertijo, $H_S = \{\mathsf{alma}, \mathsf{benito}, \mathsf{celia}, k\}$:
 
 **Demostración · [Teorema 7.8](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-herbrand).** ($\Leftarrow$) Cada instancia base es consecuencia de su cláusula, porque las variables de una cláusula se leen universales. Si un modelo satisficiera $S$, satisfaría todas las instancias, y estas no tendrían un subconjunto insatisfacible.
 
-($\Rightarrow$) Supongamos que todo conjunto finito de instancias base es satisfacible. Por la compacidad proposicional (capítulo 6), el conjunto $G$ de **todas** las instancias base es satisfacible: hay una valuación $v$ de los átomos base que las hace verdaderas. Definimos la estructura de Herbrand $\mathcal{H}$ en la que un átomo base es verdadero si y solo si $v$ lo hace verdadero. Sea $C$ una cláusula de $S$ con variables $\vec x$. En $\mathcal{H}$, el dominio es $H_S$ y cada término se interpreta como sí mismo, así que asignar a $\vec x$ los términos $\vec t$ hace que $C$ valga lo mismo que su instancia $C[\vec t/\vec x]$, que $v$ satisface. Entonces $\mathcal{H} \models \forall \vec x\, C$ para cada $C \in S$, y $S$ es satisfacible. $\blacksquare$
+($\Rightarrow$) Supongamos que todo conjunto finito de instancias base es satisfacible. Por la compacidad proposicional (capítulo 6), el conjunto $G$ de **todas** las instancias base es satisfacible: hay una valuación $v$ de los átomos base que las hace verdaderas. Definimos la estructura de Herbrand $\mathcal{H}$ en la que un átomo base es verdadero si y solo si $v$ lo hace verdadero. Sea $C$ una cláusula de $S$ con variables $\vec x$. En $\mathcal{H}$, el dominio es $H_S$ y cada término se interpreta como sí mismo, así que asignar a $\vec x$ los términos $\vec t$ hace que $C$ valga lo mismo que su instancia $C[\vec t/\vec x]$, que $v$ satisface. Entonces $\mathcal{H} \models \forall \vec x\, C$ para cada $C \in S$, y $S$ es satisfacible.
 
 ∎
 
@@ -3234,7 +3234,7 @@ Si no falla, termina en un conjunto **resuelto** $\{x_1 \doteq t_1, \ldots, x_n 
 
 **Terminación.** A cada conjunto le asignamos la terna $(n_1, n_2, n_3)$: $n_1$ es el número de variables que no están **resueltas** (una variable está resuelta si aparece una sola vez, como lado izquierdo de una ecuación $x \doteq t$ con $x$ fuera de $t$); $n_2$, el total de símbolos de los lados izquierdos y derechos; $n_3$, el número de ecuaciones de la forma $t \doteq x$ con $t$ que no es variable. Eliminar resuelve una variable y no crea variables nuevas: baja $n_1$. Borrar y descomponer no aumentan $n_1$ y bajan $n_2$. Orientar no cambia $n_1$ ni $n_2$ y baja $n_3$. En el orden lexicográfico la terna siempre baja, y ese orden no tiene cadenas descendentes infinitas.
 
-**Resultado.** Si ninguna regla se aplica y no hubo falla, el conjunto está resuelto, y su sustitución $\sigma$ lo unifica. Si $\theta$ es otro unificador, como $x_i\theta = t_i\theta$ para cada ecuación, se cumple $\theta = \sigma\theta$, así que $\sigma$ es más general. Por el invariante, eso vale para el $E$ original. $\blacksquare$
+**Resultado.** Si ninguna regla se aplica y no hubo falla, el conjunto está resuelto, y su sustitución $\sigma$ lo unifica. Si $\theta$ es otro unificador, como $x_i\theta = t_i\theta$ para cada ecuación, se cumple $\theta = \sigma\theta$, así que $\sigma$ es más general. Por el invariante, eso vale para el $E$ original.
 
 ∎
 
@@ -3258,13 +3258,13 @@ La factorización hace falta. Con $\{P(x), P(y)\}$ y $\{\neg P(u), \neg P(v)\}$,
 
 **Lema 7.12** (levantamiento). Si $C'_1$ y $C'_2$ son instancias base de $C_1$ y $C_2$, y $R'$ es una resolvente proposicional de $C'_1$ y $C'_2$, entonces hay una resolvente $R$ de factores de $C_1$ y $C_2$ tal que $R'$ es una instancia de $R$.
 
-**Demostración · [Lema 7.12](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-levantamiento).** Sean $C'_i = C_i\theta_i$ y sea $L$ el átomo base sobre el que se resuelve. Como $C_1$ y $C_2$ no comparten variables, $\theta = \theta_1 \cup \theta_2$ es una sola sustitución. Los literales de $C_1$ que $\theta$ manda a $L$ tienen a $\theta$ como unificador, así que tienen un mgu, y factorizar con él los funde en uno, $L_1$; lo mismo con los de $C_2$ que van a $\neg L$, fundidos en $\neg L_2$. Ahora $L_1\theta = L_2\theta = L$: $\theta$ unifica $L_1$ y $L_2$, que tienen un mgu $\sigma$ con $\theta = \sigma\lambda$. La resolvente $R$ sobre $L_1$ y $L_2$ cumple $R\lambda = R'$, porque $\theta$ quita exactamente los literales que se resuelven y deja los demás como en $R'$. $\blacksquare$
+**Demostración · [Lema 7.12](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-levantamiento).** Sean $C'_i = C_i\theta_i$ y sea $L$ el átomo base sobre el que se resuelve. Como $C_1$ y $C_2$ no comparten variables, $\theta = \theta_1 \cup \theta_2$ es una sola sustitución. Los literales de $C_1$ que $\theta$ manda a $L$ tienen a $\theta$ como unificador, así que tienen un mgu, y factorizar con él los funde en uno, $L_1$; lo mismo con los de $C_2$ que van a $\neg L$, fundidos en $\neg L_2$. Ahora $L_1\theta = L_2\theta = L$: $\theta$ unifica $L_1$ y $L_2$, que tienen un mgu $\sigma$ con $\theta = \sigma\lambda$. La resolvente $R$ sobre $L_1$ y $L_2$ cumple $R\lambda = R'$, porque $\theta$ quita exactamente los literales que se resuelven y deja los demás como en $R'$.
 
 ∎
 
 **Teorema 7.13** (Robinson, 1965). Un conjunto $S$ de cláusulas de primer orden es insatisfacible si y solo si $\square$ se deriva de $S$ con resolución binaria y factorización.
 
-**Demostración · [Teorema 7.13](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-robinson).** La corrección es la del caso proposicional: cada resolvente y cada factor son consecuencia de sus padres. Para la completitud, si $S$ es insatisfacible, por Herbrand ([Teorema 7.8](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-herbrand)) hay un conjunto finito de instancias base insatisfacible, y por [Teorema 7.4](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-completitud) hay una refutación proposicional desde ellas. Con el lema de levantamiento, paso a paso desde las hojas, cada cláusula de esa refutación es instancia de una cláusula derivable desde $S$. La última es $\square$, y la única cláusula que tiene a $\square$ como instancia es $\square$. $\blacksquare$
+**Demostración · [Teorema 7.13](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-robinson).** La corrección es la del caso proposicional: cada resolvente y cada factor son consecuencia de sus padres. Para la completitud, si $S$ es insatisfacible, por Herbrand ([Teorema 7.8](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-herbrand)) hay un conjunto finito de instancias base insatisfacible, y por [Teorema 7.4](https://aaramirez.github.io/logica-simbolica/07-resolucion-y-unificacion.html#c7-completitud) hay una refutación proposicional desde ellas. Con el lema de levantamiento, paso a paso desde las hojas, cada cláusula de esa refutación es instancia de una cláusula derivable desde $S$. La última es $\square$, y la única cláusula que tiene a $\square$ como instancia es $\square$.
 
 ∎
 
@@ -3403,7 +3403,7 @@ Las dos reglas son una definición recursiva: $Y$ viene después de $X$ si es la
 
 **Teorema 8.1** (modelo mínimo de Herbrand). Sea $P$ un programa definido. La intersección de cualquier familia no vacía de modelos de Herbrand de $P$ es un modelo de Herbrand de $P$. En particular, la intersección $M_P$ de todos ellos es el **menor modelo de Herbrand** (*least Herbrand model*), y para todo átomo base $A$, $P \models A$ si y solo si $A \in M_P$.
 
-**Demostración · [Teorema 8.1](https://aaramirez.github.io/logica-simbolica/08-prolog.html#c8-modelo-minimo).** Identificamos cada estructura de Herbrand con el conjunto de átomos base que hace verdaderos. Sea $\{M_i\}$ una familia de modelos y $M = \bigcap_i M_i$. Tomemos una instancia base $A \leftarrow B_1, \ldots, B_n$ de una cláusula de $P$. Si todos los $B_j$ están en $M$, están en cada $M_i$, y como cada $M_i$ satisface la cláusula, $A \in M_i$ para todo $i$: $A \in M$. Así $M$ satisface todas las instancias base y, por el argumento de Herbrand del capítulo 7, todas las cláusulas. (Para un hecho, $n = 0$ y $A$ está en todos los $M_i$.) Para la segunda parte: si $P \models A$, $A$ es verdadero en todo modelo, en particular en todo modelo de Herbrand, y $A \in M_P$. Si $P \not\models A$, el conjunto de cláusulas $P \cup \{\neg A\}$ es satisfacible y, por el teorema de Herbrand, tiene un modelo de Herbrand, que es un modelo de $P$ sin $A$; entonces $A \notin M_P$. $\blacksquare$
+**Demostración · [Teorema 8.1](https://aaramirez.github.io/logica-simbolica/08-prolog.html#c8-modelo-minimo).** Identificamos cada estructura de Herbrand con el conjunto de átomos base que hace verdaderos. Sea $\{M_i\}$ una familia de modelos y $M = \bigcap_i M_i$. Tomemos una instancia base $A \leftarrow B_1, \ldots, B_n$ de una cláusula de $P$. Si todos los $B_j$ están en $M$, están en cada $M_i$, y como cada $M_i$ satisface la cláusula, $A \in M_i$ para todo $i$: $A \in M$. Así $M$ satisface todas las instancias base y, por el argumento de Herbrand del capítulo 7, todas las cláusulas. (Para un hecho, $n = 0$ y $A$ está en todos los $M_i$.) Para la segunda parte: si $P \models A$, $A$ es verdadero en todo modelo, en particular en todo modelo de Herbrand, y $A \in M_P$. Si $P \not\models A$, el conjunto de cláusulas $P \cup \{\neg A\}$ es satisfacible y, por el teorema de Herbrand, tiene un modelo de Herbrand, que es un modelo de $P$ sin $A$; entonces $A \notin M_P$.
 
 ∎
 
@@ -3427,7 +3427,7 @@ Prolog usa la regla de selección más simple: siempre el literal de la izquierd
 
 **Teorema 8.3** (corrección de la resolución SLD). Si $P \cup \{G\}$, con $G = \leftarrow A_1, \ldots, A_m$, tiene una refutación SLD con respuesta calculada $\theta$, entonces $P \models \forall\,(A_1 \wedge \cdots \wedge A_m)\theta$.
 
-**Demostración · [Teorema 8.3](https://aaramirez.github.io/logica-simbolica/08-prolog.html#c8-sld-correcta).** Por inducción en la longitud $n$ de la refutación. Si $n = 1$, $G$ tiene un solo literal $A_1$, que se resuelve con un hecho $B$ con mgu $\theta$; como $B$ se lee universal, $P \models \forall\, B\theta$, y $A_1\theta = B\theta$. Si $n > 1$, el primer paso usa la cláusula $B \leftarrow B_1, \ldots, B_k$ con mgu $\theta_1$ y produce $G'$, que tiene una refutación de largo $n - 1$ con respuesta $\theta'$. Por hipótesis, $P$ implica la clausura universal de cada literal de $G'\theta'$, es decir, de $A_j\theta_1\theta'$ para $j \neq i$ y de $B_l\theta_1\theta'$ para cada $l$. Como la cláusula es parte de $P$, de los $B_l\theta_1\theta'$ se sigue $B\theta_1\theta' = A_i\theta_1\theta'$. Con $\theta = \theta_1\theta'$, todos los $A_j\theta$ son consecuencia de $P$. $\blacksquare$
+**Demostración · [Teorema 8.3](https://aaramirez.github.io/logica-simbolica/08-prolog.html#c8-sld-correcta).** Por inducción en la longitud $n$ de la refutación. Si $n = 1$, $G$ tiene un solo literal $A_1$, que se resuelve con un hecho $B$ con mgu $\theta$; como $B$ se lee universal, $P \models \forall\, B\theta$, y $A_1\theta = B\theta$. Si $n > 1$, el primer paso usa la cláusula $B \leftarrow B_1, \ldots, B_k$ con mgu $\theta_1$ y produce $G'$, que tiene una refutación de largo $n - 1$ con respuesta $\theta'$. Por hipótesis, $P$ implica la clausura universal de cada literal de $G'\theta'$, es decir, de $A_j\theta_1\theta'$ para $j \neq i$ y de $B_l\theta_1\theta'$ para cada $l$. Como la cláusula es parte de $P$, de los $B_l\theta_1\theta'$ se sigue $B\theta_1\theta' = A_i\theta_1\theta'$. Con $\theta = \theta_1\theta'$, todos los $A_j\theta$ son consecuencia de $P$.
 
 ∎
 
@@ -3740,7 +3740,7 @@ Con Mirador, DPLL no decide nada. La cláusula $\{a\}$ ya es unitaria: $a = 1$. 
 
 **Teorema 9.2** (corrección y terminación de DPLL). Para toda fórmula $F$ en FNC con $n$ variables, DPLL termina, y responde SAT con un modelo si y solo si $F$ es satisfacible.
 
-**Demostración · [Teorema 9.2](https://aaramirez.github.io/logica-simbolica/09-sat.html#c9-dpll).** Escribimos $F|_\ell$ para la fórmula que queda al hacer verdadero el literal $\ell$: se borran las cláusulas que contienen $\ell$ y se quita $\bar\ell$ de las demás. Basta ver que cada regla conserva la satisfacibilidad. **Propagación**: si $\{\ell\}$ está en $F$, todo modelo de $F$ hace verdadero $\ell$, así que $F$ es satisfacible si y solo si $F|_\ell$ lo es. **Literal puro**: si $\bar\ell$ no aparece en $F$ y $v \models F$, la valuación $v'$ que coincide con $v$ salvo que hace verdadero $\ell$ también es modelo: las cláusulas con $\ell$ se cumplen y ninguna cláusula pierde un literal verdadero, porque ninguna contiene $\bar\ell$. **Decisión**: $F$ es satisfacible si y solo si $F|_x$ o $F|_{\neg x}$ lo es, porque todo modelo da a $x$ algún valor. **Terminación**: cada regla le da valor a una variable más, así que cada rama tiene a lo sumo $n$ pasos, y el árbol, a lo sumo $2^n$ hojas. Por inducción en el número de variables sin valor, DPLL responde SAT exactamente cuando llega a una fórmula sin cláusulas (todas cumplidas), y la valuación de esa rama es un modelo; responde UNSAT solo si las dos ramas de cada decisión terminaron en conflicto, es decir, si ni $F|_x$ ni $F|_{\neg x}$ son satisfacibles. $\blacksquare$
+**Demostración · [Teorema 9.2](https://aaramirez.github.io/logica-simbolica/09-sat.html#c9-dpll).** Escribimos $F|_\ell$ para la fórmula que queda al hacer verdadero el literal $\ell$: se borran las cláusulas que contienen $\ell$ y se quita $\bar\ell$ de las demás. Basta ver que cada regla conserva la satisfacibilidad. **Propagación**: si $\{\ell\}$ está en $F$, todo modelo de $F$ hace verdadero $\ell$, así que $F$ es satisfacible si y solo si $F|_\ell$ lo es. **Literal puro**: si $\bar\ell$ no aparece en $F$ y $v \models F$, la valuación $v'$ que coincide con $v$ salvo que hace verdadero $\ell$ también es modelo: las cláusulas con $\ell$ se cumplen y ninguna cláusula pierde un literal verdadero, porque ninguna contiene $\bar\ell$. **Decisión**: $F$ es satisfacible si y solo si $F|_x$ o $F|_{\neg x}$ lo es, porque todo modelo da a $x$ algún valor. **Terminación**: cada regla le da valor a una variable más, así que cada rama tiene a lo sumo $n$ pasos, y el árbol, a lo sumo $2^n$ hojas. Por inducción en el número de variables sin valor, DPLL responde SAT exactamente cuando llega a una fórmula sin cláusulas (todas cumplidas), y la valuación de esa rama es un modelo; responde UNSAT solo si las dos ramas de cada decisión terminaron en conflicto, es decir, si ni $F|_x$ ni $F|_{\neg x}$ son satisfacibles.
 
 ∎
 
@@ -3784,7 +3784,7 @@ Ahora viene el **salto hacia atrás** (*backjumping*): se vuelve al nivel más a
 
 **Lema 9.3** (lo aprendido es consecuencia). Toda cláusula que CDCL aprende es consecuencia lógica de la fórmula original: si $F$ es la fórmula y $C$ la cláusula aprendida, $F \models C$.
 
-**Demostración · [Lema 9.3](https://aaramirez.github.io/logica-simbolica/09-sat.html#c9-aprendida).** Por inducción en el número de cláusulas aprendidas. La cláusula del conflicto y las razones de las propagaciones son cláusulas de $F$ o cláusulas aprendidas antes, que por hipótesis inductiva son consecuencia de $F$. El análisis produce $C$ con una sucesión de resoluciones entre esas cláusulas, como en [(9.2)](https://aaramirez.github.io/logica-simbolica/09-sat.html#eq:c9-analisis), y la resolución es correcta (capítulo 7): cada resolvente es consecuencia de sus dos premisas. Por transitividad, $F \models C$. $\blacksquare$
+**Demostración · [Lema 9.3](https://aaramirez.github.io/logica-simbolica/09-sat.html#c9-aprendida).** Por inducción en el número de cláusulas aprendidas. La cláusula del conflicto y las razones de las propagaciones son cláusulas de $F$ o cláusulas aprendidas antes, que por hipótesis inductiva son consecuencia de $F$. El análisis produce $C$ con una sucesión de resoluciones entre esas cláusulas, como en [(9.2)](https://aaramirez.github.io/logica-simbolica/09-sat.html#eq:c9-analisis), y la resolución es correcta (capítulo 7): cada resolvente es consecuencia de sus dos premisas. Por transitividad, $F \models C$.
 
 ∎
 
@@ -3792,7 +3792,7 @@ Agregar $C$, entonces, no cambia los modelos de $F$. Y CDCL ya no se puede perde
 
 **Teorema 9.4** (terminación de CDCL). Si la propagación unitaria se corre hasta el final en cada nivel y las cláusulas aprendidas no se borran, CDCL termina, y responde UNSAT solo si $F$ es insatisfacible.
 
-**Demostración · [Teorema 9.4](https://aaramirez.github.io/logica-simbolica/09-sat.html#c9-cdcl-termina).** Veamos que cada cláusula aprendida $C$ es nueva. Sea $k$ el nivel del conflicto, $u$ el literal 1UIP de $C$ y $j < k$ el nivel más alto entre los demás literales de $C$. Al terminar la propagación del nivel $j$, todos los literales de $C$ salvo $u$ ya eran falsos, y $u$ no tenía valor, porque recibió uno recién en el nivel $k$. Si $C$ hubiera estado en la base de cláusulas, habría sido unitaria en ese momento y la propagación habría dado valor a $u$ en el nivel $j$: contradicción. Así que $C$ no estaba. Con $n$ variables hay a lo sumo $3^n$ cláusulas distintas, así que hay un número finito de conflictos, y entre dos conflictos hay a lo sumo $n$ decisiones. Por lo tanto CDCL termina. Responde UNSAT cuando aparece un conflicto en el nivel 0, sin decisiones; entonces la cláusula vacía se obtiene por resolución de cláusulas que, por el lema [Lema 9.3](https://aaramirez.github.io/logica-simbolica/09-sat.html#c9-aprendida), son consecuencia de $F$, y $F$ es insatisfacible. $\blacksquare$
+**Demostración · [Teorema 9.4](https://aaramirez.github.io/logica-simbolica/09-sat.html#c9-cdcl-termina).** Veamos que cada cláusula aprendida $C$ es nueva. Sea $k$ el nivel del conflicto, $u$ el literal 1UIP de $C$ y $j < k$ el nivel más alto entre los demás literales de $C$. Al terminar la propagación del nivel $j$, todos los literales de $C$ salvo $u$ ya eran falsos, y $u$ no tenía valor, porque recibió uno recién en el nivel $k$. Si $C$ hubiera estado en la base de cláusulas, habría sido unitaria en ese momento y la propagación habría dado valor a $u$ en el nivel $j$: contradicción. Así que $C$ no estaba. Con $n$ variables hay a lo sumo $3^n$ cláusulas distintas, así que hay un número finito de conflictos, y entre dos conflictos hay a lo sumo $n$ decisiones. Por lo tanto CDCL termina. Responde UNSAT cuando aparece un conflicto en el nivel 0, sin decisiones; entonces la cláusula vacía se obtiene por resolución de cláusulas que, por el lema [Lema 9.3](https://aaramirez.github.io/logica-simbolica/09-sat.html#c9-aprendida), son consecuencia de $F$, y $F$ es insatisfacible.
 
 ∎
 

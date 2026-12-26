@@ -206,7 +206,7 @@ $$
 
 **Proposición 4.7** (la solución no cambia). Si el dominio es $\{\text{Alma},\text{Benito},\text{Celia}\}$, con los tres distintos, el conjunto de fórmulas anterior se cumple si y solo si Alma y Celia son caballeros y Benito es bribón.
 
-**Demostración · [Proposición 4.7](https://aaramirez.github.io/logica-simbolica/04-predicados-y-cuantificadores.html#pc-mirador).** Supongamos que Alma es bribona. Entonces su dicho es falso: ningún vecino de la estación es bribón, y en particular ella no lo es, contradicción. Así, Alma es caballero, y su dicho es verdadero: hay al menos un bribón en la estación. Benito acusa a Alma, que es caballero, así que por (A) $\mathrm{Cab}(\mathsf{benito})\leftrightarrow\neg\mathrm{Cab}(\mathsf{alma})$ da que Benito es bribón. Celia acusa a Benito, que es bribón, y por (A) Celia es caballero. Recíprocamente, con Alma y Celia caballeros y Benito bribón, el dicho de Alma es verdadero (Benito es el bribón), la acusación de Benito es falsa y la de Celia, verdadera, de modo que (A) se cumple para los dos pares de $\mathrm{Acusa}$. $\square$
+**Demostración · [Proposición 4.7](https://aaramirez.github.io/logica-simbolica/04-predicados-y-cuantificadores.html#pc-mirador).** Supongamos que Alma es bribona. Entonces su dicho es falso: ningún vecino de la estación es bribón, y en particular ella no lo es, contradicción. Así, Alma es caballero, y su dicho es verdadero: hay al menos un bribón en la estación. Benito acusa a Alma, que es caballero, así que por (A) $\mathrm{Cab}(\mathsf{benito})\leftrightarrow\neg\mathrm{Cab}(\mathsf{alma})$ da que Benito es bribón. Celia acusa a Benito, que es bribón, y por (A) Celia es caballero. Recíprocamente, con Alma y Celia caballeros y Benito bribón, el dicho de Alma es verdadero (Benito es el bribón), la acusación de Benito es falsa y la de Celia, verdadera, de modo que (A) se cumple para los dos pares de $\mathrm{Acusa}$.
 
 ∎
 
@@ -218,7 +218,7 @@ $$
 
 **Proposición 4.8** (la ronda de la junta). En una ronda de $n\ge2$ vecinos en la que cada uno acusa al de su derecha, el acertijo tiene exactamente 2 soluciones si $n$ es par y ninguna si $n$ es impar.
 
-**Demostración · [Proposición 4.8](https://aaramirez.github.io/logica-simbolica/04-predicados-y-cuantificadores.html#pc-ronda).** Numeremos los vecinos $0,1,\dots,n-1$ en el sentido de la ronda, de modo que $\mathrm{der}(i)=i+1$ módulo $n$. La fórmula dice que vecinos consecutivos tienen tipos opuestos, así que el tipo del vecino $0$ determina todos los demás: el vecino $i$ tiene el tipo del $0$ si $i$ es par y el opuesto si $i$ es impar. Falta cerrar la ronda: el vecino $n-1$ acusa al $0$, y debe tener el tipo opuesto al del $0$, es decir, $n-1$ debe ser impar. Si $n$ es par, se cumple, y hay dos soluciones (el vecino $0$ caballero o bribón). Si $n$ es impar, $n-1$ es par, el vecino $n-1$ tiene el mismo tipo que el $0$, y la acusación de cierre es imposible: no hay solución. $\square$
+**Demostración · [Proposición 4.8](https://aaramirez.github.io/logica-simbolica/04-predicados-y-cuantificadores.html#pc-ronda).** Numeremos los vecinos $0,1,\dots,n-1$ en el sentido de la ronda, de modo que $\mathrm{der}(i)=i+1$ módulo $n$. La fórmula dice que vecinos consecutivos tienen tipos opuestos, así que el tipo del vecino $0$ determina todos los demás: el vecino $i$ tiene el tipo del $0$ si $i$ es par y el opuesto si $i$ es impar. Falta cerrar la ronda: el vecino $n-1$ acusa al $0$, y debe tener el tipo opuesto al del $0$, es decir, $n-1$ debe ser impar. Si $n$ es par, se cumple, y hay dos soluciones (el vecino $0$ caballero o bribón). Si $n$ es impar, $n-1$ es par, el vecino $n-1$ tiene el mismo tipo que el $0$, y la acusación de cierre es imposible: no hay solución.
 
 ∎
 
@@ -342,7 +342,7 @@ Un ejemplo muestra para qué sirven las condiciones. Sin la condición de $\fora
 3. $\quad R(u,v)$ — $\forall\mathrm{E}$ en 2, con $v$ nueva.
 4. $\quad\exists x\,R(x,v)$ — $\exists\mathrm{I}$ en 3, con $t=u$.
 5. $\quad\forall y\,\exists x\,R(x,y)$ — $\forall\mathrm{I}$ en 4. La variable $v$ no aparece en el supuesto abierto 2 ni en la premisa 1.
-6. $\forall y\,\exists x\,R(x,y)$ — $\exists\mathrm{E}$ en 1 y 2–5. La variable $u$ no aparece en 1 ni en la conclusión. $\square$
+6. $\forall y\,\exists x\,R(x,y)$ — $\exists\mathrm{E}$ en 1 y 2–5. La variable $u$ no aparece en 1 ni en la conclusión.
 
 ∎
 
@@ -354,7 +354,7 @@ El recíproco no se puede demostrar, y el intento muestra dónde falla. Partiend
 
 *Segunda.* Supongamos $\forall x\,\neg\varphi$ y, para $\neg\mathrm{I}$, $\exists x\,\varphi$. Por $\exists\mathrm{E}$, con un testigo $y$ nuevo, suponemos $\varphi[y/x]$; por $\forall\mathrm{E}$, $\neg\varphi[y/x]$; de las dos, $\bot$, que no contiene $y$ y sale de la caja. Así, $\exists x\,\varphi$ lleva a $\bot$ y se concluye $\neg\exists x\,\varphi$.
 
-*Tercera.* Supongamos $\neg\forall x\,\varphi$ y, por reducción al absurdo, $\neg\exists x\,\neg\varphi$. Por la primera parte aplicada a $\neg\varphi$, $\forall x\,\neg\neg\varphi$. Para $y$ nueva, $\forall\mathrm{E}$ da $\neg\neg\varphi[y/x]$ y la doble negación, $\varphi[y/x]$; por $\forall\mathrm{I}$, $\forall x\,\varphi$, que contradice la premisa. La reducción al absurdo concluye $\exists x\,\neg\varphi$. $\square$
+*Tercera.* Supongamos $\neg\forall x\,\varphi$ y, por reducción al absurdo, $\neg\exists x\,\neg\varphi$. Por la primera parte aplicada a $\neg\varphi$, $\forall x\,\neg\neg\varphi$. Para $y$ nueva, $\forall\mathrm{E}$ da $\neg\neg\varphi[y/x]$ y la doble negación, $\varphi[y/x]$; por $\forall\mathrm{I}$, $\forall x\,\varphi$, que contradice la premisa. La reducción al absurdo concluye $\exists x\,\neg\varphi$.
 
 ∎
 
